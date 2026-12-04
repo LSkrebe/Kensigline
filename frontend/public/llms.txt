@@ -72,7 +72,7 @@ One global filing headline per day at https://mercerline.com/research - full dai
 - Q: Can I cancel?
   A: Yes. $48.40/mo or $484/yr with Whop. Manage billing anytime in Settings.
 - Q: Already a member?
-  A: Choose Sign in in the menu. Google opens instantly. Use the same email as your Whop checkout.
+  A: Choose Sign in in the menu. Use the same email as your Whop checkout.
 - Q: Is this investment advice?
   A: No. Mercerline is a research workspace only.
 
