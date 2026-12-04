@@ -1,5 +1,3 @@
-import { supabase } from './supabaseClient.js'
-
 // Only shared product reads: never retain preferences, billing or watchlist responses.
 const productReads = /^\/api\/(?:explore\/(?:home|directory|recap|performance)|dossier\/(?:investor|company)|bars|disclosure-prices)(?:\?|$)/
 const readCache = new Map()
@@ -29,33 +27,47 @@ export function setAuthTokenCache(token) {
   cachedAuthTokenAt = Date.now()
 }
 
-function supabaseTokenFromLocalStorage() {
+const SESSION_KEY = 'mercerline:session'
+
+export function readStoredSession() {
   if (typeof window === 'undefined' || !window.localStorage) return null
   try {
-    const keys = Object.keys(window.localStorage)
-    const key = keys.find((k) => k.startsWith('sb-') && k.toLowerCase().includes('auth-token'))
-    if (!key) return null
-    const raw = window.localStorage.getItem(key)
-    if (!raw) return null
-    try {
-      const parsed = JSON.parse(raw)
-      return parsed?.access_token ?? parsed?.session?.access_token ?? parsed?.token ?? null
-    } catch {
-      return raw
+    const parsed = JSON.parse(window.localStorage.getItem(SESSION_KEY) || 'null')
+    if (!parsed?.access_token || !parsed?.user?.id) return null
+    return {
+      access_token: String(parsed.access_token),
+      user: { id: String(parsed.user.id), email: parsed.user.email ?? null },
     }
   } catch {
     return null
   }
 }
 
-/** True when localStorage already holds a Supabase session (fast boot path). */
-export function hasStoredAuthSession() {
-  return Boolean(supabaseTokenFromLocalStorage())
+export function writeStoredSession(session) {
+  if (typeof window === 'undefined' || !window.localStorage) return
+  if (!session?.access_token || !session?.user?.id) {
+    window.localStorage.removeItem(SESSION_KEY)
+    clearAuthTokenCache()
+    return
+  }
+  window.localStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({
+      access_token: session.access_token,
+      user: { id: session.user.id, email: session.user.email ?? null },
+    }),
+  )
+  setAuthTokenCache(session.access_token)
 }
 
-async function resolveAuthToken(timeoutMs) {
+/** True when localStorage already holds a session (fast boot path). */
+export function hasStoredAuthSession() {
+  return Boolean(readStoredSession())
+}
+
+async function resolveAuthToken() {
   const now = Date.now()
-  const fromStorage = supabaseTokenFromLocalStorage()
+  const fromStorage = readStoredSession()?.access_token ?? null
 
   /* Storage is source of truth — never return a cached token that no longer matches. */
   if (fromStorage) {
@@ -71,31 +83,14 @@ async function resolveAuthToken(timeoutMs) {
 
   /* Signed out (or storage cleared) — do not reuse a previous user’s token. */
   if (cachedAuthToken) clearAuthTokenCache()
-
-  if (!supabase) return null
-
-  let sessionRes = null
-  try {
-    const sessionTimeoutMs = Math.max(300, Math.min(timeoutMs, 1500))
-    sessionRes = await Promise.race([
-      supabase.auth.getSession(),
-      new Promise((resolve) => setTimeout(() => resolve(null), sessionTimeoutMs)),
-    ])
-  } catch {
-    sessionRes = null
-  }
-
-  const tok = sessionRes?.data?.session?.access_token ?? supabaseTokenFromLocalStorage()
-  if (tok) setAuthTokenCache(tok)
-  return tok
+  return null
 }
 
-/** Wait for Supabase session — explore mounts often race auth hydration. */
+/** Wait until a stored session is readable — explore mounts often race auth hydration. */
 export async function waitForAuthToken(maxWaitMs = 4500) {
   const deadline = Date.now() + maxWaitMs
   while (Date.now() < deadline) {
-    const remaining = deadline - Date.now()
-    const tok = await resolveAuthToken(Math.max(200, Math.min(1200, remaining)))
+    const tok = await resolveAuthToken()
     if (tok) return tok
     await new Promise((r) => setTimeout(r, 180))
   }
@@ -133,7 +128,7 @@ export async function fetchJsonSafe(path, { timeoutMs = 4500, headers: extraHead
     headers.set('Content-Type', 'application/json')
   }
 
-  const tok = await resolveAuthToken(timeoutMs)
+  const tok = await resolveAuthToken()
   if (tok) headers.set('Authorization', `Bearer ${tok}`)
 
   const key = method === 'GET' && body == null && productReads.test(path)

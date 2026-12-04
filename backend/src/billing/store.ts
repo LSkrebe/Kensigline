@@ -1,5 +1,5 @@
 import { db } from "../core/db.js";
-import { ensureSupabaseUserForEmail } from "../core/supabase-admin.js";
+import { ensureUserForEmail } from "../core/auth-users.js";
 import { isActiveStatus, planFromWhopPlanId } from "./config.js";
 import { ensureAlertPreferences } from "../alerts/store.js";
 
@@ -133,14 +133,14 @@ export async function syncFromWhopMembership(
   }
   if (!userId && email) {
     try {
-      userId = await ensureSupabaseUserForEmail(email);
+      userId = await ensureUserForEmail(email);
     } catch (err) {
       console.warn("[billing] sync membership: provision user failed", err);
       throw err;
     }
   }
   if (!userId) {
-    console.warn("[billing] sync membership: missing supabase user id", membershipId);
+    console.warn("[billing] sync membership: missing user id", membershipId);
     throw new Error('billing_user_unresolved');
   }
 

@@ -9,7 +9,7 @@ Mirrors the frontend terminal tabs and mode switches.
 | — clinical intel | `research/clinical/` | `/api/pharma/*` |
 | **Macro calendar** | `discover/` | `/api/macro/calendar` |
 | **Investigate** tab | `investigate/` | `/api/insider/*`, `/api/politicians/*`, `/api/institutions/*` |
-| **Settings** tab | `billing/` + `core/supabase-auth.ts` | `/api/billing/*`, `/api/auth/*` |
+| **Settings** tab | `billing/` + `core/auth-session.ts` | `/api/billing/*`, `/api/auth/*` |
 | Shared platform | `core/` | `/api/bars`, `/api/company`, `/api/outcomes`, `/api/stats` |
 
 `/api/company?ticker=` includes `fundamentals` (4-period SEC XBRL series + document guidance via `research/market/fundamentals.ts`) and `ownership` (13F + Form 3/5 via `research/market/ownership.ts`).

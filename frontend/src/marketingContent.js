@@ -37,7 +37,7 @@ export const WAITLIST = {
 export const SIGN_IN = {
   eyebrow: 'Welcome back',
   headline: 'Sign in',
-  lead: 'Use Google or your email and password. Sign in with the same email you used at checkout on Whop.',
+  lead: 'Use the email and password for your account. Sign in with the same email you used at checkout on Whop.',
 }
 
 export const SIGN_IN_GATE_MESSAGES = {
@@ -461,7 +461,7 @@ export function introConversionFaq(pricing = DEFAULT_PRICING) {
     },
     {
       q: 'Already a member?',
-      a: 'Choose Sign in in the menu. Google opens instantly. Use the same email as your Whop checkout.',
+      a: 'Choose Sign in in the menu. Use the same email as your Whop checkout.',
     },
     {
       q: 'Why choose yearly?',
@@ -516,7 +516,7 @@ export function introFaq(pricing = DEFAULT_PRICING) {
     },
     {
       q: 'Already a member?',
-      a: 'Choose Sign in in the menu. Google opens instantly. Use the same email as your Whop checkout.',
+      a: 'Choose Sign in in the menu. Use the same email as your Whop checkout.',
     },
     {
       q: 'Is this investment advice?',

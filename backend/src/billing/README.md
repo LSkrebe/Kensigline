@@ -2,7 +2,7 @@
 
 Frontend: **Settings** side tab (`activeTab=settings`).
 
-Whop checkout (embedded), membership status, webhooks, and referral tracking (`?r=`). Auth identity lives in `core/supabase-auth.ts`.
+Whop checkout (embedded), membership status, webhooks, and referral tracking (`?r=`). Auth identity lives in `core/auth-session.ts`.
 
 Attribution funnel (`?r=` / short links `/yt` `/twt` `/ig` → signups → checkouts → paid) lives in `../attribution/` and `billing_accounts.referral_ref`. Organic traffic is logged as `direct`. Landing engagement (sessions, scroll, sections, buy clicks) posts to `POST /api/attribution/track`. Daily owner email (Europe/Vilnius day) rolls up sources + funnel + engagement: `scripts/send-attribution-daily.ts` / `scripts/run-attribution-report.sh` (`--force` to resend).
 

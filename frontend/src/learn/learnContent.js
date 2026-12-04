@@ -257,7 +257,7 @@ export const LEARN_LESSONS = [
     mercerline: {
       heading: 'Get started in the product',
       paragraphs: [
-        'Sign in with the email you used at checkout. Google sign in and email password both work. Active members get Explore, investor dossiers, company context, and the macro calendar immediately.',
+        'Sign in with the email you used at checkout. Active members get Explore, investor dossiers, company context, and the macro calendar immediately.',
         'If you are new, read the Form 4 and PTR lessons first, then run this workflow for one week without forcing trades. Learn the cadence of what clears on ordinary days versus busy days.',
       ],
       bullets: [

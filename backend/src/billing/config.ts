@@ -1,7 +1,7 @@
 import type http from "node:http";
 import { WhopClient } from "@whop/sdk";
 
-import type { SupabaseJwtUser } from "../core/supabase-auth.js";
+import type { AuthUser } from "../core/auth-session.js";
 import type { BillingRow } from "./store.js";
 import {
   DEFAULT_PRICING_TIER,
@@ -173,13 +173,13 @@ export function isActiveStatus(status: string | null | undefined): boolean {
   return ACTIVE_SUBSCRIPTION_STATUSES.has(String(status ?? "").toLowerCase());
 }
 
-/** Paid sub or Supabase app_metadata billing_exempt / role owner. */
-export function hasBillingAccess(user: SupabaseJwtUser, row: BillingRow | null): boolean {
+/** Paid subscription, or billing_exempt on the user row. */
+export function hasBillingAccess(user: AuthUser, row: BillingRow | null): boolean {
   if (user.billingExempt) return true;
   return isActiveStatus(row?.status);
 }
 
-export function billingAccessPayload(user: SupabaseJwtUser) {
+export function billingAccessPayload(user: AuthUser) {
   if (!user.billingExempt) return null;
   return {
     ok: true as const,

@@ -1,10 +1,7 @@
 import type http from "node:http";
 import { randomUUID } from "node:crypto";
-import type { SupabaseJwtUser } from "../core/supabase-auth.js";
-import { bearerToken, verifySupabaseAccessToken } from "../core/supabase-auth.js";
-import {
-  supabaseAdminConfigured,
-} from "../core/supabase-admin.js";
+import type { AuthUser } from "../core/auth-session.js";
+import { authConfigured, bearerToken, verifyAccessToken } from "../core/auth-session.js";
 import { json, sendJson } from "../core/http.js";
 import {
   billingAccessPayload,
@@ -43,10 +40,10 @@ export function handleBillingPricing(req: http.IncomingMessage, res: http.Server
   sendJson(res, 200, publicPricingPayload(req));
 }
 
-async function requireUser(req: http.IncomingMessage): Promise<SupabaseJwtUser | null> {
+async function requireUser(req: http.IncomingMessage): Promise<AuthUser | null> {
   const tok = bearerToken(req);
   if (!tok) return null;
-  return verifySupabaseAccessToken(tok);
+  return verifyAccessToken(tok);
 }
 
 /** Subscription gate for the SPA. */
@@ -138,8 +135,8 @@ export async function handleBillingCheckout(req: http.IncomingMessage, res: http
     sendJson(res, 503, { ok: false, error: "whop_not_configured" });
     return;
   }
-  if (!user && !supabaseAdminConfigured()) {
-    sendJson(res, 503, { ok: false, error: "supabase_admin_not_configured" });
+  if (!authConfigured()) {
+    sendJson(res, 503, { ok: false, error: "auth_not_configured" });
     return;
   }
 

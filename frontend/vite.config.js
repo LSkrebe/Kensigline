@@ -13,8 +13,6 @@ export default defineConfig(({ mode }) => {
   // Cloudflare Pages / CI inject process.env — local dev uses root `.env` via loadEnv.
   const pick = (key) => process.env[key] || env[key] || ''
 
-  const supabaseUrl = pick('SUPABASE_URL') || pick('VITE_SUPABASE_URL')
-  const supabaseAnon = pick('SUPABASE_ANON_KEY') || pick('VITE_SUPABASE_ANON_KEY')
   const apiBase =
     pick('API_BASE_URL') || pick('VITE_BACKEND_URL') || pick('VITE_API_BASE_URL') || 'http://localhost:3001'
 
@@ -67,8 +65,6 @@ export default defineConfig(({ mode }) => {
       },
     },
     define: {
-      'import.meta.env.SUPABASE_URL': JSON.stringify(supabaseUrl),
-      'import.meta.env.SUPABASE_ANON_KEY': JSON.stringify(supabaseAnon),
       'import.meta.env.API_BASE_URL': JSON.stringify(apiBase),
       'import.meta.env.VITE_BILLING_GATE': JSON.stringify(pick('VITE_BILLING_GATE')),
       'import.meta.env.VITE_WAITLIST_MODE': JSON.stringify(pick('VITE_WAITLIST_MODE')),

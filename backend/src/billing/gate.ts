@@ -1,6 +1,6 @@
 import type http from "node:http";
 import { URL } from "node:url";
-import { bearerToken, verifySupabaseAccessToken } from "../core/supabase-auth.js";
+import { bearerToken, verifyAccessToken } from "../core/auth-session.js";
 import { sendJson } from "../core/http.js";
 import { hasBillingAccess, whopConfigured } from "./config.js";
 import {
@@ -17,6 +17,8 @@ const BILLING_EXEMPT_PATHS = new Set([
   "/api/billing/portal",
   "/api/billing/refresh",
   "/api/auth/me",
+  "/api/auth/login",
+  "/api/auth/signup",
   "/api/public/company",
   "/api/public/bars",
   "/api/public/research",
@@ -62,7 +64,7 @@ export async function billingGateBlocksRequest(
     return true;
   }
 
-  const user = await verifySupabaseAccessToken(tok);
+  const user = await verifyAccessToken(tok);
   if (!user?.sub) {
     sendJson(res, 401, { ok: false, error: "unauthorized" });
     return true;

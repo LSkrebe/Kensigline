@@ -1,12 +1,12 @@
 import type http from "node:http";
-import { bearerToken, verifySupabaseAccessToken } from "../core/supabase-auth.js";
+import { bearerToken, verifyAccessToken } from "../core/auth-session.js";
 import { json, sendJson } from "../core/http.js";
 import { getAlertPreferences, ensureAlertPreferences, patchAlertPreferences } from "./store.js";
 
 async function requireUser(req: http.IncomingMessage) {
   const tok = bearerToken(req);
   if (!tok) return null;
-  return verifySupabaseAccessToken(tok);
+  return verifyAccessToken(tok);
 }
 
 function prefsPayload(row: Awaited<ReturnType<typeof getAlertPreferences>>) {

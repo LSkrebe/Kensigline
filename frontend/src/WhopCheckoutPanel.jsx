@@ -68,7 +68,7 @@ export function WhopCheckoutPanel({
       msg = 'Billing is not configured yet.'
     } else if (code === 'waitlist_mode') {
       msg = 'Access is waitlist-only right now.'
-    } else if (code === 'supabase_admin_not_configured') {
+    } else if (code === 'auth_not_configured' || code === 'supabase_admin_not_configured') {
       msg = 'Checkout is not fully configured yet.'
     } else if (res.status === 401) {
       msg = 'Could not start checkout — try again.'

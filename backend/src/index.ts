@@ -3,11 +3,8 @@ import http from "node:http";
 import { bindCorsOrigin, corsResponseHeaders } from "./core/cors.js";
 import { notFound, readRawBody, route, sendJson } from "./core/http.js";
 import { workerDbLoad } from "./core/db.js";
-import {
-  bearerToken,
-  supabaseAuthConfigured,
-  verifySupabaseAccessToken,
-} from "./core/supabase-auth.js";
+import { handleAuthLogin, handleAuthSignup } from "./core/auth-http.js";
+import { authConfigured, bearerToken, verifyAccessToken } from "./core/auth-session.js";
 import {
   handleBillingActivate,
   handleBillingCheckout,
@@ -158,7 +155,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (route(req, url, "GET", "/api/billing/status")) {
-      if (!supabaseAuthConfigured()) {
+      if (!authConfigured()) {
         sendJson(res, 503, { ok: false, error: "auth_not_configured" });
         return;
       }
@@ -182,7 +179,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (route(req, url, "POST", "/api/attribution/signup")) {
-      if (!supabaseAuthConfigured()) {
+      if (!authConfigured()) {
         sendJson(res, 503, { ok: false, error: "auth_not_configured" });
         return;
       }
@@ -191,7 +188,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (route(req, url, "GET", "/api/attribution/summary")) {
-      if (!supabaseAuthConfigured()) {
+      if (!authConfigured()) {
         sendJson(res, 503, { ok: false, error: "auth_not_configured" });
         return;
       }
@@ -218,7 +215,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (route(req, url, "POST", "/api/billing/portal")) {
-      if (!supabaseAuthConfigured()) {
+      if (!authConfigured()) {
         sendJson(res, 503, { ok: false, error: "auth_not_configured" });
         return;
       }
@@ -227,7 +224,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (route(req, url, "POST", "/api/billing/refresh")) {
-      if (!supabaseAuthConfigured()) {
+      if (!authConfigured()) {
         sendJson(res, 503, { ok: false, error: "auth_not_configured" });
         return;
       }
@@ -236,7 +233,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (route(req, url, "GET", "/api/alerts/preferences")) {
-      if (!supabaseAuthConfigured()) {
+      if (!authConfigured()) {
         sendJson(res, 503, { ok: false, error: "auth_not_configured" });
         return;
       }
@@ -245,7 +242,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (route(req, url, "PUT", "/api/alerts/preferences")) {
-      if (!supabaseAuthConfigured()) {
+      if (!authConfigured()) {
         sendJson(res, 503, { ok: false, error: "auth_not_configured" });
         return;
       }
@@ -258,8 +255,18 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (route(req, url, "POST", "/api/auth/signup")) {
+      await handleAuthSignup(req, res);
+      return;
+    }
+
+    if (route(req, url, "POST", "/api/auth/login")) {
+      await handleAuthLogin(req, res);
+      return;
+    }
+
     if (route(req, url, "GET", "/api/auth/me")) {
-      if (!supabaseAuthConfigured()) {
+      if (!authConfigured()) {
         sendJson(res, 503, { ok: false, error: "auth_not_configured" });
         return;
       }
@@ -268,7 +275,7 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 401, { ok: false, error: "missing_bearer" });
         return;
       }
-      const user = await verifySupabaseAccessToken(tok);
+      const user = await verifyAccessToken(tok);
       if (!user) {
         sendJson(res, 401, { ok: false, error: "invalid_token" });
         return;

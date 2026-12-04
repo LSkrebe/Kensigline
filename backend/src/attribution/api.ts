@@ -1,5 +1,5 @@
 import type http from "node:http";
-import { bearerToken, verifySupabaseAccessToken } from "../core/supabase-auth.js";
+import { bearerToken, verifyAccessToken } from "../core/auth-session.js";
 import { json, sendJson } from "../core/http.js";
 import {
   attachUserReferral,
@@ -47,7 +47,7 @@ export async function handleAttributionSignup(req: http.IncomingMessage, res: ht
     sendJson(res, 401, { ok: false, error: "unauthorized" });
     return;
   }
-  const user = await verifySupabaseAccessToken(tok);
+  const user = await verifyAccessToken(tok);
   if (!user) {
     sendJson(res, 401, { ok: false, error: "unauthorized" });
     return;
@@ -94,7 +94,7 @@ export async function handleAttributionSummary(req: http.IncomingMessage, res: h
     sendJson(res, 401, { ok: false, error: "unauthorized" });
     return;
   }
-  const user = await verifySupabaseAccessToken(tok);
+  const user = await verifyAccessToken(tok);
   if (!user?.billingExempt) {
     sendJson(res, 403, { ok: false, error: "forbidden" });
     return;
@@ -136,7 +136,7 @@ export async function handleAttributionTrack(req: http.IncomingMessage, res: htt
   let authedUserId: string | null = null;
   const tok = bearerToken(req);
   if (tok) {
-    const user = await verifySupabaseAccessToken(tok);
+    const user = await verifyAccessToken(tok);
     if (user) authedUserId = user.sub;
   }
   const boundUserId = authedUserId ?? userId;

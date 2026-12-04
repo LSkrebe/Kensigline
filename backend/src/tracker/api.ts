@@ -1,10 +1,7 @@
 import type http from "node:http";
 import { db } from "../core/db.js";
 import { sendJson, json } from "../core/http.js";
-import {
-  bearerToken,
-  verifySupabaseAccessToken,
-} from "../core/supabase-auth.js";
+import { bearerToken, verifyAccessToken } from "../core/auth-session.js";
 import {
   activity,
   people,
@@ -170,7 +167,7 @@ export async function handleTracker(
   }
   if (path === "/api/tracker/watchlist") {
     const token = bearerToken(req);
-    const user = token ? await verifySupabaseAccessToken(token) : null;
+    const user = token ? await verifyAccessToken(token) : null;
     if (!user?.sub) {
       sendJson(res, 401, { ok: false, error: "unauthorized" });
       return;
