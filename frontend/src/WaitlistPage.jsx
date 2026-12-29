@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react'
+import { AuthPageShell } from './AuthPageShell.jsx'
 import { WAITLIST, WAITLIST_PAGE_META } from './marketingContent.js'
-import { navigateMarketing } from './marketingRoute.js'
-import { pageBackgroundStyle } from './pageBackgrounds.js'
 import { applyPageMeta } from './pageMeta.js'
-import { markAppReady } from './marketingShell.js'
-import './IntroPage.css'
-import './IntroPage.marketing.css'
-import './SignInPage.css'
-import './WaitlistPage.css'
 
 /** Where waitlist pings land (FormSubmit from the browser — avoids Hetzner/Brevo). */
 const WAITLIST_NOTIFY_TO = 'lm.skrebe@gmail.com'
@@ -20,7 +14,6 @@ export function WaitlistPage() {
 
   useEffect(() => {
     applyPageMeta(WAITLIST_PAGE_META)
-    markAppReady()
   }, [])
 
   const onSubmit = async (e) => {
@@ -65,78 +58,38 @@ export function WaitlistPage() {
   }
 
   return (
-    <div className="lp authPage waitlistPage" style={pageBackgroundStyle('waitlist')}>
-      <header className="lpNav">
-        <div className="lpNavInner">
-          <a
-            className="lpBrand"
-            href="/"
-            aria-label="Mercerline home"
-            onClick={(e) => {
-              e.preventDefault()
-              navigateMarketing('/')
-            }}
-          >
-            <span className="lpBrandLogoClip">
-              <img className="lpBrandLogo" src="/mercerline_mark.png" alt="" width={44} height={32} decoding="async" />
-            </span>
-            <span className="lpBrandName">MERCERLINE</span>
-          </a>
-          <a
-            className="lpNavCta"
-            href="/"
-            onClick={(e) => {
-              e.preventDefault()
-              navigateMarketing('/')
-            }}
-          >
-            Back to home
-          </a>
-        </div>
-      </header>
-
-      <main className="authMain">
-        <section className="authCard" aria-labelledby="waitlist-title">
-          <p className="lpEyebrow lpEyebrow--waitlist">{WAITLIST.eyebrow}</p>
-          <h1 id="waitlist-title" className="authTitle">
-            {WAITLIST.headline}
-          </h1>
-          <p className="authLead">{WAITLIST.lead}</p>
-
-          {done ? (
-            <p className="waitlistSuccess" role="status">
-              {WAITLIST.success}
+    <AuthPageShell title={WAITLIST.headline} lead={WAITLIST.lead}>
+      {done ? (
+        <p className="authSignInMsg" role="status">
+          {WAITLIST.success}
+        </p>
+      ) : (
+        <form className="authSignInForm" onSubmit={onSubmit}>
+          <label className="authSignInLabel">
+            <span className="authSignInLabelText">Email</span>
+            <input
+              className="authSignInInput"
+              type="email"
+              name="email"
+              autoComplete="email"
+              inputMode="email"
+              required
+              placeholder={WAITLIST.placeholder}
+              value={email}
+              onChange={(ev) => setEmail(ev.target.value)}
+              disabled={busy}
+            />
+          </label>
+          {error ? (
+            <p className="authSignInMsg" role="alert">
+              {error}
             </p>
-          ) : (
-            <form className="waitlistForm" onSubmit={onSubmit}>
-              <label className="waitlistLabel" htmlFor="waitlist-email">
-                Email
-              </label>
-              <input
-                id="waitlist-email"
-                className="waitlistInput"
-                type="email"
-                name="email"
-                autoComplete="email"
-                inputMode="email"
-                required
-                placeholder={WAITLIST.placeholder}
-                value={email}
-                onChange={(ev) => setEmail(ev.target.value)}
-                disabled={busy}
-              />
-              {error ? (
-                <p className="waitlistError" role="alert">
-                  {error}
-                </p>
-              ) : null}
-              <button className="lpBtn lpBtn--waitlist waitlistSubmit" type="submit" disabled={busy}>
-                {busy ? 'Joining…' : WAITLIST.submit}
-              </button>
-            </form>
-          )}
-        </section>
-      </main>
-    </div>
+          ) : null}
+          <button className="authSignInBtn authSignInBtn--primary" type="submit" disabled={busy}>
+            {busy ? 'Joining…' : WAITLIST.submit}
+          </button>
+        </form>
+      )}
+    </AuthPageShell>
   )
 }

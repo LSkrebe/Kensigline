@@ -1,5 +1,5 @@
 import { EXPLORE_WATCHLIST_CATALOG } from './exploreWatchlistCatalog.js'
-import './InvestorPicker.css'
+import './auth.css'
 
 const GROUPS = [
   ['politicians', 'Politicians'],

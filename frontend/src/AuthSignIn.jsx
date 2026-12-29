@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { fetchJsonSafe } from './api.js'
 import { useAuth } from './AuthContext.jsx'
-import './IntroPage.css'
+import './auth.css'
 
 /** Email and password, with an emailed link for anyone who forgot or never set a password. */
 export function AuthSignIn({ variant = 'settings', onSuccess }) {
@@ -12,7 +12,6 @@ export function AuthSignIn({ variant = 'settings', onSuccess }) {
   const [msg, setMsg] = useState('')
   const intro = variant === 'intro'
   const full = intro ? ' authSignInBtn--full' : ''
-  const inputClass = intro ? 'authSignInInput' : 'authSignInInput mono'
 
   const run = async (action) => {
     setBusy(true)
@@ -48,7 +47,7 @@ export function AuthSignIn({ variant = 'settings', onSuccess }) {
         <label className="authSignInLabel">
           <span className="authSignInLabelText">Email</span>
           <input
-            className={inputClass}
+            className="authSignInInput"
             type="email"
             name="email"
             autoComplete="email"
@@ -60,7 +59,7 @@ export function AuthSignIn({ variant = 'settings', onSuccess }) {
         <label className="authSignInLabel">
           <span className="authSignInLabelText">Password</span>
           <input
-            className={inputClass}
+            className="authSignInInput"
             type="password"
             name="password"
             autoComplete="current-password"

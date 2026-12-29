@@ -284,7 +284,7 @@ function FollowsSection({ signedIn }) {
     .filter(Boolean)
     .join(', ')
   return (
-    <section className={`stgCard${open ? ' stgCard--wide' : ''}`}>
+    <section className="stgCard stgCard--wide">
       <p className="stgCardLabel">Your list</p>
       <p className="stgCardValue">{data ? summary || 'Nothing yet' : <SkeletonField />}</p>
       <p className="stgCardMeta">We email you soon after they file, or someone files in your stocks.</p>

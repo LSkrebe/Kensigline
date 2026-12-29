@@ -1,6 +1,7 @@
 /** Turns a request path into a finished page. The caller supplies `api(path)` returning { status, data }. */
 import { TRACKS } from './content.js'
-import { renderShell, scriptJson } from './html.js'
+import { homePage } from './home.js'
+import { renderShell } from './html.js'
 import * as insights from './insights.js'
 import * as pages from './pages.js'
 import { matchPublicPage, publicRedirect } from './routes.js'
@@ -52,6 +53,12 @@ export async function renderPublicPage(pathname, { api, clientSrc }) {
   const done = (page) =>
     page ? { status: 200, html: renderShell({ ...page, clientSrc }) } : renderNotFound(pathname, { clientSrc })
 
+  if (match.page === 'home') {
+    const [latest, board, waits, pricing] = await Promise.all(
+      ['/api/public/latest', '/api/public/scoreboard', '/api/public/waits', '/api/billing/pricing'].map((path) => read(api, path)),
+    )
+    return done(homePage({ latest: latest.data, board: board.data, waits: waits.data, pricing: pricing.data }))
+  }
   if (STATIC[match.page]) return done(STATIC[match.page](match.id))
   if (match.page === 'investors') return done(pages.investorsPage((await read(api, '/api/public/latest')).data))
   if (match.page === 'investor') {
@@ -65,15 +72,6 @@ export async function renderPublicPage(pathname, { api, clientSrc }) {
   if (status === 404) return renderNotFound(pathname, { clientSrc })
   if (!data) return { status: 503, html: renderShell({ ...pages.unavailablePage(pathname), clientSrc }) }
   return done(build(data))
-}
-
-/** Puts today's filings into the homepage HTML. The page is still complete if the API is down. */
-export async function addLatestToHome(html, api) {
-  const { data } = await read(api, '/api/public/latest')
-  if (!data?.items?.length) return html
-  return html
-    .replace('<!-- LATEST_FILINGS -->', () => pages.homeLatest(data))
-    .replace('</head>', () => `<script type="application/json" id="ml-latest">${scriptJson(data)}</script></head>`)
 }
 
 export async function renderSitemap(api) {

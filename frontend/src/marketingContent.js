@@ -388,7 +388,7 @@ export function introConversionFaq(pricing = DEFAULT_PRICING) {
     },
     {
       q: 'Already a member?',
-      a: 'Choose Log in in the menu and use the email you paid with.',
+      a: 'Choose Sign in at the top and use the email you paid with.',
     },
     {
       q: 'Why choose yearly?',
@@ -443,7 +443,7 @@ export function introFaq(pricing = DEFAULT_PRICING) {
     },
     {
       q: 'Already a member?',
-      a: 'Choose Log in in the menu and use the email you paid with.',
+      a: 'Choose Sign in at the top and use the email you paid with.',
     },
     {
       q: 'Is this investment advice?',

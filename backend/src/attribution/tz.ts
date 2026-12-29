@@ -55,7 +55,7 @@ export function utcInstantForZonedWallTime(
   return guess;
 }
 
-function addCalendarDays(ymd: string, delta: number): string {
+export function addCalendarDays(ymd: string, delta: number): string {
   const parts = ymd.split("-").map(Number);
   const y = parts[0] ?? 0;
   const m = parts[1] ?? 1;

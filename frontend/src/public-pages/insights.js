@@ -2,12 +2,8 @@
 import { ANSWERS, CHECKED_ON, COMPARE_ROWS, COMPARISONS, TRACKS } from './content.js'
 import { emailForm, esc, link, longDate, memberCta } from './html.js'
 import { GAP_NAMES, GAP_NOTE } from '../dataStatus.js'
-import { delayNote, filingTable, hero, linkCards, plural, portrait, section, sourceList } from './pages.js'
+import { checkForm, delayNote, filingTable, hero, linkCards, plural, portrait, section, signed, sourceList } from './pages.js'
 
-const signed = (fraction) => {
-  const n = Math.round(fraction * 1000) / 10
-  return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(1)}%`
-}
 const tone = (n) => `<span class="act ${n < 0 ? 'down' : 'up'}">${signed(n)}</span>`
 const cell = (label, html) => `<td data-label="${label}"><span>${html}</span></td>`
 
@@ -117,15 +113,7 @@ export function portfolioCheckPage() {
     description: 'Type your stock symbols and see which tracked politicians, executives and funds disclosed trades in them. Free, no account.',
     trail: [['/', 'Home'], [null, 'Check my stocks']],
     body: `${hero('Free check', 'Who else is trading your stocks?', 'Type the symbols you own. We show which politicians, executives and funds filed trades in them in the last year.')}
-<form class="check" data-check>
-  <label for="check-input">Stock symbols</label>
-  <textarea id="check-input" name="tickers" rows="2" placeholder="NVDA, AAPL, MSFT" autocapitalize="characters" autocomplete="off" spellcheck="false" required></textarea>
-  <button class="btn" type="submit">Check my stocks</button>
-  <p class="fine" role="status" data-check-status>Up to 50 symbols. No account needed, and we do not store what you check.</p>
-</form>
-<section data-check-results hidden><h2 tabindex="-1">Results</h2><ul class="list" data-check-list></ul><p class="fine" data-check-none></p></section>
-<div data-check-email hidden>${emailForm({ source: 'portfolio-check', title: 'Tell me when this changes', body: 'A free weekly email. Trades in your stocks come first. If you sign up, we save the symbols with your email, never amounts.' })}
-${memberCta('Members get an email soon after anyone we track files a trade in their stocks.')}</div>
+${checkForm()}
 ${linkCards([
   ['/investors', 'Everyone we track'],
   ['/stocks', 'Stocks with the most filings'],

@@ -11,7 +11,7 @@ const SECTION_KEY = 'ml.analytics.sections'
 const IDLE_MS = 30_000
 const HEARTBEAT_MS = 15_000
 const FLUSH_EVENTS = 8
-const SECTION_IDS = ['latest', 'story', 'together', 'product', 'leaders', 'coverage', 'reviews', 'pricing', 'faq', 'cta']
+const SECTION_IDS = ['latest', 'check', 'leaders', 'coverage', 'pricing', 'faq', 'cta']
 const SCROLL_MILESTONES = [25, 50, 75, 90, 100]
 
 function storage(kind = 'local') {
@@ -267,7 +267,8 @@ export function startLandingAnalytics(opts = {}) {
   maxScrollPct = scrollPct()
 
   const onAct = () => markActivity()
-  const scrollTarget = scrollerEl
+  // Browsers report page scrolling on the document, not on the <html> element.
+  const scrollTarget = scrollerEl === document.documentElement ? document : scrollerEl
   scrollTarget?.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('pointerdown', onAct, { passive: true })
   window.addEventListener('keydown', onAct)

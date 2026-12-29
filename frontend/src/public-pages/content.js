@@ -204,7 +204,7 @@ export const PRICE_LINE = '$48.40 a month or $484 a year in the US. Lower in som
 const US = {
   name: 'Mercerline',
   Price: PRICE_LINE,
-  'Free access': 'Investor, stock and daily filing pages, one day behind members. Weekly email.',
+  'Free access': 'Investor, stock and daily filing pages, one day behind members.',
   Congress: `${COVERAGE.politicians} chosen politicians, not all of Congress.`,
   'Company insiders (Form 4)': `${COVERAGE.insiders} chosen executives.`,
   'Fund holdings (13F)': `${COVERAGE.institutions} chosen funds.`,

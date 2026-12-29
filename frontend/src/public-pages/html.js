@@ -1,5 +1,6 @@
 /** Page shell and small building blocks. Everything returns a string; every value goes through esc(). */
 
+import { longDate } from './filingText.js'
 import { WEEKLY_NOTE } from '../dataStatus.js'
 import { PRICE_LINE } from './content.js'
 
@@ -20,15 +21,7 @@ export function scriptJson(data) {
   return JSON.stringify(data).replace(/</g, '\\u003c')
 }
 
-export function longDate(day) {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-}
-
+export { longDate }
 export const link = (href, label) => `<a href="${esc(href)}">${esc(label)}</a>`
 
 const NAV = [
@@ -89,6 +82,9 @@ export function emailForm({ source, investors = [], title, body }) {
 </section>`
 }
 
+/** Members open the app from the homepage. Links such as /#pricing still work for everyone. */
+const MEMBER_REDIRECT = `<script>try{if(!location.hash&&localStorage['ml.member']&&localStorage['mercerline:session'])location.replace('/explore')}catch{}</script>`
+
 export function memberCta(body) {
   return `<aside class="cta">
   <h2>See it the day it is filed</h2>
@@ -118,9 +114,9 @@ export function faqSchema(items) {
 
 /**
  * @param {{ path: string, title: string, description: string, body: string, trail?: [string|null, string][],
- *   image?: string, schema?: object[], noindex?: boolean, clientSrc?: string }} page
+ *   image?: string, schema?: object[], noindex?: boolean, home?: boolean, clientSrc?: string }} page
  */
-export function renderShell({ path, title, description, body, trail = [], image, schema = [], noindex = false, clientSrc = '/pages.js' }) {
+export function renderShell({ path, title, description, body, trail = [], image, schema = [], noindex = false, home = false, clientSrc = '/pages.js' }) {
   const url = `${SITE}${path}`
   const img = image?.startsWith('/') ? `${SITE}${image}` : (image ?? `${SITE}/og-image.png?v=20260908`)
   const data = [...(trail.length ? [breadcrumbSchema(trail, path)] : []), ...schema]
@@ -132,7 +128,7 @@ export function renderShell({ path, title, description, body, trail = [], image,
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
-${noindex ? '' : `<link rel="canonical" href="${esc(url)}">\n`}<meta name="theme-color" content="#080809">
+${noindex ? '' : `<link rel="canonical" href="${esc(url)}">\n`}<meta name="theme-color" content="#edf3ec">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -149,14 +145,15 @@ ${noindex ? '' : `<link rel="canonical" href="${esc(url)}">\n`}<meta name="theme
 <meta name="twitter:image" content="${esc(img)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..115,400..750&display=swap">
 <link rel="stylesheet" href="/pages.css">
 ${data.map((item) => `<script type="application/ld+json">${scriptJson(item)}</script>`).join('\n')}
-</head>
-<body>
+${home ? `${MEMBER_REDIRECT}\n` : ''}</head>
+<body${home ? ' class="home"' : ''}>
 <header class="top"><div class="topIn">
   <a class="brand" href="/" aria-label="Mercerline home"><img src="/mercerline_mark.png" alt="" width="44" height="32"><span>MERCERLINE</span></a>
-  <nav aria-label="Main">${NAV.map(([href, label]) => link(href, label)).join('')}<a class="signin" href="/sign-in">Sign in</a></nav>
+  <nav aria-label="Main">${NAV.map(([href, label]) => link(href, label)).join('')}</nav>
+  <div class="topEnd"><a href="/sign-in" data-login>Sign in</a><a class="btn small" href="/#pricing" data-cta="nav">Join</a></div>
 </div></header>
 <main>
 ${breadcrumbs(trail)}

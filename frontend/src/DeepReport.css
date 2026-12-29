@@ -3,27 +3,27 @@
 
 .drpt,
 .exploreDirShell {
-  --drpt-bg: #080809;
-  --drpt-surface: #0e0e10;
-  --drpt-border: rgba(255, 255, 255, 0.08);
-  --drpt-border-strong: rgba(255, 255, 255, 0.14);
-  --drpt-text: rgba(255, 255, 255, 0.92);
-  --drpt-muted: rgba(255, 255, 255, 0.48);
-  --drpt-dim: rgba(255, 255, 255, 0.32);
-  --drpt-label: rgba(255, 255, 255, 0.42);
-  --drpt-accent: rgba(168, 196, 255, 0.82);
-  --drpt-up: #5cb88a;
-  --drpt-down: #d4726a;
+  --drpt-bg: #0e1a14;
+  --drpt-surface: #132219;
+  --drpt-border: rgba(234, 242, 235, 0.08);
+  --drpt-border-strong: rgba(234, 242, 235, 0.14);
+  --drpt-text: rgba(234, 242, 235, 0.92);
+  --drpt-muted: rgba(234, 242, 235, 0.64);
+  --drpt-dim: rgba(234, 242, 235, 0.64);
+  --drpt-label: rgba(234, 242, 235, 0.64);
+  --drpt-accent: rgba(244, 196, 48, 0.82);
+  --drpt-up: #7fdcab;
+  --drpt-down: #ffa699;
   /* Shared row-logo footprint: holdings, trade mosaics, single chips. */
   --row-logo: 76px;
-  --row-logo-radius: 18px;
+  --row-logo-radius: 6px;
   --row-logo-gap: 4px;
   --row-logo-cell: calc((var(--row-logo) - var(--row-logo-gap)) / 2);
-  --row-logo-cell-radius: 10px;
-  --terminal-panel-bg-image: var(--ml-bg-expanded, url('/mercerline_background_1.png'));
-  --drpt-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  --drpt-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --drpt-sans: system-ui, -apple-system, sans-serif;
+  --row-logo-cell-radius: 6px;
+  --terminal-panel-bg-image: none;
+  --drpt-serif: Archivo, 'Helvetica Neue', Arial, sans-serif;
+  --drpt-mono: Archivo, 'Helvetica Neue', Arial, sans-serif;
+  --drpt-sans: Archivo, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .drpt {
@@ -44,7 +44,7 @@
   -webkit-overflow-scrolling: touch;
   background: var(--drpt-bg);
   color: var(--drpt-text);
-  font-family: var(--drpt-sans);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -78,7 +78,7 @@
   background: color-mix(
     in srgb,
     transparent calc((1 - var(--deep-collapse)) * 100%),
-    rgba(8, 8, 9, 0.96)
+    rgba(14, 26, 20, 0.96)
   );
   backdrop-filter: blur(calc(var(--deep-collapse) * 10px));
 }
@@ -90,7 +90,7 @@
   right: 0;
   bottom: 0;
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(234, 242, 235, 0.08);
   pointer-events: none;
   z-index: 6;
   opacity: clamp(0, (var(--deep-collapse) - 0.94) * 16.67, 1);
@@ -134,7 +134,7 @@
   right: 0;
   top: 0;
   height: var(--deep-expanded-h);
-  background-image: var(--ml-bg-expanded, url('/mercerline_background_1.png'));
+  background-image: none;
   background-size: 150% auto;
   background-position: var(--ml-bg-expanded-position, center 48%);
   background-repeat: no-repeat;
@@ -151,9 +151,9 @@
   height: var(--deep-expanded-h);
   background: linear-gradient(
     90deg,
-    rgba(5, 7, 10, 0.82) 0%,
-    rgba(5, 7, 10, 0.34) 52%,
-    rgba(5, 7, 10, 0.58) 100%
+    rgba(9, 18, 13, 0.82) 0%,
+    rgba(9, 18, 13, 0.34) 52%,
+    rgba(9, 18, 13, 0.58) 100%
   );
   pointer-events: none;
 }
@@ -202,7 +202,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: var(--ml-bg-compact, url('/mercerline_background_2.png'));
+  background-image: none;
   background-size: cover;
   background-position: var(--ml-bg-compact-position, center top);
   background-repeat: no-repeat;
@@ -214,7 +214,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(5, 7, 10, 0.42) 0%, rgba(5, 7, 10, 0.72) 100%);
+  background: linear-gradient(180deg, rgba(9, 18, 13, 0.42) 0%, rgba(9, 18, 13, 0.72) 100%);
   pointer-events: none;
 }
 
@@ -281,7 +281,7 @@
   min-width: 0;
   max-width: 22ch;
   letter-spacing: 0.08em;
-  color: rgba(168, 196, 255, 0.82);
+  color: rgba(244, 196, 48, 0.82);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -291,7 +291,7 @@
 .deepCompactChromePrice {
   flex: 0 0 auto;
   letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(234, 242, 235, 0.9);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -319,7 +319,7 @@
   overflow: visible;
   padding: 28px var(--drpt-page-pad-x) 48px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+  scrollbar-color: rgba(234, 242, 235, 0.12) transparent;
 }
 
 .drpt-paper::-webkit-scrollbar {
@@ -327,7 +327,7 @@
 }
 
 .drpt-paper::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(234, 242, 235, 0.12);
   border-radius: 3px;
 }
 
@@ -347,7 +347,7 @@
   gap: 8px 32px;
   padding: 28px var(--drpt-page-pad-x) 24px;
   border-bottom: 1px solid var(--drpt-border);
-  background-color: rgba(10, 11, 13, 0.35);
+  background-color: rgba(14, 26, 20, 0.35);
   --drpt-topbar-kicker-h: calc(10px * 1.25 + 4px);
   --drpt-topbar-title-h: calc(clamp(34px, 4.2vw, 44px) * 1.18);
   --drpt-topbar-row-h: calc(var(--drpt-topbar-kicker-h) + var(--drpt-topbar-title-h));
@@ -398,9 +398,9 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(5, 7, 10, 0.78) 0%,
-    rgba(5, 7, 10, 0.28) 52%,
-    rgba(5, 7, 10, 0.5) 100%
+    rgba(9, 18, 13, 0.78) 0%,
+    rgba(9, 18, 13, 0.28) 52%,
+    rgba(9, 18, 13, 0.5) 100%
   );
   z-index: 0;
   pointer-events: none;
@@ -440,7 +440,7 @@
 
 .drpt-kicker {
   margin: 0 0 4px;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -458,7 +458,7 @@
 
 .drpt-topbarTicker {
   margin: 0;
-  font-family: var(--drpt-serif);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: clamp(34px, 4.2vw, 44px);
   font-weight: 400;
   line-height: 1.15;
@@ -493,7 +493,7 @@
 
 .drpt-topbarRole {
   margin: 4px 0 0;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 11px;
   color: var(--drpt-dim);
 }
@@ -504,9 +504,9 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px 16px;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.46);
+  color: rgba(234, 242, 235, 0.62);
   justify-content: flex-start;
   text-align: left;
   min-width: 0;
@@ -537,7 +537,7 @@
 }
 
 .drpt-price {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 22px;
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -554,7 +554,7 @@
 }
 
 .drpt-priceChange {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 12px;
   line-height: 1.15;
   white-space: nowrap;
@@ -571,7 +571,7 @@
 /* ── Section head extras ── */
 
 .drpt-sectionCount {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -583,10 +583,10 @@
   flex-shrink: 0;
   margin: 0;
   padding: 6px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(10, 11, 13, 0.82);
-  color: rgba(255, 255, 255, 0.72);
-  font-family: var(--drpt-mono);
+  border: 1px solid rgba(234, 242, 235, 0.14);
+  background: rgba(14, 26, 20, 0.82);
+  color: rgba(234, 242, 235, 0.72);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -596,9 +596,9 @@
 }
 
 .drpt-exportBtn:hover:not(:disabled) {
-  color: rgba(255, 255, 255, 0.92);
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(12, 13, 16, 0.92);
+  color: rgba(234, 242, 235, 0.92);
+  border-color: rgba(234, 242, 235, 0.22);
+  background: rgba(14, 26, 20, 0.92);
 }
 
 .drpt-exportBtn:disabled {
@@ -611,7 +611,7 @@
 .drpt-docPanel,
 .drpt-chronoPanel {
   border: 1px solid var(--drpt-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(234, 242, 235, 0.02);
   overflow: hidden;
   overscroll-behavior-x: contain;
   overscroll-behavior-y: auto;
@@ -644,7 +644,7 @@
   overscroll-behavior-x: contain;
   overscroll-behavior-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.06);
+  scrollbar-color: rgba(234, 242, 235, 0.2) rgba(234, 242, 235, 0.06);
 }
 
 .drpt-docPanelHScroll::-webkit-scrollbar {
@@ -652,12 +652,12 @@
 }
 
 .drpt-docPanelHScroll::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(234, 242, 235, 0.04);
   border-radius: 4px;
 }
 
 .drpt-docPanelHScroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(234, 242, 235, 0.2);
   border-radius: 4px;
 }
 
@@ -696,7 +696,7 @@
   overscroll-behavior-x: contain;
   overscroll-behavior-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+  scrollbar-color: rgba(234, 242, 235, 0.12) transparent;
 }
 
 .drpt-scroll::-webkit-scrollbar {
@@ -704,7 +704,7 @@
 }
 
 .drpt-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(234, 242, 235, 0.12);
   border-radius: 3px;
 }
 
@@ -721,7 +721,7 @@
 
 .drpt-sectionLabel {
   margin: 0 0 6px;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -730,7 +730,7 @@
 
 .drpt-sectionTitle {
   margin: 0;
-  font-family: var(--drpt-serif);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 22px;
   font-weight: 400;
   line-height: 1.2;
@@ -803,7 +803,7 @@
   justify-content: flex-start;
   margin: 0;
   border: 1px solid var(--drpt-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(234, 242, 235, 0.02);
   padding: 20px 16px;
   box-sizing: border-box;
 }
@@ -822,7 +822,7 @@
   align-items: flex-start;
   justify-content: flex-start;
   border: 1px solid var(--drpt-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(234, 242, 235, 0.02);
 }
 
 .drpt-row--market .drpt-figure--chart .researchMiniPrice--chartOnly {
@@ -848,7 +848,7 @@
   min-height: 0;
   height: 100%;
   padding: 20px 16px;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 11px;
   letter-spacing: 0;
   color: var(--drpt-dim);
@@ -872,7 +872,7 @@
 }
 
 .drpt-docAmt {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   color: var(--drpt-muted);
   min-width: 0;
@@ -914,7 +914,7 @@
 
 .drpt-sectionHint {
   margin: -8px 0 12px;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   color: var(--drpt-dim);
   line-height: 1.4;
@@ -926,7 +926,7 @@
   max-height: 360px;
   overflow-y: auto;
   border: 1px solid var(--drpt-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(234, 242, 235, 0.02);
   padding: 8px;
 }
 
@@ -945,7 +945,7 @@
   gap: 6px;
   padding: 10px 12px;
   border: 1px solid var(--drpt-border);
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(234, 242, 235, 0.015);
 }
 
 .drpt-investorCardMain {
@@ -971,7 +971,7 @@
 
 .drpt-investorCard .drpt-investorType {
   flex-shrink: 0;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -979,13 +979,13 @@
 }
 
 .drpt-investorCard .drpt-investorAmt {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 11px;
   color: var(--drpt-text);
 }
 
 .drpt-investorCard .drpt-investorDate {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   color: var(--drpt-dim);
 }
@@ -998,19 +998,19 @@
   padding: 4px 8px;
   font-size: 9px;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .drpt-chartRange .researchPriceRangeBtn.isActive {
   background: #fff;
-  color: #0a0b0d;
+  color: #0e1a14;
 }
 
 /* ── Chart figure ── */
 
 .drpt-figure {
   border: 1px solid var(--drpt-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(234, 242, 235, 0.02);
 }
 
 .drpt-figure--chart {
@@ -1050,7 +1050,7 @@
 }
 
 .drpt-figure--chart .graphHoverLine {
-  stroke: rgba(255, 255, 255, 0.22);
+  stroke: rgba(234, 242, 235, 0.22);
   stroke-width: 1;
   stroke-dasharray: 3 3;
 }
@@ -1069,9 +1069,9 @@
   flex-direction: column;
   gap: 2px;
   padding: 6px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(234, 242, 235, 0.14);
   border-radius: 0;
-  background: rgba(10, 10, 12, 0.94);
+  background: rgba(14, 26, 20, 0.94);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   font-size: 10px;
   line-height: 1.3;
@@ -1079,12 +1079,12 @@
 }
 
 .drpt-figure--chart .researchMiniPriceTooltipDate {
-  color: rgba(255, 255, 255, 0.48);
+  color: rgba(234, 242, 235, 0.62);
   letter-spacing: 0.04em;
 }
 
 .drpt-figure--chart .researchMiniPriceTooltipPrice {
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(234, 242, 235, 0.92);
   font-size: 11px;
 }
 
@@ -1109,12 +1109,12 @@
   gap: 4px;
   padding: 12px 14px;
   border: 1px solid var(--drpt-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(234, 242, 235, 0.02);
   min-height: 72px;
 }
 
 .drpt-metricLabel {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1122,14 +1122,14 @@
 }
 
 .drpt-metricValue {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 16px;
   font-weight: 500;
   color: var(--drpt-text);
 }
 
 .drpt-metricPeriod {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   color: var(--drpt-muted);
 }
@@ -1151,7 +1151,7 @@
 .drpt-tableWrap {
   overflow: visible;
   border: 1px solid var(--drpt-border);
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(234, 242, 235, 0.015);
 }
 
 .drpt-tableWrap--fit {
@@ -1161,7 +1161,7 @@
 .drpt-tableHint {
   margin: 0;
   padding: 10px 14px;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   color: var(--drpt-dim);
   border-bottom: 1px solid var(--drpt-border);
@@ -1170,7 +1170,7 @@
 .drpt-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 11px;
 }
 
@@ -1213,8 +1213,8 @@
   --analyse-grid-line: var(--drpt-border);
   border-color: var(--drpt-border);
   border-radius: 0;
-  background: rgba(255, 255, 255, 0.015);
-  font-family: var(--drpt-mono);
+  background: rgba(234, 242, 235, 0.015);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .drpt .analyseModelGridHead--estimateStart,
@@ -1225,7 +1225,7 @@
 .drpt .analyseModelRow--head .analyseModelGridLabel,
 .drpt .analyseModelRow--head .analyseModelGridHead {
   border-bottom-color: var(--drpt-border-strong);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(234, 242, 235, 0.02);
 }
 
 .drpt .analyseModelGridLabel {
@@ -1248,7 +1248,7 @@
 }
 
 .drpt .analyseModelGridCell {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(234, 242, 235, 0.72);
 }
 
 .drpt .analyseModelGridCell--pos {
@@ -1273,21 +1273,21 @@
 }
 
 .drpt .analyseModelGridCell--editable.analyseModelGridCell--estimate {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(234, 242, 235, 0.03);
   font-style: normal;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(234, 242, 235, 0.78);
 }
 
 .drpt .analyseModelGridCell--editable.analyseModelGridCell--estimate:hover {
-  background: rgba(255, 255, 255, 0.055);
+  background: rgba(234, 242, 235, 0.055);
 }
 
 .drpt .analyseModelGridCell--editable.analyseModelGridCell--estimate:active {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(234, 242, 235, 0.07);
 }
 
 .drpt .analyseModelGridCell--modified.analyseModelGridCell--estimate {
-  background: rgba(168, 196, 255, 0.06);
+  background: rgba(244, 196, 48, 0.06);
 }
 
 .drpt .analyseModelGridCell--modified::after {
@@ -1296,13 +1296,13 @@
 }
 
 .drpt .analyseModelGridCellInput {
-  background: rgba(8, 8, 9, 0.72);
+  background: rgba(14, 26, 20, 0.72);
   color: var(--drpt-text);
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .drpt .analyseModelGridCellInput:focus {
-  background: rgba(8, 8, 9, 0.88);
+  background: rgba(14, 26, 20, 0.88);
   box-shadow: inset 0 0 0 1px var(--drpt-border-strong);
 }
 
@@ -1372,8 +1372,8 @@
   min-height: 36px;
   padding: 8px 14px;
   box-sizing: border-box;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  font-family: var(--drpt-mono);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.04);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1406,7 +1406,7 @@
   width: 100%;
   text-decoration: none;
   color: inherit;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.04);
 }
 
 .drpt-docItem:last-child .drpt-docRow {
@@ -1503,7 +1503,7 @@ button.drpt-docRow {
 }
 
 .drpt-docCode {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -1545,7 +1545,7 @@ button.drpt-docRow {
 }
 
 .drpt-docDate {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   color: var(--drpt-dim);
   white-space: nowrap;
@@ -1556,7 +1556,7 @@ button.drpt-docRow {
   align-items: center;
   justify-content: flex-end;
   min-width: 0;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1610,7 +1610,7 @@ button.drpt-docRow {
 
 .drpt .drpt-docPanelHScroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.06);
+  scrollbar-color: rgba(234, 242, 235, 0.2) rgba(234, 242, 235, 0.06);
 }
 
 .drpt .drpt-docPanelHScroll::-webkit-scrollbar {
@@ -1618,23 +1618,23 @@ button.drpt-docRow {
 }
 
 .drpt .drpt-docPanelHScroll::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(234, 242, 235, 0.04);
   border-radius: 4px;
 }
 
 .drpt .drpt-docPanelHScroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(234, 242, 235, 0.2);
   border-radius: 4px;
 }
 
 .drpt .drpt-docList {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(234, 242, 235, 0.08);
 }
 
 .drpt .drpt-docYear {
   padding: 10px 0;
   min-height: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.06);
   background: transparent;
 }
 
@@ -1645,7 +1645,7 @@ button.drpt-docRow {
   align-items: center;
   min-height: 0;
   padding: 14px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.06);
 }
 
 .drpt .drpt-docItem:last-child .drpt-docRow {
@@ -1662,13 +1662,13 @@ button.drpt-docRow {
 .drpt .drpt-docCode {
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: rgba(168, 196, 255, 0.82);
+  color: rgba(244, 196, 48, 0.82);
 }
 
 .drpt .drpt-docKind {
   font-size: 14px;
   line-height: 1.25;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(234, 242, 235, 0.88);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1677,7 +1677,7 @@ button.drpt-docRow {
 .drpt .drpt-docDetail {
   font-size: 11px;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(234, 242, 235, 0.62);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1687,7 +1687,7 @@ button.drpt-docRow {
   justify-self: end;
   font-size: 11px;
   letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
   text-align: right;
   white-space: nowrap;
 }
@@ -1702,15 +1702,15 @@ button.drpt-docRow {
 }
 
 .drpt .drpt-docAmt.isUp {
-  color: rgba(92, 184, 138, 0.92);
+  color: rgba(127, 220, 171, 0.92);
 }
 
 .drpt .drpt-docAmt.isDown {
-  color: rgba(212, 114, 106, 0.92);
+  color: rgba(255, 166, 153, 0.92);
 }
 
 .drpt .drpt-docAmt.isFlat {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .drpt .drpt-docRow--flow:not(.drpt-docRow--flowNoTxn) {
@@ -1737,7 +1737,7 @@ button.drpt-docRow {
   text-align: right;
   white-space: nowrap;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .drpt .drpt-docTxn--buy,
@@ -1747,7 +1747,7 @@ button.drpt-docRow {
 .drpt .drpt-docTxn--instNew,
 .drpt .drpt-docTxn--instRed,
 .drpt .drpt-docTxn--empty {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 @media (min-width: 961px) {
@@ -1791,8 +1791,8 @@ button.drpt-docRow {
   min-height: 36px;
   padding: 8px 14px;
   box-sizing: border-box;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  font-family: var(--drpt-mono);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.04);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1808,7 +1808,7 @@ button.drpt-docRow {
 }
 
 .drpt-chronoDate {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   color: var(--drpt-dim);
   padding-top: 6px;
@@ -1821,7 +1821,7 @@ button.drpt-docRow {
   min-height: 52px;
   padding: 9px 10px;
   border: 1px solid var(--drpt-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(234, 242, 235, 0.02);
   text-decoration: none;
   color: inherit;
   transition: border-color 0.15s, background 0.15s;
@@ -1829,11 +1829,11 @@ button.drpt-docRow {
 
 .drpt-chronoCard--link:hover {
   border-color: var(--drpt-border-strong);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(234, 242, 235, 0.04);
 }
 
 .drpt-chronoSource {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   color: var(--drpt-accent);
   letter-spacing: 0.04em;
@@ -1848,13 +1848,13 @@ button.drpt-docRow {
 
 .drpt-chronoFlag {
   flex-shrink: 0;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 8px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--drpt-accent);
   padding: 2px 5px;
-  border: 1px solid rgba(168, 196, 255, 0.28);
+  border: 1px solid rgba(244, 196, 48, 0.28);
   border-radius: 3px;
 }
 
@@ -1875,20 +1875,20 @@ button.drpt-docRow {
   border-collapse: collapse;
   table-layout: fixed;
   border: 1px solid var(--drpt-border);
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(234, 242, 235, 0.015);
 }
 
 .drpt-investorTable thead th {
   padding: 9px 14px;
   border-bottom: 1px solid var(--drpt-border);
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--drpt-dim);
   text-align: left;
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(234, 242, 235, 0.02);
 }
 
 .drpt-investorTable tbody td {
@@ -1926,7 +1926,7 @@ button.drpt-docRow {
 .drpt-investorType,
 .drpt-investorAmt,
 .drpt-investorDate {
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
 }
 
@@ -1954,7 +1954,7 @@ button.drpt-docRow {
 .drpt-empty {
   margin: 0;
   padding: 24px 0;
-  font-family: var(--drpt-mono);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 11px;
   color: var(--drpt-dim);
 }
@@ -2177,9 +2177,9 @@ button.drpt-docRow {
     padding: 0;
     border: none;
     background: transparent;
-    color: rgba(255, 255, 255, 0.44);
+    color: rgba(234, 242, 235, 0.62);
     cursor: pointer;
-    font-family: var(--drpt-mono);
+    font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
     font-size: 11px;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.04em;
@@ -2193,21 +2193,21 @@ button.drpt-docRow {
     margin: 0;
     padding: 8px 10px;
     box-sizing: border-box;
-    border-top: 1px solid rgba(255, 255, 255, 0.04);
+    border-top: 1px solid rgba(234, 242, 235, 0.04);
   }
 
   .exploreDirListPanel .exploreDirShowMore,
   .exploreHomeListPanel .exploreDirShowMore {
     margin: 0;
     padding: 14px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid rgba(234, 242, 235, 0.06);
     box-sizing: border-box;
   }
 
   .drpt-showMore:hover,
   .exploreDirShowMore:hover {
     background: transparent;
-    color: rgba(255, 255, 255, 0.62);
+    color: rgba(234, 242, 235, 0.62);
   }
 
   .drpt-showMoreChip {
@@ -2217,7 +2217,7 @@ button.drpt-docRow {
   }
 
   .drpt-showMoreSign {
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(234, 242, 235, 0.78);
     font-size: 12px;
     font-weight: 500;
     line-height: 1;
@@ -2226,15 +2226,15 @@ button.drpt-docRow {
   .drpt-showMoreLabel {
     min-width: 1.5ch;
     text-align: center;
-    color: rgba(255, 255, 255, 0.44);
+    color: rgba(234, 242, 235, 0.62);
   }
 
   .drpt-showMore:hover .drpt-showMoreSign {
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(234, 242, 235, 0.92);
   }
 
   .drpt-showMore:hover .drpt-showMoreLabel {
-    color: rgba(255, 255, 255, 0.62);
+    color: rgba(234, 242, 235, 0.62);
   }
 
   /* Align all deep list rows with explore-style flat columns on compact width */
@@ -2335,7 +2335,7 @@ button.drpt-docRow {
 }
 /* deploy 1786279290 */
 
-.appConnectionStatus {position:fixed;bottom:14px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);z-index:2000;background:#fff9e8;color:#544216;border:1px solid #d9c89c;padding:10px 16px;font-size:13px;border-radius:6px;text-align:center;}
+.appConnectionStatus {position:fixed;bottom:14px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);z-index:2000;background:#eaf2eb;color:#544216;border:1px solid #f4c430;padding:10px 16px;font-size:13px;border-radius:6px;text-align:center;}
 .researchMiniPriceTooltip {pointer-events:none;}
 
 /* Dossiers share Explore's image-led identities and quiet, divided rows. */
@@ -2349,12 +2349,12 @@ button.drpt-docRow {
 .drpt-dossierImage, .drpt-rowImage {
   display: inline-flex; flex: 0 0 auto; width: 40px; height: 44px;
   align-items: center; justify-content: center; overflow: hidden;
-  border-radius: 4px; background: rgba(255,255,255,.04); color: var(--drpt-muted);
+  border-radius: 4px; background: rgba(234, 242, 235, .04); color: var(--drpt-muted);
 }
 .drpt-dossierImage img, .drpt-rowImage img { width: 100%; height: 100%; object-fit: cover; }
 .drpt-dossierImage--logo img, .drpt-rowImage--logo img { object-fit: cover; padding: 0; }
 .drpt-dossierHero .drpt-topbarTicker {
-  font-family: var(--drpt-serif); font-weight: 400; font-size: clamp(32px, 3.5vw, 46px);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-weight: 400; font-size: clamp(32px, 3.5vw, 46px);
   line-height: 1.12; white-space: normal; overflow-wrap: anywhere;
 }
 .drpt-dossierHero .drpt-topbarMeta { flex-wrap: wrap; }
@@ -2368,7 +2368,7 @@ button.drpt-docRow {
 }
 .drpt-docRow--portrait .drpt-docCopy { gap: 6px; }
 .drpt-docRow--portrait .drpt-docAmt { color: var(--drpt-muted); }
-.drpt-rowSubline { font-family: var(--drpt-mono); font-size: 10px; color: var(--drpt-dim); letter-spacing: .05em; }
+.drpt-rowSubline { font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size: 10px; color: var(--drpt-dim); letter-spacing: .05em; }
 .drpt-docRow--portrait { min-height: 84px; }
 @media (max-width: 900px) {
   .drpt-dossierHero .drpt-topbarIdentity { gap: 12px; }
@@ -2404,10 +2404,10 @@ button.drpt-docRow {
   flex: 0 0 auto;
   margin: 0 10px 0 0;
   padding: 8px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 16px;
+  border: 1px solid rgba(234, 242, 235, 0.22);
+  border-radius: 6px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(234, 242, 235, 0.86);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -2415,20 +2415,20 @@ button.drpt-docRow {
   line-height: 1;
   cursor: pointer;
 }
-.drpt--dossier .terminalTopBarShareBtn:hover { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
-.drpt--dossier .terminalTopBarShareBtn:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.7); outline-offset: 3px; }
+.drpt--dossier .terminalTopBarShareBtn:hover { border-color: rgba(234, 242, 235, 0.5); color: #fff; }
+.drpt--dossier .terminalTopBarShareBtn:focus-visible { outline: 1px solid rgba(234, 242, 235, 0.7); outline-offset: 3px; }
 .drpt--dossier .drpt-expandedBg::before,
 .drpt--dossier .drpt-expandedBg::after { display: none; }
 .drpt--dossier .drpt-compactBg::before,
 .drpt--dossier .drpt-compactBg::after { display: none; }
-.drpt--dossier .drpt-compactBg { background: #080809; }
+.drpt--dossier .drpt-compactBg { background: #0e1a14; }
 .drpt--dossier .drpt-expanded {
   top: 0;
   bottom: 0;
   height: auto;
   opacity: 1;
   justify-content: flex-end;
-  background: #080809;
+  background: #0e1a14;
 }
 .drpt--dossier .drpt-heroPhoto { opacity: var(--deep-expanded-opacity); }
 .drpt--dossier .drpt-heroKicker {
@@ -2475,7 +2475,7 @@ button.drpt-docRow {
 }
 .drpt-heroPhoto img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
 .drpt-heroMedia--flat {
-  background: var(--drpt-hero-flat, #1a1a1c);
+  background: var(--drpt-hero-flat, #1b2e23);
 }
 .drpt-heroMedia--logo { background: #10243a; }
 .drpt-heroMedia--logo .drpt-heroPhoto {
@@ -2525,7 +2525,7 @@ button.drpt-docRow {
 }
 .drpt-heroTitle {
   margin: 0;
-  font-family: var(--drpt-sans);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 34px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -2579,8 +2579,8 @@ button.drpt-docRow {
   position: relative;
   height: 280px;
   overflow: hidden;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  background: rgba(234, 242, 235, 0.06);
 }
 .drpt-coverPhoto {
   display: flex;
@@ -2590,7 +2590,7 @@ button.drpt-docRow {
   height: 100%;
   font-size: 64px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(234, 242, 235, 0.72);
 }
 .drpt-coverPhoto img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
 .drpt-coverCopy {
@@ -2601,7 +2601,7 @@ button.drpt-docRow {
   padding: 56px 18px 16px;
   background: linear-gradient(to top, rgba(0, 0, 0, 0.78), transparent);
 }
-.drpt-coverKicker { margin: 0 0 4px; font-size: 13px; color: rgba(255, 255, 255, 0.78); }
+.drpt-coverKicker { margin: 0 0 4px; font-size: 13px; color: rgba(234, 242, 235, 0.78); }
 .drpt-coverTitle {
   margin: 0;
   font-size: 32px;
@@ -2613,17 +2613,17 @@ button.drpt-docRow {
 .drpt-cover--logo { height: auto; background: transparent; }
 .drpt-cover--logo .drpt-coverPhoto {
   height: 220px;
-  border-radius: 22px;
+  border-radius: 6px;
   background: #fff;
-  color: #111;
+  color: #132219;
 }
 .drpt-cover--logo .drpt-coverPhoto img { object-fit: contain; object-position: center; padding: 28px; box-sizing: border-box; }
 .drpt-cover--logo .drpt-coverCopy { position: static; padding: 14px 2px 0; background: none; }
-.drpt-cover--logo .drpt-coverKicker { color: rgba(255, 255, 255, 0.5); }
-.drpt-byline { margin: 0; font-size: 14px; color: rgba(255, 255, 255, 0.55); }
+.drpt-cover--logo .drpt-coverKicker { color: rgba(234, 242, 235, 0.62); }
+.drpt-byline { margin: 0; font-size: 14px; color: rgba(234, 242, 235, 0.62); }
 .drpt-heroReturn { margin: 8px 0 0; font-size: 42px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-.drpt-heroReturn.isUp { color: rgba(92, 184, 138, 0.92); }
-.drpt-heroReturn.isDown { color: rgba(212, 114, 106, 0.92); }
+.drpt-heroReturn.isUp { color: rgba(127, 220, 171, 0.92); }
+.drpt-heroReturn.isDown { color: rgba(255, 166, 153, 0.92); }
 .drpt-heroReturn.isUp::before,
 .drpt-heroReturn.isDown::before {
   display: inline-block;
@@ -2633,7 +2633,7 @@ button.drpt-docRow {
 }
 .drpt-heroReturn.isUp::before { content: '▲'; }
 .drpt-heroReturn.isDown::before { content: '▼'; }
-.drpt-heroSpan { margin: 8px 0 12px; font-size: 13px; color: rgba(255, 255, 255, 0.42); }
+.drpt-heroSpan { margin: 8px 0 12px; font-size: 13px; color: rgba(234, 242, 235, 0.62); }
 .drpt-dossier .drpt-figure--chart {
   min-height: 240px;
   border: none;
@@ -2653,11 +2653,11 @@ button.drpt-docRow {
 }
 .drpt-statStrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .drpt-stat { min-width: 0; padding: 4px 12px 4px 0; }
-.drpt-stat + .drpt-stat { padding-left: 14px; border-left: 1px solid rgba(255, 255, 255, 0.12); }
-.drpt-statLabel { display: block; font-size: 12px; color: rgba(255, 255, 255, 0.45); }
+.drpt-stat + .drpt-stat { padding-left: 14px; border-left: 1px solid rgba(234, 242, 235, 0.12); }
+.drpt-statLabel { display: block; font-size: 12px; color: rgba(234, 242, 235, 0.62); }
 .drpt-statValue { display: block; margin-top: 4px; overflow: hidden; font-size: 20px; font-weight: 700; letter-spacing: -0.03em; text-overflow: ellipsis; white-space: nowrap; }
-.drpt-statValue.isUp { color: #3dd68c; }
-.drpt-statValue.isDown { color: #f0958c; }
+.drpt-statValue.isUp { color: #7fdcab; }
+.drpt-statValue.isDown { color: #ffa699; }
 .drpt-dossier .drpt-stat {
   padding: 28px 20px;
   text-align: center;
@@ -2685,7 +2685,7 @@ button.drpt-docRow {
   }
   .drpt-dossier .drpt-stat[data-stat='aum'] {
     padding-bottom: 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(234, 242, 235, 0.12);
   }
   .drpt-dossier .drpt-stat[data-stat='delay'] {
     padding-right: 14px;
@@ -2694,7 +2694,7 @@ button.drpt-docRow {
   .drpt-dossier .drpt-stat[data-stat='positions'] {
     padding-left: 14px;
     padding-top: 16px;
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 1px solid rgba(234, 242, 235, 0.12);
   }
   .drpt-dossier .drpt-statValue {
     margin-top: 6px;
@@ -2705,7 +2705,7 @@ button.drpt-docRow {
   }
 }
 .drpt-dossier .drpt-section { margin-top: 42px; padding-top: 0; border-top: 0; }
-.drpt-dossier .drpt-sectionTitle { font-family: var(--drpt-sans); font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+.drpt-dossier .drpt-sectionTitle { font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
 @media (min-width: 900px) {
   .drpt-heroReturn { font-size: 56px; }
 }
@@ -2725,7 +2725,7 @@ button.drpt-docRow {
 }
 
 .drpt-dossierIdentityLabels { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.drpt-dossierRole { font-family: var(--drpt-mono); font-size: 12px; color: var(--drpt-muted); }
+.drpt-dossierRole { font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: var(--drpt-muted); }
 .drpt-row.drpt-row--investorMarket { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .drpt-row--investorMarket > .drpt-section > .drpt-metricGrid,
 .drpt-row--investorMarket > .drpt-section > .drpt-empty {
@@ -2741,18 +2741,18 @@ button.drpt-docRow {
 
 /* Shared event-style facts and quiet loading states. */
 .drpt:has(.drpt-dossierHero) .drpt-metricGrid {
-  border-top: 1px solid rgba(255,255,255,.14);
-  border-bottom: 1px solid rgba(255,255,255,.14);
+  border-top: 1px solid rgba(234, 242, 235, .14);
+  border-bottom: 1px solid rgba(234, 242, 235, .14);
 }
 .drpt:has(.drpt-dossierHero) .drpt-metricCard {
-  border: 0; border-right: 1px solid rgba(255,255,255,.1);
+  border: 0; border-right: 1px solid rgba(234, 242, 235, .1);
   border-radius: 0; background: transparent; padding: 20px;
   min-height: 96px; gap: 10px;
 }
 .drpt:has(.drpt-dossierHero) .drpt-metricCard:last-child { border-right: 0; }
 .drpt:has(.drpt-dossierHero) .drpt-metricValue { font-size: 22px; }
-.drpt:has(.drpt-dossierHero) .drpt-metricValue.isUp { color: rgba(92,184,138,.92); }
-.drpt:has(.drpt-dossierHero) .drpt-metricValue.isDown { color: rgba(212,114,106,.92); }
+.drpt:has(.drpt-dossierHero) .drpt-metricValue.isUp { color: rgba(127, 220, 171, .92); }
+.drpt:has(.drpt-dossierHero) .drpt-metricValue.isDown { color: rgba(255, 166, 153, .92); }
 .drpt .drpt-row--market > .drpt-section > .drpt-empty,
 .drpt .drpt-row--market .drpt-figure--empty,
 .drpt .drpt-marketAside {
@@ -2761,7 +2761,7 @@ button.drpt-docRow {
 }
 .drpt .drpt-empty, .drpt .drpt-figure--empty > .drpt-empty,
 .drpt .drpt-row--market .drpt-figure--chart .graphEmpty {
-  padding: 24px 0; color: rgba(255,255,255,.42); font-size: 12px;
+  padding: 24px 0; color: rgba(234, 242, 235, 0.62); font-size: 12px;
 }
 .drpt .drpt-activityList.exploreDirPaper {
   padding: 0; margin: 0; list-style: none; overflow: visible;
@@ -2771,7 +2771,7 @@ button.drpt-docRow {
 @media (max-width: 900px) {
   .drpt:has(.drpt-dossierHero) .drpt-metricCard { padding: 18px 12px; }
   .drpt:has(.drpt-dossierHero) .drpt-metricCard:nth-child(2n) { border-right: 0; }
-  .drpt:has(.drpt-dossierHero) .drpt-metricCard:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.1); }
+  .drpt:has(.drpt-dossierHero) .drpt-metricCard:nth-child(n+3) { border-top: 1px solid rgba(234, 242, 235, .1); }
 }
 @media (prefers-reduced-motion: reduce) { .drpt-loading { animation: none; } }
 
@@ -2818,7 +2818,7 @@ button.drpt-docRow {
   align-items: center;
   gap: 10px;
   margin: 0 0 18px;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(234, 242, 235, 0.78);
   font-size: 15px;
   font-weight: 600;
 }
@@ -2830,7 +2830,7 @@ button.drpt-docRow {
   height: 28px;
   overflow: hidden;
   border-radius: 50%;
-  background: #141518;
+  background: #15251c;
 }
 .drpt-bylineMark img {
   width: 100%;
@@ -2851,13 +2851,13 @@ button.drpt-docRow {
 }
 .drpt-tradeList--days {
   gap: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(234, 242, 235, 0.12);
 }
 .drpt-tradeDay {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.12);
 }
 .drpt-tradeDayHead {
   display: grid;
@@ -2877,7 +2877,7 @@ button.drpt-docRow {
 }
 .drpt-tradeDayHead:hover .drpt-tradeTitle,
 .drpt-tradeDayHead:focus-visible .drpt-tradeTitle { color: #fff; }
-.drpt-tradeDayHead:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.65); outline-offset: 2px; }
+.drpt-tradeDayHead:focus-visible { outline: 1px solid rgba(234, 242, 235, 0.65); outline-offset: 2px; }
 /* Trade-day 2×2 mosaic / single chip — same outer size as holding logos. */
 .drpt-tradeDayHead .exploreTapeHoldings {
   box-sizing: border-box;
@@ -2923,7 +2923,7 @@ button.drpt-docRow {
   gap: 2px;
 }
 .drpt-tradeDate {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -2932,7 +2932,7 @@ button.drpt-docRow {
 }
 .drpt-tradeTitle {
   margin: 0;
-  color: rgba(255, 255, 255, 0.95);
+  color: rgba(234, 242, 235, 0.95);
   font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -2943,14 +2943,14 @@ button.drpt-docRow {
   overflow: hidden;
 }
 .drpt-tradeMeta {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
 }
 .drpt-tradeChevron {
   justify-self: end;
-  color: rgba(255, 255, 255, 0.34);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 22px;
   line-height: 1;
   font-weight: 300;
@@ -2986,8 +2986,8 @@ button.drpt-docRow {
   .drpt,
   .exploreDirShell {
     --row-logo: 68px;
-    --row-logo-radius: 16px;
-    --row-logo-cell-radius: 9px;
+    --row-logo-radius: 6px;
+    --row-logo-cell-radius: 6px;
   }
   .drpt-tradeDayHead {
     grid-template-columns: var(--row-logo) minmax(0, 1fr) 16px;
@@ -3013,13 +3013,13 @@ button.drpt-docRow {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px 10px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 13px;
   font-weight: 500;
   white-space: normal;
 }
 .drpt-holdingDate {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
@@ -3029,11 +3029,11 @@ button.drpt-docRow {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.95);
+  color: rgba(234, 242, 235, 0.95);
 }
 .drpt-holdingCompany {
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3047,7 +3047,7 @@ button.drpt-docRow {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(92, 184, 138, 0.92);
+  background: rgba(127, 220, 171, 0.92);
 }
 .drpt-tradeItem::after {
   content: '';
@@ -3056,7 +3056,7 @@ button.drpt-docRow {
   top: 30px;
   bottom: -6px;
   width: 1px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(234, 242, 235, 0.12);
 }
 .drpt-tradeItem:last-child::after { display: none; }
 .drpt-tradeLogos {
@@ -3065,7 +3065,7 @@ button.drpt-docRow {
   gap: 8px;
   grid-column: 1;
   margin-top: 8px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 13px;
 }
 .drpt-filingPage {
@@ -3078,11 +3078,11 @@ button.drpt-docRow {
   z-index: 40;
   display: flex;
   flex-direction: column;
-  background: #080809;
+  background: #0e1a14;
   color: #fff;
 }
 .drpt-filingPage .drpt-chromeBar {
-  background: #080809;
+  background: #0e1a14;
 }
 .drpt-filingPage .drpt-chromeBar::after {
   content: '';
@@ -3091,7 +3091,7 @@ button.drpt-docRow {
   right: 0;
   bottom: 0;
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(234, 242, 235, 0.08);
   pointer-events: none;
   z-index: 6;
 }
@@ -3109,7 +3109,7 @@ button.drpt-docRow {
 .drpt-filingHero { text-align: center; }
 .drpt-filingHero .drpt-sectionTitle {
   margin: 18px 0 0;
-  font-family: var(--drpt-sans);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -3121,7 +3121,7 @@ button.drpt-docRow {
   height: 2px;
   margin: 22px auto 28px;
   border-radius: 999px;
-  --drpt-filing-meter: rgba(92, 184, 138, 0.95);
+  --drpt-filing-meter: rgba(127, 220, 171, 0.95);
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--drpt-filing-meter) 8%, transparent) 0%,
@@ -3141,7 +3141,7 @@ button.drpt-docRow {
   border: 2px solid color-mix(in srgb, var(--drpt-filing-meter) 70%, white);
   border-radius: 50%;
   background: var(--drpt-filing-meter);
-  box-shadow: 0 0 0 3px #080809;
+  box-shadow: 0 0 0 3px #0e1a14;
   transform: translate(-50%, -50%);
 }
 .drpt-filingPortrait {
@@ -3161,7 +3161,7 @@ button.drpt-docRow {
 }
 .drpt-filingBlurb {
   margin: 12px 0 0;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(234, 242, 235, 0.72);
   font-size: 15px;
   line-height: 1.45;
   text-align: left;
@@ -3176,7 +3176,7 @@ button.drpt-docRow {
   width: 100%;
   padding: 14px 0;
   border: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.08);
   background: transparent;
   color: inherit;
   text-align: left;
@@ -3194,7 +3194,7 @@ button.drpt-docRow {
 }
 .drpt-tradeDate {
   grid-column: 1;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 12px;
 }
 .drpt-tradeTitle {
@@ -3210,7 +3210,7 @@ button.drpt-docRow {
   gap: 8px;
   grid-column: 1;
   margin-top: 6px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 13px;
 }
 .drpt-tradeLogo,
@@ -3222,8 +3222,8 @@ button.drpt-docRow {
   height: 22px;
   overflow: hidden;
   border-radius: 6px;
-  background: #141518;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #15251c;
+  border: 1px solid rgba(234, 242, 235, 0.08);
 }
 .drpt-tradeLogo img,
 .drpt-holdingLogo img {
@@ -3251,12 +3251,12 @@ button.drpt-docRow {
   text-align: left;
   cursor: pointer;
 }
-.drpt-holdingLogo { width: 36px; height: 36px; border-radius: 10px; }
+.drpt-holdingLogo { width: 36px; height: 36px; border-radius: 6px; }
 .drpt-dossier .drpt-tradeBtn,
 .drpt-dossier .drpt-holdingBtn {
   min-height: 116px;
   padding: 20px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.12);
 }
 .drpt-dossier .drpt-holdingBtn {
   grid-template-columns: var(--row-logo) minmax(0, 1fr) auto;
@@ -3294,20 +3294,20 @@ button.drpt-docRow {
 }
 .drpt-holdingName > .drpt-holdingCompany {
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .drpt-holdingName .drpt-holdingSub {
   overflow: visible;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 13px;
   text-overflow: unset;
   white-space: normal;
 }
 .drpt-holdingAction {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(234, 242, 235, 0.72);
   font-size: 13px;
   font-weight: 650;
 }
@@ -3317,7 +3317,7 @@ button.drpt-docRow {
   padding: 0;
   border: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -3335,4 +3335,80 @@ button.drpt-docRow {
     min-height: 240px;
   }
   .drpt-dossier .drpt-bylineRow { margin-bottom: 12px; }
+}
+
+/* Header: the person or company beside the name, on the same dark page. Phones keep the full-width portrait. */
+.drpt-heroTitle { font-stretch: 86%; letter-spacing: -0.022em; text-wrap: balance; }
+.drpt-heroKicker { font-size: 14px; border-radius: 4px; }
+@media (min-width: 900px) {
+  .drpt--dossier .drpt-stickWrap { --deep-expanded-h: 232px; }
+  .drpt-heroMedia,
+  .drpt-heroMedia--flat,
+  .drpt-heroMedia--logo {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 24px;
+    box-sizing: border-box;
+    padding: 0 var(--drpt-page-pad-x, 32px) 24px;
+    background: none;
+  }
+  .drpt-heroMedia .drpt-heroPhoto,
+  .drpt-heroMedia--flat .drpt-heroPhoto {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex: 0 0 128px;
+    width: 128px;
+    height: 128px;
+    border-radius: 6px;
+    background: #15251c;
+  }
+  .drpt-heroMedia .drpt-heroPhoto img { object-position: center 22%; }
+  .drpt-heroMedia--logo .drpt-heroPhoto { background: #fff; }
+  .drpt-heroMedia--logo .drpt-heroPhoto img,
+  .drpt-heroMedia--flat.drpt-heroMedia--logo .drpt-heroPhoto img { position: static; max-width: 76%; max-height: 76%; }
+  .drpt-heroCopy { align-items: flex-start; width: auto; padding: 0; text-align: left; text-shadow: none; }
+  .drpt--dossier .drpt-heroKicker { padding: 0; background: none; font-size: 16px; color: var(--nightMuted); }
+  .drpt--dossier .drpt-heroTitle { font-size: 56px; }
+}
+.drpt .drpt-chartRange .researchPriceRangeBtn,
+.drpt .drpt-chartRange .researchPriceRangeBtn.isActive {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--nightMuted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.drpt .drpt-chartRange .researchPriceRangeBtn.isActive { border-bottom-color: var(--amber); color: var(--nightInk); }
+
+/* A company has nothing beside its chart, so the chart takes the whole width. */
+.drpt-dossier .drpt-dossierLead:not(:has(> :nth-child(2))) { grid-template-columns: minmax(0, 1fr); }
+
+/* Phones: a logo is not a portrait, so it sits small above the name. */
+@media (max-width: 899px) {
+  .drpt--dossier .drpt-stickWrap:has(.drpt-heroMedia--logo) { --deep-expanded-h: 284px; }
+  .drpt-heroMedia--logo,
+  .drpt-heroMedia--flat.drpt-heroMedia--logo { background: none; }
+  .drpt-heroMedia--logo .drpt-heroPhoto,
+  .drpt-heroMedia--flat.drpt-heroMedia--logo .drpt-heroPhoto {
+    position: relative;
+    inset: auto;
+    flex: 0 0 72px;
+    width: 72px;
+    height: 72px;
+    margin: 0 20px 14px;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 20px;
+    color: #12211a;
+  }
+  .drpt-heroMedia--logo .drpt-heroPhoto img,
+  .drpt-heroMedia--flat.drpt-heroMedia--logo .drpt-heroPhoto img { position: static; max-width: 76%; max-height: 76%; }
+  .drpt-heroMedia--logo .drpt-heroCopy { text-shadow: none; }
+  .drpt--dossier .drpt-heroMedia--logo .drpt-heroKicker { padding: 0; margin-bottom: 4px; background: none; color: var(--nightMuted); }
 }

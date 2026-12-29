@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addLatestToHome, renderPublicPage, renderSitemap } from './render.js'
+import { renderPublicPage, renderSitemap } from './render.js'
 
 const EVIL = '</script><img src=x onerror=alert(1)>'
 const filing = {
@@ -23,8 +23,8 @@ test('text from filings cannot inject markup', async () => {
   assert.equal(page.status, 200)
   assert.ok(!page.html.includes('<img src=x'))
   assert.ok(!page.html.includes('"onmouseover="'))
-  const home = await addLatestToHome('<head></head><!-- LATEST_FILINGS -->', answers({ '/api/public/latest': { status: 200, data: latest } }))
-  assert.ok(!home.includes('<img src=x') && home.includes('id="ml-latest"'))
+  const home = (await renderPublicPage('/', { api: answers({ '/api/public/latest': { status: 200, data: { ...latest, items: [filing, { ...filing, id: 'b', investor: { id: 'tim-cook', name: EVIL, kind: 'insider' } }] } } }) })).html
+  assert.ok(home.includes('id="latest"') && !home.includes('<img src=x'))
 })
 
 test('unknown pages are 404, an outage is 503, and app routes are left alone', async () => {
@@ -41,7 +41,10 @@ test('old addresses move for good', async () => {
 })
 
 test('the homepage and sitemap survive an outage', async () => {
-  assert.equal(await addLatestToHome('<p>home</p>', down), '<p>home</p>')
+  const { status, html } = await renderPublicPage('/', { api: down })
+  assert.equal(status, 200)
+  for (const part of ['<h1>', 'id="pricing"', 'data-plan', 'data-check', 'data-signup', '/investor/nancy-pelosi']) assert.ok(html.includes(part), part)
+  assert.ok(!/undefined|NaN/.test(html))
   assert.match(await renderSitemap(down), /<loc>https:\/\/mercerline\.com\/methodology<\/loc>/)
 })
 
@@ -81,7 +84,7 @@ test('new pages render, and only known ones exist', async () => {
 })
 
 test('every link on a page we write by hand goes somewhere', async () => {
-  const pages = ['/portfolio-check', '/compare', '/methodology', '/scoreboard', '/filing-delays', '/track/politicians', '/learn', '/answers']
+  const pages = ['/', '/portfolio-check', '/compare', '/methodology', '/scoreboard', '/filing-delays', '/track/politicians', '/learn', '/answers']
   for (const path of pages) {
     const { html } = await renderPublicPage(path, { api })
     const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))
@@ -99,8 +102,8 @@ test('people whose filings stopped arriving say so, and are not sold as alerts',
   }
   const trump = (await page('donald-trump', 'Donald Trump')).html
   assert.match(trump, /have not received White House filings since August 13, 2026/)
-  assert.ok(!trump.includes('data-signup') && !trump.includes('data-cta'))
+  assert.ok(!trump.includes('data-signup') && !trump.includes('data-cta="public_page"'))
   assert.match((await page('tommy-tuberville', 'Tommy Tuberville')).html, /have not received Senate filings/)
   const pelosi = (await page('nancy-pelosi', 'Nancy Pelosi')).html
-  assert.ok(!pelosi.includes('Newer filings are missing') && pelosi.includes('data-signup'))
+  assert.ok(!pelosi.includes('Newer filings are missing') && pelosi.includes('data-signup') && pelosi.includes('data-cta="public_page"'))
 })

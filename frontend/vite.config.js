@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { isRetiredProductPath } from './src/retiredProductPaths.js'
-import { addLatestToHome, renderPublicPage, renderSitemap } from './src/public-pages/render.js'
+import { renderPublicPage, renderSitemap } from './src/public-pages/render.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -37,6 +37,7 @@ export default defineConfig(({ mode }) => {
                 res.setHeader('content-type', 'application/xml; charset=utf-8')
                 return res.end(await renderSitemap(api))
               }
+              if (pathname === '/' && search.includes('checkout=')) return next()
               const page = await renderPublicPage(pathname, { api, clientSrc: '/src/public-pages/client.js' })
               if (!page) return next()
               res.statusCode = page.status
@@ -49,13 +50,6 @@ export default defineConfig(({ mode }) => {
             } catch (err) {
               return next(err)
             }
-          })
-        },
-        async transformIndexHtml(html, ctx) {
-          if (!ctx.server) return html
-          return addLatestToHome(html, async (path) => {
-            const res = await fetch(new URL(path, apiBase))
-            return { status: res.status, data: await res.json().catch(() => null) }
           })
         },
       },

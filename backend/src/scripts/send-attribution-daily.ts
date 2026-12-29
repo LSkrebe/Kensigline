@@ -1,6 +1,5 @@
 /**
- * Daily attribution report — systematic funnel counts by referral source.
- * Emails yesterday (UTC) + all-time to ATTRIBUTION_REPORT_TO.
+ * Daily owner email: how many came, how many paid, how much money. Sent to ATTRIBUTION_REPORT_TO.
  *
  * Usage:
  *   node dist/scripts/send-attribution-daily.js
@@ -24,7 +23,6 @@ async function main() {
   const force = process.argv.includes("--force");
 
   console.log("[attribution-report] start", {
-    to,
     force,
     at: new Date().toISOString(),
   });

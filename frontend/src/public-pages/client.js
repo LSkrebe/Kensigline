@@ -1,5 +1,6 @@
-/** The only script on public pages: visit counting, the email form, and the two email link pages. */
+/** The only script on public pages: visit counting, buying, the stock check, the email form and the email link pages. */
 import { fetchJsonSafe } from '../api.js'
+import { openCheckout } from '../openCheckout.js'
 import { startLandingAnalytics, trackLandingEvent } from '../landingAnalytics.js'
 import { captureReferralRef, peekReferralRef, peekVisitorId } from '../referralRef.js'
 
@@ -8,6 +9,38 @@ startLandingAnalytics()
 
 for (const el of document.querySelectorAll('[data-cta]')) {
   el.addEventListener('click', () => trackLandingEvent('cta_clicked', { location: el.dataset.cta, target: 'pricing' }))
+}
+
+const planButtons = [...document.querySelectorAll('[data-plan]')]
+const setBuying = (busy) => planButtons.forEach((b) => (b.disabled = busy))
+for (const button of planButtons) {
+  button.addEventListener('click', async () => {
+    trackLandingEvent('buy_clicked', { location: button.closest('[id]')?.id || 'hero', plan: button.dataset.plan })
+    setBuying(true)
+    const label = button.textContent
+    button.textContent = 'Opening payment page…'
+    const problem = await openCheckout(button.dataset.plan)
+    if (!problem) return
+    button.textContent = label
+    setBuying(false)
+    for (const status of document.querySelectorAll('[data-plan-status]')) status.textContent = problem
+  })
+}
+// The browser's back button brings this page back as it was left: still busy.
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && planButtons.some((b) => b.disabled)) window.location.reload()
+})
+document.querySelector('[data-login]')?.addEventListener('click', () => trackLandingEvent('login_clicked', { location: 'nav' }))
+
+/** On phones the buy button stays in reach, except where one is already on screen. */
+const dock = document.querySelector('[data-dock]')
+if (dock && 'IntersectionObserver' in window) {
+  const near = new Set()
+  const watch = new IntersectionObserver((entries) => {
+    for (const e of entries) near[e.isIntersecting ? 'add' : 'delete'](e.target)
+    dock.hidden = near.size > 0
+  })
+  for (const el of document.querySelectorAll('[data-hero-cta], #pricing')) watch.observe(el)
 }
 
 for (const form of document.querySelectorAll('[data-signup]')) {

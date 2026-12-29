@@ -3,6 +3,7 @@ import { CONFIRMED_NOTE, GAP_NOTE, investorGap } from '../dataStatus.js'
 import { EXPLORE_WATCHLIST_CATALOG, watchlistPersonSlugs } from '../exploreWatchlistCatalog.js'
 import { LEARN_LESSONS } from '../learn/learnContent.js'
 import { ANSWERS, CHECKED_ON, COMPARE_ROWS, COMPARISONS, COVERAGE_LINE, METHODOLOGY, TRACKS } from './content.js'
+import { ACTIONS, isDown, plural, waitDays, waitText } from './filingText.js'
 import { SITE, emailForm, esc, faqBlock, faqSchema, link, longDate, memberCta } from './html.js'
 
 const KINDS = [
@@ -10,10 +11,8 @@ const KINDS = [
   ['insiders', 'Company insiders'],
   ['institutions', 'Funds'],
 ]
-const ACTIONS = { buy: 'Bought', sell: 'Sold', new_position: 'New position', increased: 'Added', reduced: 'Reduced' }
-export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+export { plural }
 const possessive = (name) => (name.endsWith('s') ? `${name}’` : `${name}’s`)
-const sentence = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`
 
 export const hero = (eyebrow, title, lead) =>
   `<header class="hero"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1><p class="lead">${esc(lead)}</p></header>`
@@ -49,21 +48,42 @@ export const linkCards = (items) =>
 export const portrait = (id, size = 48) =>
   `<img src="/investors/thumbs/${esc(id)}.webp" alt="" width="${size}" height="${size}" loading="lazy">`
 
+/** "+5.3%", with a real minus sign. */
+export const signed = (fraction) => {
+  const n = Math.round(fraction * 1000) / 10
+  return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(1)}%`
+}
+
+/** The stock check, on its own page and on the homepage. */
+export const checkForm = () => `<form class="check" data-check>
+  <label for="check-input">Stock symbols</label>
+  <div class="checkRow"><input id="check-input" name="tickers" type="text" placeholder="NVDA, AAPL, MSFT" autocapitalize="characters" autocomplete="off" spellcheck="false" required>
+  <button class="btn" type="submit">Check my stocks</button></div>
+  <p class="fine" role="status" data-check-status>Up to 50 symbols. No account needed, and we do not store what you check.</p>
+</form>
+<section data-check-results hidden><h2 tabindex="-1">Results</h2><ul class="list" data-check-list></ul><p class="fine" data-check-none></p></section>
+<div data-check-email hidden>${emailForm({ source: 'portfolio-check', title: 'Tell me when this changes', body: 'A free weekly email. Trades in your stocks come first. If you sign up, we save the symbols with your email, never amounts.' })}
+${memberCta('Members get an email soon after anyone we track files a trade in their stocks.')}</div>`
+
 function tradeDate(f) {
   if (!f.tradedTo) return 'Not stated'
   return f.form === '13F' ? `Held at ${longDate(f.tradedTo)}` : longDate(f.tradedTo)
 }
 
-/** Every filing table on the site. Phones show each row as a block, using data-label. */
+/** Every filing table on the site. Phones show each row as a block. */
 export function filingTable(filings, { showInvestor = true, showStock = true } = {}) {
-  const cell = (label, html) => `<td data-label="${label}"><span>${html}</span></td>`
+  const cell = (label, html) => `<td class="c${label}"><span>${html}</span></td>`
+  const later = (f) => {
+    const wait = waitDays(f)
+    return wait && wait[1] > 0 ? ` <small>${esc(waitText(wait))} later</small>` : ''
+  }
   return `<div class="tableWrap"><table class="filings"><thead><tr>${showInvestor ? '<th>Investor</th>' : ''}${
     showStock ? '<th>Stock</th>' : ''
   }<th>Trade</th><th>Amount</th><th>Traded</th><th>Filed</th><th>Source</th></tr></thead><tbody>${filings
     .map(
       (f) => `<tr>${showInvestor ? cell('Investor', link(`/investor/${f.investor.id}`, f.investor.name)) : ''}${
         showStock ? cell('Stock', `${link(`/stock/${f.ticker}`, f.company)} <small>${esc(f.ticker)}</small>`) : ''
-      }${cell('Trade', `<span class="act ${['sell', 'reduced'].includes(f.action) ? 'down' : 'up'}">${ACTIONS[f.action]}</span>${f.option ? ' options' : ''}`)}${cell('Amount', esc(f.amountText ?? 'Not stated'))}${cell('Traded', esc(tradeDate(f)))}${cell('Filed', esc(longDate(f.filedOn)))}${cell(
+      }${cell('Trade', `<span class="act ${isDown(f) ? 'down' : 'up'}">${ACTIONS[f.action]}</span>${f.option ? ' options' : ''}`)}${cell('Amount', esc(f.amountText ?? 'Not stated'))}${cell('Traded', esc(tradeDate(f)))}${cell('Filed', `${esc(longDate(f.filedOn))}${later(f)}`)}${cell(
         'Source',
         f.sourceUrl ? `<a href="${esc(f.sourceUrl)}" rel="noopener nofollow">${esc(f.form)}</a>` : esc(f.form),
       )}</tr>`,
@@ -154,7 +174,7 @@ export function investorPage(data) {
     )}</div>
 ${gap ? `<section class="card"><h2>Newer filings are missing</h2><p>${esc(gap)}</p></section>` : ''}
 ${first ? `<section><h2>Latest filings</h2>${filingTable(recent, { showInvestor: false })}<p class="fine">${esc(delayNote(data.delayHours))} ${esc(DELAYS[investor.kind])} ${link('/methodology', 'How we collect this')}. ${link(`/scoreboard#${investor.id}`, 'How their stocks did against the S&P 500')}.</p></section>` : ''}
-${topStocks.length ? `<section><h2>Stocks that come up most</h2>${linkCards(topStocks.map((s) => [`/stock/${s.ticker}`, `${s.company} (${s.ticker})`, plural(s.filings, 'filing')]))}</section>` : ''}
+${topStocks.length ? `<section class="columns"><h2>Stocks that come up most</h2>${linkCards(topStocks.map((s) => [`/stock/${s.ticker}`, `${s.company} (${s.ticker})`, plural(s.filings, 'filing')]))}</section>` : ''}
 ${gap ? '' : emailForm({ source: `investor:${investor.id}`, investors: [investor.id], title: `Hear when ${name} files`, body: `A free weekly email. ${name} comes first, then the week’s largest trades.` })}
 ${faq.length ? faqBlock(faq) : ''}
 ${gap ? '' : memberCta(`Members get an email soon after ${name} files, plus the full history and returns.`)}`,
@@ -168,7 +188,7 @@ export function stocksPage(map) {
     description: 'Look up a stock and see which tracked politicians, executives and funds disclosed trades in it.',
     trail: [['/', 'Home'], [null, 'Stocks']],
     body: `${hero('Stocks', 'Who is trading what', 'Stocks with the most filings from the investors we track.')}
-${linkCards(map.stocks.slice(0, 200).map((s) => [`/stock/${s.ticker}`, `${s.company} (${s.ticker})`, `${plural(s.filings, 'filing')}, latest ${longDate(s.lastFiledOn)}`]))}`,
+<section class="columns">${linkCards(map.stocks.slice(0, 200).map((s) => [`/stock/${s.ticker}`, `${s.company} (${s.ticker})`, `${plural(s.filings, 'filing')}, latest ${longDate(s.lastFiledOn)}`]))}</section>`,
   }
 }
 
@@ -386,14 +406,6 @@ export function unavailablePage(path) {
 /** Any spelling of a tracked name in a URL leads to its one page. */
 export function canonicalInvestorId(slug) {
   return EXPLORE_WATCHLIST_CATALOG.find((p) => p.slug === slug || watchlistPersonSlugs(p).includes(slug))?.slug ?? null
-}
-
-/** Lists for the homepage: plain HTML for crawlers, and the same data for the app to start with. */
-export function homeLatest(latest) {
-  if (!latest?.items?.length) return ''
-  return `<section aria-labelledby="seo-latest"><h2 id="seo-latest">Latest filings</h2><ul>${latest.items
-    .map((f) => `<li>${link(`/investor/${f.investor.id}`, sentence(latestSentence(f)))}</li>`)
-    .join('')}</ul></section>`
 }
 
 export function sitemapXml(map, days) {

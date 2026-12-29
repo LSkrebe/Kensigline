@@ -16,7 +16,10 @@ import {
   setFollowAlerts,
   subscribe,
 } from "./subscribers.js";
-import { cleanTickers } from "../public/filings.js";
+import { cachedPublic } from "../public/cache.js";
+import { groupFeed, onList } from "../public/feed.js";
+import { cleanTickers, listFilings } from "../public/filings.js";
+import { forPage } from "../public/format.js";
 import { unsubscribeWithToken } from "./sends.js";
 
 const overSubscribeLimit = createRateLimiter(10, 15 * 60 * 1000);
@@ -112,4 +115,40 @@ export async function handleFollows(req: http.IncomingMessage, res: http.ServerR
     return;
   }
   sendJson(res, 405, { ok: false, error: "method_not_allowed" });
+}
+
+const FEED_DAYS = 120;
+
+/** Members only: the billing gate runs before this. Nothing here waits for the free pages' delay. */
+export async function handleMemberFeed(req: http.IncomingMessage, res: http.ServerResponse, url: URL) {
+  const user = await verifyAccessToken(bearerToken(req) ?? "");
+  if (!user) {
+    sendJson(res, 401, { ok: false, error: "unauthorized" });
+    return;
+  }
+  if (url.searchParams.has("ticker")) {
+    const [ticker] = cleanTickers(url.searchParams.get("ticker"));
+    if (!ticker) {
+      sendJson(res, 400, { ok: false, error: "ticker_required" });
+      return;
+    }
+    const trades = await cachedPublic(`member-feed:${ticker}`, async () =>
+      (await listFilings({ tickers: [ticker], limit: 500, delayHours: 0 })).map(forPage),
+    );
+    sendJson(res, 200, { ok: true, everyone: groupFeed(trades, 60) });
+    return;
+  }
+  const [trades, follows] = await Promise.all([
+    cachedPublic("member-feed", async () =>
+      (await listFilings({ limit: 3_000, filedWithinDays: FEED_DAYS, delayHours: 0 })).map(forPage),
+    ),
+    listFollows(user.sub),
+  ]);
+  sendJson(res, 200, {
+    ok: true,
+    days: FEED_DAYS,
+    following: { investors: follows.investors.length, stocks: follows.tickers.length },
+    mine: groupFeed(onList(trades, follows), 20, follows.tickers),
+    everyone: groupFeed(trades, 20),
+  });
 }

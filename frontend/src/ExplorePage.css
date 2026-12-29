@@ -11,10 +11,10 @@
   --explore-story-move-w: 68px;
   /* Same footprint as dossier holding logos / person avatars. */
   --row-logo: 76px;
-  --row-logo-radius: 18px;
+  --row-logo-radius: 6px;
   --row-logo-gap: 4px;
   --row-logo-cell: calc((var(--row-logo) - var(--row-logo-gap)) / 2);
-  --row-logo-cell-radius: 10px;
+  --row-logo-cell-radius: 6px;
   height: 100%;
   min-height: 0;
   display: flex;
@@ -23,7 +23,7 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
-  background: #080809;
+  background: #0e1a14;
 }
 
 .exploreRecapStickWrap {
@@ -50,7 +50,7 @@
   height: var(--explore-recap-visual-h);
   margin-bottom: calc(var(--explore-recap-collapsed-h) - var(--explore-recap-visual-h));
   overflow: hidden;
-  background: #080809;
+  background: #0e1a14;
 }
 
 .exploreRecapDock--flat {
@@ -66,7 +66,7 @@
   right: 0;
   bottom: 0;
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(234, 242, 235, 0.08);
   pointer-events: none;
   z-index: 6;
   opacity: clamp(0, (var(--explore-collapse) - 0.94) * 16.67, 1);
@@ -92,10 +92,10 @@
   min-width: 108px;
   margin: 0;
   padding: 8px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 16px;
+  border: 1px solid rgba(234, 242, 235, 0.22);
+  border-radius: 6px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(234, 242, 235, 0.86);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -104,20 +104,20 @@
   cursor: pointer;
 }
 .exploreSettingsBtnIcon { display: none; }
-.exploreSettingsBtn:hover { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
-.exploreSettingsBtn:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.7); outline-offset: 3px; }
+.exploreSettingsBtn:hover { border-color: rgba(234, 242, 235, 0.5); color: #fff; }
+.exploreSettingsBtn:focus-visible { outline: 1px solid rgba(234, 242, 235, 0.7); outline-offset: 3px; }
 
 .exploreRecapChrome .exploreRecapCompactSearch {
   flex: 0 0 auto;
   width: 324px;
   height: 36px;
   padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 16px;
+  border: 1px solid rgba(234, 242, 235, 0.22);
+  border-radius: 6px;
   background: transparent;
 }
 .exploreRecapChrome .exploreRecapCompactSearchInput {
-  font-family: inherit;
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -127,7 +127,7 @@
   font-size: 14px;
   letter-spacing: -0.02em;
   text-transform: none;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 .exploreRecapChrome .exploreRecapCompactSearchIcon { width: 16px; height: 16px; }
 .exploreRecapChrome .terminalTopBarActions { gap: 10px; }
@@ -158,7 +158,7 @@
   z-index: 4;
   height: 8px;
   pointer-events: none;
-  background: linear-gradient(to bottom, transparent, #080809);
+  background: linear-gradient(to bottom, transparent, #0e1a14);
   opacity: clamp(0, var(--explore-collapse) * 40, 1);
 }
 .exploreFeatured { margin: 0; }
@@ -180,15 +180,15 @@
   max-height: 480px;
   overflow: hidden;
   border: 0;
-  border-radius: 18px;
-  background: #141416;
+  border-radius: 6px;
+  background: #15251c;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.exploreFeaturedCard:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
-.explorePersonRowBtn:hover { background: rgba(255, 255, 255, 0.06); }
+.exploreFeaturedCard:hover { box-shadow: inset 0 0 0 1px rgba(234, 242, 235, 0.35); }
+.explorePersonRowBtn:hover { background: rgba(234, 242, 235, 0.06); }
 .exploreFeaturedPhoto {
   position: absolute;
   inset: 0;
@@ -196,15 +196,15 @@
   height: 100%;
   border: 0;
   border-radius: 0;
-  background: #141416;
+  background: #15251c;
 }
 /* Institutions no longer use a special flat/logo featured treatment — same full-bleed people photos. */
 .exploreFeaturedCard.isLogo {
-  background: #141416;
+  background: #15251c;
 }
 .exploreFeaturedCard.isLogo .exploreFeaturedPhoto {
   display: block;
-  background: #141416;
+  background: #15251c;
 }
 .exploreFeaturedCard.isLogo .exploreFeaturedPhoto img {
   width: 100%;
@@ -258,15 +258,15 @@
   letter-spacing: -0.04em;
   line-height: 1;
 }
-.exploreFeaturedPnl.isUp { color: rgba(92, 184, 138, 0.92); }
-.exploreFeaturedPnl.isDown { color: rgba(212, 114, 106, 0.92); }
-.exploreFeaturedPnl.isFlat { color: rgba(255, 255, 255, 0.72); }
+.exploreFeaturedPnl.isUp { color: rgba(127, 220, 171, 0.92); }
+.exploreFeaturedPnl.isDown { color: rgba(255, 166, 153, 0.92); }
+.exploreFeaturedPnl.isFlat { color: rgba(234, 242, 235, 0.72); }
 .exploreFeaturedBy {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin: 2px 0 0;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(234, 242, 235, 0.82);
   font-size: 13px;
   line-height: 1.2;
 }
@@ -276,7 +276,7 @@
   border: 0;
   border-radius: 50%;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(234, 242, 235, 0.16);
 }
 .exploreFeaturedByMark img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .exploreFeaturedByMark.isSource {
@@ -307,7 +307,7 @@
     min-width: 36px;
     height: 36px;
     padding: 0;
-    border-radius: 16px;
+    border-radius: 6px;
   }
   .exploreSettingsBtnLabel { display: none; }
   .exploreSettingsBtnIcon { display: block; width: 18px; height: 18px; }
@@ -362,11 +362,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(234, 242, 235, 0.08);
 }
 
 .exploreStoryRow {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.06);
   overflow: hidden;
 }
 
@@ -402,12 +402,12 @@
 
 .exploreStoryRowTitle {
   display: block;
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: clamp(17px, 2vw, 20px);
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(234, 242, 235, 0.92);
 }
 
 .exploreStoryRowSummary {
@@ -525,7 +525,7 @@
   flex: 0 0 auto;
   font-size: 14px;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreDirectorySectionKicker {
@@ -533,28 +533,28 @@
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreDirectorySectionTitle {
   margin: 0;
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 22px;
   font-weight: 400;
   line-height: 1.1;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(234, 242, 235, 0.9);
 }
 
 .exploreDirectoryList {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(234, 242, 235, 0.08);
 }
 
 .exploreDirectoryRow {
   padding: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.06);
 }
 
 .exploreDirectoryRowBtn {
@@ -603,24 +603,24 @@
 .exploreDirectoryTicker {
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: rgba(168, 196, 255, 0.82);
+  color: rgba(244, 196, 48, 0.82);
   white-space: nowrap;
 }
 
 .exploreDirectoryName {
   font-size: 14px;
   line-height: 1.25;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(234, 242, 235, 0.88);
 }
 
 .exploreDirectoryMeta {
   font-size: 11px;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreDirectoryMetaMore {
-  color: rgba(255, 255, 255, 0.52);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreDirectoryMove,
@@ -635,7 +635,7 @@
 }
 
 .exploreDirectoryDate {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
   letter-spacing: 0.02em;
 }
 
@@ -644,7 +644,7 @@
 .explorePerformanceValue.isUp,
 .exploreDirectoryMove.isUp,
 .exploreDirectoryAmount.isUp {
-  color: rgba(92, 184, 138, 0.92);
+  color: rgba(127, 220, 171, 0.92);
 }
 
 .explorePersonAction.isDown,
@@ -652,12 +652,12 @@
 .explorePerformanceValue.isDown,
 .exploreDirectoryMove.isDown,
 .exploreDirectoryAmount.isDown {
-  color: rgba(212, 114, 106, 0.92);
+  color: rgba(255, 166, 153, 0.92);
 }
 
 .exploreDirectoryMove.isFlat,
 .exploreDirectoryAmount.isFlat {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 /* ── Explore directory list pages (Companies / Investors) ── */
@@ -683,7 +683,7 @@
   -webkit-overflow-scrolling: touch;
   background: var(--drpt-bg);
   color: var(--drpt-text);
-  font-family: var(--drpt-sans);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .exploreDirPaper {
@@ -711,7 +711,7 @@
 
 .exploreDirectoryEmpty {
   padding: 18px 0 6px;
-  color: var(--explore-muted, rgba(255, 255, 255, 0.42));
+  color: var(--explore-muted, rgba(234, 242, 235, 0.42));
   font-size: 12px;
   letter-spacing: 0.04em;
   list-style: none;
@@ -830,14 +830,14 @@
   border: none;
   border-radius: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.34);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
 }
 
 .exploreWatchlistToggle:hover {
-  color: rgba(255, 255, 255, 0.58);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreWatchlistToggle.isHidden {
@@ -859,7 +859,7 @@
   font-size: 10px;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreDirectoryStatCount {
@@ -979,7 +979,7 @@
   .exploreHomeListPanel .exploreDirShowMore {
     margin: 0;
     padding: 14px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid rgba(234, 242, 235, 0.06);
     box-sizing: border-box;
   }
 
@@ -1033,7 +1033,7 @@
   flex: 0 0 var(--explore-recap-collapsed-h);
   height: var(--explore-recap-collapsed-h);
   min-height: var(--explore-recap-collapsed-h);
-  background: #080809;
+  background: #0e1a14;
 }
 
 .exploreRecap {
@@ -1069,7 +1069,7 @@
   opacity: var(--explore-expanded-opacity);
   pointer-events: none;
   overflow: hidden;
-  background-color: #080809;
+  background-color: #0e1a14;
 }
 
 .exploreRecapCompactBg {
@@ -1085,7 +1085,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: var(--ml-bg-compact, url('/mercerline_background_2.png'));
+  background-image: none;
   background-position: var(--ml-bg-compact-position, center top);
   background-repeat: no-repeat;
   opacity: 0.92;
@@ -1096,7 +1096,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(5, 7, 10, 0.42) 0%, rgba(5, 7, 10, 0.72) 100%);
+  background: linear-gradient(180deg, rgba(9, 18, 13, 0.42) 0%, rgba(9, 18, 13, 0.72) 100%);
   pointer-events: none;
 }
 
@@ -1104,7 +1104,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: var(--ml-bg-expanded, url('/mercerline_background_1.png'));
+  background-image: none;
   background-position: var(--ml-bg-expanded-position, center top);
   background-repeat: no-repeat;
   opacity: 0.75;
@@ -1117,9 +1117,9 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(5, 7, 10, 0.82) 0%,
-    rgba(5, 7, 10, 0.34) 52%,
-    rgba(5, 7, 10, 0.58) 100%
+    rgba(9, 18, 13, 0.82) 0%,
+    rgba(9, 18, 13, 0.34) 52%,
+    rgba(9, 18, 13, 0.58) 100%
   );
   pointer-events: none;
 }
@@ -1133,7 +1133,7 @@
   flex-shrink: 0;
   overflow: hidden;
   isolation: isolate;
-  background: #080809;
+  background: #0e1a14;
 }
 
 .exploreRecapHero {
@@ -1156,7 +1156,7 @@
   right: 0;
   bottom: 0;
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(234, 242, 235, 0.08);
   opacity: var(--explore-expanded-opacity);
   pointer-events: none;
   z-index: 2;
@@ -1201,7 +1201,7 @@
 }
 
 .exploreRecapChrome .terminalTopBarName {
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 20px;
   font-weight: 400;
   letter-spacing: 0.08em;
@@ -1307,9 +1307,9 @@
   min-width: 0;
   height: var(--explore-compact-chrome-size);
   padding: 0 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(234, 242, 235, 0.12);
   border-radius: 0;
-  background: rgba(10, 11, 13, 0.82);
+  background: rgba(14, 26, 20, 0.82);
   cursor: text;
 }
 
@@ -1321,15 +1321,15 @@
   border: none;
   outline: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.88);
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  color: rgba(234, 242, 235, 0.88);
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: 10px;
   letter-spacing: 0.06em;
   line-height: 1.2;
 }
 
 .exploreRecapCompactSearchInput::placeholder {
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 9px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1343,7 +1343,7 @@
   flex-shrink: 0;
   width: 11px;
   height: 11px;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
   pointer-events: none;
 }
 
@@ -1368,12 +1368,12 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
   cursor: pointer;
 }
 
 .exploreRecapCompactSearchTrailBtn:hover {
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(234, 242, 235, 0.82);
 }
 
 .exploreRecapCompactSearchTrailBtn .exploreRecapCompactSearchIcon {
@@ -1458,7 +1458,7 @@
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreRecapSlideFooter {
@@ -1496,7 +1496,7 @@
   border: none;
   border-radius: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.58);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
@@ -1510,7 +1510,7 @@
 }
 
 .exploreRecapNavBtn:hover {
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(234, 242, 235, 0.88);
 }
 
 .exploreRecapNavBtn--prev {
@@ -1550,14 +1550,14 @@
   padding: 0;
   border: none;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(234, 242, 235, 0.18);
   cursor: pointer;
   transition: transform 0.12s, background 0.12s;
 }
 
 .exploreRecapDot.isActive {
   transform: scale(1.25);
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(234, 242, 235, 0.72);
 }
 
 /* Event slide */
@@ -1588,12 +1588,12 @@
 
 .exploreRecapEventTitle {
   margin: 0;
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: clamp(28px, 3.4vw, 40px);
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.02em;
-  color: rgba(255, 255, 255, 0.94);
+  color: rgba(234, 242, 235, 0.94);
 }
 
 .exploreRecapEventTitleBtn {
@@ -1627,7 +1627,7 @@
   flex: 0 0 auto;
   font-size: clamp(22px, 2.6vw, 30px);
   line-height: 1;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreEventEmpty {
@@ -1650,7 +1650,7 @@
   padding: 12px;
   font-size: 14px;
   line-height: 1.55;
-  color: var(--drpt-muted, rgba(255, 255, 255, 0.58));
+  color: var(--drpt-muted, rgba(234, 242, 235, 0.58));
 }
 
 .exploreEventBrief {
@@ -1716,19 +1716,19 @@
 
 .exploreEventContextTitle {
   margin: 0;
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
   font-size: clamp(28px, 3.2vw, 38px);
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.02em;
-  color: rgba(255, 255, 255, 0.94);
+  color: rgba(234, 242, 235, 0.94);
 }
 
 .exploreEventContextLead {
   margin: 0;
   font-size: clamp(15px, 1.5vw, 17px);
   line-height: 1.58;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreEventContextChips {
@@ -1744,28 +1744,28 @@
   display: inline-flex;
   align-items: center;
   padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(234, 242, 235, 0.1);
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.56);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreEventContextChip.isUp {
-  border-color: rgba(92, 184, 138, 0.22);
-  color: rgba(92, 184, 138, 0.92);
+  border-color: rgba(127, 220, 171, 0.22);
+  color: rgba(127, 220, 171, 0.92);
 }
 
 .exploreEventContextChip.isDown {
-  border-color: rgba(212, 114, 106, 0.22);
-  color: rgba(212, 114, 106, 0.92);
+  border-color: rgba(255, 166, 153, 0.22);
+  color: rgba(255, 166, 153, 0.92);
 }
 
 .exploreEventShell .drpt-topbar--event .exploreEventHeroKicker {
   margin: 0;
   font-size: 11px;
   letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(234, 242, 235, 0.72);
 }
 
 .exploreEventBody > .exploreEventFactsSection {
@@ -1806,7 +1806,7 @@
 }
 
 .exploreEventBody .exploreDirectoryTicker {
-  color: rgba(255, 255, 255, 0.52);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreEventMarketSingle .drpt-section + .drpt-section {
@@ -1840,7 +1840,7 @@
   flex: 0 0 auto;
   font-size: 10px;
   letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreEventBody .exploreDirectoryRowBtn,
@@ -1928,7 +1928,7 @@
   flex: 0 0 auto;
   font-size: 14px;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
   transform: translateY(0.06em);
 }
 
@@ -1953,7 +1953,7 @@
   max-width: min(54ch, 100%);
   font-size: 14px;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.58);
+  color: rgba(234, 242, 235, 0.62);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -1977,7 +1977,7 @@
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(168, 196, 255, 0.78);
+  color: rgba(244, 196, 48, 0.78);
 }
 
 .exploreRecapEventVisual {
@@ -2032,7 +2032,7 @@
 }
 
 .exploreRecapEventChart .graphHoverLine {
-  stroke: rgba(255, 255, 255, 0.22);
+  stroke: rgba(234, 242, 235, 0.22);
   stroke-width: 1;
   stroke-dasharray: 3 3;
 }
@@ -2051,9 +2051,9 @@
   flex-direction: column;
   gap: 2px;
   padding: 6px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(234, 242, 235, 0.14);
   border-radius: 0;
-  background: rgba(10, 10, 12, 0.94);
+  background: rgba(14, 26, 20, 0.94);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   font-size: 10px;
   line-height: 1.3;
@@ -2061,12 +2061,12 @@
 }
 
 .exploreRecapEventChart .researchMiniPriceTooltipDate {
-  color: rgba(255, 255, 255, 0.48);
+  color: rgba(234, 242, 235, 0.62);
   letter-spacing: 0.04em;
 }
 
 .exploreRecapEventChart .researchMiniPriceTooltipPrice {
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(234, 242, 235, 0.92);
   font-size: 11px;
 }
 
@@ -2109,7 +2109,7 @@
   max-width: 54ch;
   font-size: 14px;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.58);
+  color: rgba(234, 242, 235, 0.62);
 }
 
 .exploreRecapSecondaryList {
@@ -2117,7 +2117,7 @@
   padding: 0;
   list-style: none;
   flex: 0 0 auto;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(234, 242, 235, 0.08);
 }
 
 .exploreRecapSecondaryRow {
@@ -2126,7 +2126,7 @@
   column-gap: var(--explore-directory-col-gap);
   align-items: center;
   padding: 12px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.06);
 }
 
 .exploreRecapSecondaryCopy {
@@ -2139,7 +2139,7 @@
 .exploreRecapSecondaryTitle {
   font-size: 13px;
   line-height: 1.3;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(234, 242, 235, 0.88);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2148,7 +2148,7 @@
 .exploreRecapSecondaryMeta {
   font-size: 11px;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(234, 242, 235, 0.62);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2172,11 +2172,11 @@
 }
 
 .exploreRecapTileMove.isUp {
-  color: rgba(92, 184, 138, 0.92);
+  color: rgba(127, 220, 171, 0.92);
 }
 
 .exploreRecapTileMove.isDown {
-  color: rgba(212, 114, 106, 0.92);
+  color: rgba(255, 166, 153, 0.92);
 }
 
 @media (max-width: 960px) {
@@ -2380,10 +2380,10 @@
   gap: 12px;
   min-width: 0;
   padding: 18px 16px;
-  border-top: 1px solid rgba(255,255,255,.12);
-  border-bottom: 1px solid rgba(255,255,255,.12);
+  border-top: 1px solid rgba(234, 242, 235, .12);
+  border-bottom: 1px solid rgba(234, 242, 235, .12);
 }
-.explorePerformanceName { font-size: 13px; color: rgba(255,255,255,.65); }
+.explorePerformanceName { font-size: 13px; color: rgba(234, 242, 235, .65); }
 .explorePerformanceValue { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .explorePerformanceMetric:last-child { grid-column: 1 / -1; }
 @media (max-width: 900px) {
@@ -2399,12 +2399,12 @@
 .explorePerformance + .exploreWatchlistSection { margin-top: 36px; }
 
 .explorePerformanceSummary { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; }
-.explorePerformanceLeader { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:8px; padding-top:12px; border-top:1px solid rgba(255,255,255,.06); width:100%; color:inherit; text-decoration:none; }
-.explorePerformanceRank { font-size:10px; color:rgba(255,255,255,.3); }
-.explorePerformanceLeaderName { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:rgba(255,255,255,.65); }
+.explorePerformanceLeader { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:8px; padding-top:12px; border-top:1px solid rgba(234, 242, 235, .06); width:100%; color:inherit; text-decoration:none; }
+.explorePerformanceRank { font-size:10px; color:rgba(234, 242, 235, 0.62); }
+.explorePerformanceLeaderName { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:rgba(234, 242, 235, .65); }
 .explorePerformanceLeaderReturn { font-size:11px; }
-.explorePerformanceLeaderArrow { color:rgba(255,255,255,.3); }
-.explorePerformanceLeader:focus-visible { outline:1px solid rgba(255,255,255,.6); outline-offset:4px; }
+.explorePerformanceLeaderArrow { color:rgba(234, 242, 235, 0.62); }
+.explorePerformanceLeader:focus-visible { outline:1px solid rgba(234, 242, 235, .6); outline-offset:4px; }
 
 /* Consistent text-only feedback for clickable Explore rows. */
 .explorePerformanceLeaderName,
@@ -2415,7 +2415,7 @@
 .exploreDirectoryRowBtn:hover .exploreDirectoryName,
 .exploreDirectoryRowBtn:focus-visible .exploreDirectoryName,
 .exploreStoryRowBtn:hover .exploreStoryRowTitle,
-.exploreStoryRowBtn:focus-visible .exploreStoryRowTitle { color: rgba(255,255,255,.98); }
+.exploreStoryRowBtn:focus-visible .exploreStoryRowTitle { color: rgba(234, 242, 235, .98); }
 @media (prefers-reduced-motion: reduce) {
   .explorePerformanceLeaderName,
   .exploreDirectoryRowBtn .exploreDirectoryName,
@@ -2427,17 +2427,17 @@
 .exploreDirPaper .exploreDirectoryList .exploreInvestorEventRow .explorePersonRowBtn {
   display:grid; grid-template-columns:56px minmax(160px,1.15fr) minmax(170px,1fr) minmax(100px,.55fr) minmax(100px,.45fr); align-items:center; gap:var(--explore-directory-col-gap); padding:20px 0; width:100%;
 }
-.explorePersonPortrait { width:56px; height:64px; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(255,255,255,.055); color:rgba(255,255,255,.4); border:1px solid rgba(255,255,255,.06); font-size:16px; }
+.explorePersonPortrait { width:56px; height:64px; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(234, 242, 235, .055); color:rgba(234, 242, 235, 0.62); border:1px solid rgba(234, 242, 235, .06); font-size:16px; }
 .explorePersonPortrait img { width:100%; height:100%; object-fit:cover; object-position:center 22%; }
 .explorePersonCopy { min-width:0; display:flex; flex-direction:column; gap:6px; }
 .explorePersonCopy .exploreDirectoryName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.explorePersonCompany { color:rgba(255,255,255,.4); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.explorePersonCompany { color:rgba(234, 242, 235, 0.62); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .explorePersonDate { text-align:right; justify-self:end; }
 .explorePersonAction { text-transform:uppercase; letter-spacing:.06em; font-weight:500; }
-.explorePersonTransaction { display:flex; align-items:center; gap:7px; color:rgba(255,255,255,.45); font-size:10px; min-width:0; text-transform:capitalize; }
+.explorePersonTransaction { display:flex; align-items:center; gap:7px; color:rgba(234, 242, 235, 0.62); font-size:10px; min-width:0; text-transform:capitalize; }
 .explorePersonTransaction > span:not(.explorePersonLogos) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .explorePersonLogos { display:flex; align-items:center; gap:3px; }
-.explorePersonLogo { display:inline-flex; width:19px; height:19px; border-radius:3px; align-items:center; justify-content:center; overflow:hidden; background:rgba(255,255,255,.07); font-size:7px; }
+.explorePersonLogo { display:inline-flex; width:19px; height:19px; border-radius:3px; align-items:center; justify-content:center; overflow:hidden; background:rgba(234, 242, 235, .07); font-size:7px; }
 .explorePersonLogo img { width:100%; height:100%; object-fit:cover; object-position:center; }
 .explorePersonChart { display:block; height:48px; overflow:hidden; pointer-events:none; }
 .explorePersonChart.isEmpty { visibility:hidden; }
@@ -2458,11 +2458,11 @@
 
 .explorePersonMobileTransaction { display:none; }
 .explorePersonCompanyColumn { min-width:0; display:flex; flex-direction:column; gap:9px; }
-.explorePersonCompanyColumn .explorePersonCompany { font-size:13px; color:rgba(255,255,255,.55); }
-.explorePersonMeta { font-size:10px; color:rgba(255,255,255,.4); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.explorePersonCompanyColumn .explorePersonCompany { font-size:13px; color:rgba(234, 242, 235, 0.62); }
+.explorePersonMeta { font-size:10px; color:rgba(234, 242, 235, 0.62); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .explorePersonNumbers { display:flex; flex-direction:column; align-items:flex-end; gap:9px; min-width:0; }
 .explorePersonReturn { font-size:12px; white-space:nowrap; }
-.explorePersonReturn.isFlat { color:rgba(255,255,255,.4); }
+.explorePersonReturn.isFlat { color:rgba(234, 242, 235, 0.62); }
 @media(max-width:960px) {
   .explorePersonMobileTransaction { display:block; }
   .explorePersonCompanyColumn { display:none; }
@@ -2470,11 +2470,11 @@
   .explorePersonReturn { font-size:11px; }
 }
 
-.explorePersonInvestorType { color:rgba(255,255,255,.55); font-size:12px; }
+.explorePersonInvestorType { color:rgba(234, 242, 235, 0.62); font-size:12px; }
 .explorePersonCompanyColumn { gap:6px; }
 .explorePersonAction { font-size:14px; line-height:19px; }
 .explorePersonCompactDate, .explorePersonAmountFull { display:none; }
-.explorePage .explorePersonRow .explorePersonAmount { color:rgba(255,255,255,.45); }
+.explorePage .explorePersonRow .explorePersonAmount { color:rgba(234, 242, 235, 0.62); }
 @media(max-width:960px) {
   .explorePersonInvestorType, .explorePersonDesktopDate, .explorePersonAmountCompact { display:none; }
   .explorePersonCompactDate, .explorePersonAmountFull { display:inline; }
@@ -2494,31 +2494,31 @@
 .explorePerformanceHeroOverview { min-width:0; }
 .explorePerformanceHeroOverview .exploreRecapEventTitle { margin:12px 0 0; }
 .explorePerformanceHeroValue { font-size:clamp(52px,7.8vw,112px); letter-spacing:-.07em; line-height:1.15; margin:30px 0 22px; font-weight:400; }
-.explorePerformanceHeroValue.isUp { color:rgba(92,184,138,.92); }
-.explorePerformanceHeroValue.isDown { color:rgba(212,114,106,.92); }
-.explorePerformanceHeroFacts { display:flex; gap:24px; color:rgba(255,255,255,.5); font-size:12px; }
-.explorePerformanceHeroAsOf { display:block; margin-top:16px; color:rgba(255,255,255,.3); font-size:10px; }
+.explorePerformanceHeroValue.isUp { color:rgba(127, 220, 171, .92); }
+.explorePerformanceHeroValue.isDown { color:rgba(255, 166, 153, .92); }
+.explorePerformanceHeroFacts { display:flex; gap:24px; color:rgba(234, 242, 235, 0.62); font-size:12px; }
+.explorePerformanceHeroAsOf { display:block; margin-top:16px; color:rgba(234, 242, 235, 0.62); font-size:10px; }
 .explorePerformanceHeroActivity { min-width:0; }
-.explorePerformanceHeroActivity ul { margin:18px 0 0; padding:0; list-style:none; border-top:1px solid rgba(255,255,255,.1); }
-.explorePerformanceHeroActivity li { border-bottom:1px solid rgba(255,255,255,.08); }
+.explorePerformanceHeroActivity ul { margin:18px 0 0; padding:0; list-style:none; border-top:1px solid rgba(234, 242, 235, .1); }
+.explorePerformanceHeroActivity li { border-bottom:1px solid rgba(234, 242, 235, .08); }
 .explorePerformanceHeroActivity a { display:grid; grid-template-columns:42px minmax(0,1fr) auto; gap:14px; align-items:center; padding:20px 0; text-decoration:none; color:inherit; }
 .explorePerformanceHeroActivity .explorePersonPortrait { width:42px; height:48px; }
 .explorePerformanceActivityCopy { display:flex; flex-direction:column; gap:9px; min-width:0; }
-.explorePerformanceActivityCopy .exploreDirectoryName { color:rgba(255,255,255,.8); font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.explorePerformanceActivityCopy .mono { font-size:11px; color:rgba(255,255,255,.4); }
+.explorePerformanceActivityCopy .exploreDirectoryName { color:rgba(234, 242, 235, .8); font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.explorePerformanceActivityCopy .mono { font-size:11px; color:rgba(234, 242, 235, 0.62); }
 .explorePerformanceHeroActivity .explorePersonAction { font-size:10px; }
 .explorePerformanceHeroActivity a:hover .exploreDirectoryName { color:white; }
-.explorePerformanceHeroActivity a:focus-visible { outline:1px solid rgba(255,255,255,.65); outline-offset:3px; }
-.explorePerformanceHeroEmpty { color:rgba(255,255,255,.4); font-size:12px; margin-top:24px; }
+.explorePerformanceHeroActivity a:focus-visible { outline:1px solid rgba(234, 242, 235, .65); outline-offset:3px; }
+.explorePerformanceHeroEmpty { color:rgba(234, 242, 235, 0.62); font-size:12px; margin-top:24px; }
 .exploreRecap--performance .exploreRecapDot:focus-visible { outline:1px solid white; }
 /* Headline typography stays editorial; image and financial columns match activity rows. */
 .explorePage .exploreStoryRowBtn { grid-template-columns:56px minmax(0,1fr) 140px 100px; gap:var(--explore-directory-col-gap); padding:22px 0; }
-.exploreStoryLogo { display:flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:4px; overflow:hidden; background:rgba(255,255,255,.05); color:rgba(255,255,255,.4); font-size:11px; }
+.exploreStoryLogo { display:flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:4px; overflow:hidden; background:rgba(234, 242, 235, .05); color:rgba(234, 242, 235, 0.62); font-size:11px; }
 .exploreStoryLogo img { width:100%; height:100%; object-fit:cover; object-position:center; }
 .explorePage .exploreStoryRowCopy { grid-column:2; }
 .explorePage .exploreStoryRowChart { grid-column:3; }
 .explorePage .exploreStoryRowMove { grid-column:4; }
-.explorePage .exploreStoryRowMove.isFlat { color:rgba(255,255,255,.45); }
+.explorePage .exploreStoryRowMove.isFlat { color:rgba(234, 242, 235, 0.62); }
 @media(max-width:960px) {
   .explorePerformanceHeroInner { grid-template-columns:1fr; align-content:center; gap:32px; padding-top:16px; padding-bottom:58px; }
   .explorePerformanceHeroValue { font-size:clamp(48px,12vw,76px); margin:16px 0 12px; }
@@ -2579,14 +2579,14 @@
 .exploreDirPaper .exploreInvestorDirectoryRow { display:flex; align-items:center; gap:16px; }
 .exploreDirPaper .exploreInvestorDirectoryButton { display:grid; grid-template-columns:56px minmax(160px,1.2fr) minmax(140px,1fr) minmax(110px,.6fr); align-items:center; gap:24px; flex:1; min-width:0; padding:22px 0; }
 .exploreInvestorSecurities { display:flex; align-items:center; flex-wrap:wrap; gap:12px; min-width:0; }
-.exploreInvestorSecurity { display:flex; align-items:center; gap:6px; font-size:11px; color:rgba(255,255,255,.55); }
-.exploreDirPaper .explorePersonAmount { color:rgba(255,255,255,.45); white-space:nowrap; }
+.exploreInvestorSecurity { display:flex; align-items:center; gap:6px; font-size:11px; color:rgba(234, 242, 235, 0.62); }
+.exploreDirPaper .explorePersonAmount { color:rgba(234, 242, 235, 0.62); white-space:nowrap; }
 .exploreDirPaper .exploreWatchlistGroupHeader { display:flex; align-items:center; gap:16px; padding:32px 0 16px; list-style:none; }
 .exploreWatchlistGroupHeader .explorePersonCopy { flex:1; }
 .exploreDirPaper .explorePersonRow--company .explorePersonRowBtn { display:grid; grid-template-columns:56px minmax(0,1fr) minmax(100px,.35fr) minmax(110px,.35fr); align-items:center; gap:24px; padding:22px 0; width:100%; }
 .explorePersonRow--company .explorePersonPortrait img { object-fit:cover; object-position:center; padding:0; }
-.exploreDirPaper .explorePersonRow--company .explorePersonAction.isUp { color:rgba(92,184,138,.92); }
-.exploreDirPaper .explorePersonRow--company .explorePersonAction.isDown { color:rgba(212,114,106,.92); }
+.exploreDirPaper .explorePersonRow--company .explorePersonAction.isUp { color:rgba(127, 220, 171, .92); }
+.exploreDirPaper .explorePersonRow--company .explorePersonAction.isDown { color:rgba(255, 166, 153, .92); }
 @media(max-width:960px){
  .exploreDirPaper .exploreInvestorDirectoryButton { grid-template-columns:48px minmax(0,1fr) minmax(110px,auto); gap:16px; }
  .exploreInvestorSecurities { grid-column:2 / -1; grid-row:2; margin-top:-3px; }
@@ -2602,13 +2602,13 @@
 .exploreDirPaper .exploreInvestorDirectoryRow { display:block; position:relative; }
 .exploreDirPaper .exploreInvestorDirectoryButton { width:100%; grid-template-columns:56px minmax(0,1.2fr) minmax(150px,.8fr) minmax(110px,auto); padding:22px 0; }
 .exploreInvestorDirectoryButton .explorePersonNumbers { align-self:center; }
-.exploreDirectoryWatchlistAction { appearance:none; background:transparent; border:0; border-radius:0; color:rgba(255,255,255,.38); font-size:10px; line-height:16px; padding:2px 0; cursor:pointer; white-space:nowrap; }
-.exploreDirectoryWatchlistAction:hover { color:rgba(255,255,255,.8); text-decoration:underline; text-underline-offset:3px; }
-.exploreDirectoryWatchlistAction:focus-visible { outline:2px solid rgba(255,255,255,.7); outline-offset:3px; }
-.exploreDirectoryWatchlistAction:disabled { cursor:default; color:rgba(255,255,255,.25); text-decoration:none; }
+.exploreDirectoryWatchlistAction { appearance:none; background:transparent; border:0; border-radius:0; color:rgba(234, 242, 235, 0.62); font-size:10px; line-height:16px; padding:2px 0; cursor:pointer; white-space:nowrap; }
+.exploreDirectoryWatchlistAction:hover { color:rgba(234, 242, 235, .8); text-decoration:underline; text-underline-offset:3px; }
+.exploreDirectoryWatchlistAction:focus-visible { outline:2px solid rgba(234, 242, 235, .7); outline-offset:3px; }
+.exploreDirectoryWatchlistAction:disabled { cursor:default; color:rgba(234, 242, 235, 0.62); text-decoration:none; }
 .exploreInvestorDirectoryRow > .exploreDirectoryWatchlistAction { position:absolute; left:142px; bottom:21px; }
 .exploreDirPaper .exploreWatchlistGroup { list-style:none; margin:36px 0 52px; border:0; }
-.exploreDirPaper .exploreWatchlistGroupHeader { padding:20px 0; background:transparent; border-top:1px solid rgba(255,255,255,.24); border-bottom:1px solid rgba(255,255,255,.1); }
+.exploreDirPaper .exploreWatchlistGroupHeader { padding:20px 0; background:transparent; border-top:1px solid rgba(234, 242, 235, .24); border-bottom:1px solid rgba(234, 242, 235, .1); }
 .exploreWatchlistGroupMeta { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
 .exploreWatchlistGroupTransactions { margin:0; padding:0; list-style:none; }
 .exploreWatchlistGroupTransactions > li:last-child { border-bottom:0; }
@@ -2634,10 +2634,10 @@
 /* The investor directory uses the same event rows as Explore. */
 .exploreDirPaper .exploreInvestorEventRow { display:flex; align-items:center; gap:14px; }
 .exploreDirPaper .exploreInvestorEventRow .explorePersonRowBtn { flex:1; min-width:0; }
-.exploreInvestorSave { display:flex; align-items:center; justify-content:center; flex:0 0 28px; width:28px; min-height:36px; padding:0; border:0; background:transparent; color:rgba(255,255,255,.36); cursor:pointer; }
-.exploreInvestorSave:hover { color:rgba(255,255,255,.8); }
-.exploreInvestorSave:disabled { color:rgba(255,255,255,.2); cursor:default; }
-.exploreInvestorSave:focus-visible { outline:1px solid rgba(255,255,255,.65); outline-offset:2px; }
+.exploreInvestorSave { display:flex; align-items:center; justify-content:center; flex:0 0 28px; width:28px; min-height:36px; padding:0; border:0; background:transparent; color:rgba(234, 242, 235, 0.62); cursor:pointer; }
+.exploreInvestorSave:hover { color:rgba(234, 242, 235, .8); }
+.exploreInvestorSave:disabled { color:rgba(234, 242, 235, 0.62); cursor:default; }
+.exploreInvestorSave:focus-visible { outline:1px solid rgba(234, 242, 235, .65); outline-offset:2px; }
 @media(max-width:440px){ .exploreDirPaper .exploreInvestorEventRow { gap:5px; } .exploreInvestorSave { flex-basis:20px; width:20px; } }
 
 /* Keep shared search centered and compact, independent of the utility buttons. */
@@ -2678,9 +2678,9 @@
 }
 @media(max-width:960px){
  .terminalTopBarChrome:has(.terminalTopBarActions--searchOpen) .terminalTopBarBrand { visibility:hidden; pointer-events:none; }
- .terminalTopBarChrome .terminalTopBarActions--searchOpen .exploreRecapCompactSearch { left:0; width:100%; max-width:none; height:var(--explore-recap-collapsed-h, var(--deep-collapsed-h, 56px)); transform:translateY(-50%); padding:0 0 0 var(--explore-page-pad-x, 20px); border:0; background:#08090a; z-index:3; }
- .terminalTopBarChrome .terminalTopBarActions--searchOpen .exploreRecapCompactSearchTrailBtn { width:56px; min-width:56px; height:100%; margin:0; color:rgba(255,255,255,.7); }
- .terminalTopBarChrome .exploreRecapCompactSearchTrailBtn:focus-visible { outline:1px solid rgba(255,255,255,.65); outline-offset:-4px; }
+ .terminalTopBarChrome .terminalTopBarActions--searchOpen .exploreRecapCompactSearch { left:0; width:100%; max-width:none; height:var(--explore-recap-collapsed-h, var(--deep-collapsed-h, 56px)); transform:translateY(-50%); padding:0 0 0 var(--explore-page-pad-x, 20px); border:0; background:#0e1a14; z-index:3; }
+ .terminalTopBarChrome .terminalTopBarActions--searchOpen .exploreRecapCompactSearchTrailBtn { width:56px; min-width:56px; height:100%; margin:0; color:rgba(234, 242, 235, .7); }
+ .terminalTopBarChrome .exploreRecapCompactSearchTrailBtn:focus-visible { outline:1px solid rgba(234, 242, 235, .65); outline-offset:-4px; }
 }
 
 /* Event briefs follow Explore's image-led headings and restrained rows. */
@@ -2689,32 +2689,32 @@
 .exploreEventHeading { display:flex; align-items:center; gap:18px; min-width:0; }
 .exploreEventHeading > div { min-width:0; }
 .exploreEventHeading .drpt-kicker { margin:0 0 9px; }
-.exploreEventHeroImage { display:flex; align-items:center; justify-content:center; flex:0 0 64px; width:64px; height:72px; overflow:hidden; border-radius:4px; background:rgba(255,255,255,.05); color:rgba(255,255,255,.4); }
+.exploreEventHeroImage { display:flex; align-items:center; justify-content:center; flex:0 0 64px; width:64px; height:72px; overflow:hidden; border-radius:4px; background:rgba(234, 242, 235, .05); color:rgba(234, 242, 235, 0.62); }
 .exploreEventHeroImage img { width:100%; height:100%; object-fit:cover; object-position:center; }
-.exploreEventTitle { font-family:'Instrument Serif',Georgia,serif; font-size:clamp(28px,3.3vw,44px); font-weight:400; line-height:1.08; margin:0; }
-.exploreEventHeroMeta { color:rgba(255,255,255,.45); font-size:11px; }
-.exploreEventHeroSummary { color:rgba(255,255,255,.55); font-size:13px; line-height:1.6; margin:0; max-width:900px; }
-.exploreEventFactsSection .drpt-metricGrid { gap:0; border-top:1px solid rgba(255,255,255,.14); border-bottom:1px solid rgba(255,255,255,.14); }
-.exploreEventFactsSection .drpt-metricCard { border:0; border-right:1px solid rgba(255,255,255,.1); border-radius:0; background:transparent; padding:20px; min-height:90px; gap:10px; }
+.exploreEventTitle { font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size:clamp(28px,3.3vw,44px); font-weight:400; line-height:1.08; margin:0; }
+.exploreEventHeroMeta { color:rgba(234, 242, 235, 0.62); font-size:11px; }
+.exploreEventHeroSummary { color:rgba(234, 242, 235, 0.62); font-size:13px; line-height:1.6; margin:0; max-width:900px; }
+.exploreEventFactsSection .drpt-metricGrid { gap:0; border-top:1px solid rgba(234, 242, 235, .14); border-bottom:1px solid rgba(234, 242, 235, .14); }
+.exploreEventFactsSection .drpt-metricCard { border:0; border-right:1px solid rgba(234, 242, 235, .1); border-radius:0; background:transparent; padding:20px; min-height:90px; gap:10px; }
 .exploreEventFactsSection .drpt-metricCard:last-child { border-right:0; }
 .exploreEventFactsSection .drpt-metricValue { font-size:22px; }
 .exploreEventBody .exploreEventFilingRow .exploreDirectoryRowBtn,
 .exploreEventBody .exploreEventFilingRow:not(:has(.exploreDirectoryRowBtn)) { grid-template-columns:56px minmax(0,1.2fr) minmax(0,1fr) minmax(100px,auto); gap:22px; padding-block:20px; align-items:center; }
 .exploreEventFilingRow .exploreDirectoryCopy { display:flex; flex-direction:column; gap:7px; min-width:0; }
-.exploreEventFilingCompany { display:flex; align-items:center; gap:10px; min-width:0; color:rgba(255,255,255,.55); font-size:12px; }
+.exploreEventFilingCompany { display:flex; align-items:center; gap:10px; min-width:0; color:rgba(234, 242, 235, 0.62); font-size:12px; }
 .exploreEventFilingCompany > span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .exploreEventFilingCompany .explorePersonLogo { width:28px; height:28px; flex-shrink:0; }
 .exploreEventFilingAction { text-transform:uppercase; letter-spacing:.06em; }
-.exploreEventFilingRow .exploreDirectoryAmount { color:rgba(255,255,255,.45); }
-.exploreEventFilingAction.isUp,.exploreEventFactsSection .drpt-metricValue.isUp { color:rgba(92,184,138,.92); }
-.exploreEventFilingAction.isDown,.exploreEventFactsSection .drpt-metricValue.isDown { color:rgba(212,114,106,.92); }
+.exploreEventFilingRow .exploreDirectoryAmount { color:rgba(234, 242, 235, 0.62); }
+.exploreEventFilingAction.isUp,.exploreEventFactsSection .drpt-metricValue.isUp { color:rgba(127, 220, 171, .92); }
+.exploreEventFilingAction.isDown,.exploreEventFactsSection .drpt-metricValue.isDown { color:rgba(255, 166, 153, .92); }
 @media(max-width:960px){
  .exploreEventShell .drpt-stickWrap { --deep-expanded-h:360px; }
  .exploreEventBody .exploreEventFilingRow .exploreDirectoryRowBtn,.exploreEventBody .exploreEventFilingRow:not(:has(.exploreDirectoryRowBtn)) { grid-template-columns:48px minmax(0,1fr) minmax(90px,auto); gap:14px; }
  .exploreEventFilingCompany { display:none; }
  .exploreEventFactsSection .drpt-metricCard { padding:18px 12px; }
  .exploreEventFactsSection .drpt-metricCard:nth-child(2n) { border-right:0; }
- .exploreEventFactsSection .drpt-metricCard:nth-child(n+3) { border-top:1px solid rgba(255,255,255,.1); }
+ .exploreEventFactsSection .drpt-metricCard:nth-child(n+3) { border-top:1px solid rgba(234, 242, 235, .1); }
 }
 @media(max-width:440px){
  .exploreEventShell .drpt-stickWrap { --deep-expanded-h:400px; }
@@ -2764,7 +2764,7 @@
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
-  color: rgba(255, 255, 255, 0.96);
+  color: rgba(234, 242, 235, 0.96);
 }
 .exploreTapeRanges {
   display: flex;
@@ -2778,7 +2778,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
   font: inherit;
   font-size: 11px;
   font-weight: 650;
@@ -2786,18 +2786,18 @@
   line-height: 1;
   cursor: pointer;
 }
-.exploreTapeRange:hover { color: rgba(255, 255, 255, 0.78); }
-.exploreTapeRange.isActive { background: #fff; color: #0a0b0d; }
-.exploreTapeRange:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.7); outline-offset: 2px; }
+.exploreTapeRange:hover { color: rgba(234, 242, 235, 0.78); }
+.exploreTapeRange.isActive { background: #fff; color: #0e1a14; }
+.exploreTapeRange:focus-visible { outline: 1px solid rgba(234, 242, 235, 0.7); outline-offset: 2px; }
 .exploreTapeList {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(234, 242, 235, 0.12);
 }
-.exploreTapeRow { min-width: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.exploreTapeRow { min-width: 0; border-bottom: 1px solid rgba(234, 242, 235, 0.12); }
 .exploreTapeRowBtn {
   display: grid;
   grid-template-columns: 28px var(--row-logo) minmax(0, 1fr) 18px;
@@ -2818,7 +2818,7 @@
 }
 .exploreTapeRowBtn:hover .exploreTapeName,
 .exploreTapeRowBtn:focus-visible .exploreTapeName { color: #fff; }
-.exploreTapeRowBtn:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.65); outline-offset: 2px; }
+.exploreTapeRowBtn:focus-visible { outline: 1px solid rgba(234, 242, 235, 0.65); outline-offset: 2px; }
 .exploreTapeRank {
   justify-self: end;
   width: 28px;
@@ -2828,7 +2828,7 @@
   letter-spacing: -0.03em;
   line-height: 1;
   text-align: right;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(234, 242, 235, 0.62);
 }
 .exploreTapeAvatar { width: var(--row-logo); height: var(--row-logo); flex: 0 0 auto; }
 .exploreTapeAvatar .explorePersonPortrait {
@@ -2836,11 +2836,11 @@
   height: var(--row-logo);
   border-radius: var(--row-logo-radius);
   border: 0;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(234, 242, 235, 0.06);
 }
 .exploreTapeAvatar .explorePersonPortrait img { object-position: center 22%; border-radius: var(--row-logo-radius); }
 .exploreTapeAvatar.isLogo .explorePersonPortrait {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(234, 242, 235, 0.06);
 }
 .exploreTapeAvatar.isLogo .explorePersonPortrait img {
   width: 100%;
@@ -2857,7 +2857,7 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 .exploreTapeName {
   overflow: hidden;
@@ -2868,7 +2868,7 @@
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.95);
+  color: rgba(234, 242, 235, 0.95);
 }
 .exploreTapeMeta {
   overflow: hidden;
@@ -2877,7 +2877,7 @@
   white-space: nowrap;
   font-size: 13px;
   line-height: 1.3;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 .exploreTapeHoldings {
   box-sizing: border-box;
@@ -2913,20 +2913,20 @@
   align-items: stretch;
   justify-content: stretch;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(234, 242, 235, 0.07);
+  border: 1px solid rgba(234, 242, 235, 0.08);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(234, 242, 235, 0.62);
 }
 .exploreTapeHolding--span {
   border-radius: var(--row-logo-radius);
   font-size: 18px;
 }
 .exploreTapeHolding--empty {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(234, 242, 235, 0.1);
+  background: rgba(234, 242, 235, 0.05);
 }
 .exploreTapeHolding img {
   display: block;
@@ -2945,12 +2945,12 @@
   line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.72);
-  background: rgba(255, 255, 255, 0.08);
+  color: rgba(234, 242, 235, 0.72);
+  background: rgba(234, 242, 235, 0.08);
 }
 .exploreTapeChevron {
   justify-self: end;
-  color: rgba(255, 255, 255, 0.34);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 22px;
   line-height: 1;
   font-weight: 300;
@@ -2972,10 +2972,10 @@
   min-width: 112px;
   margin: 0;
   padding: 12px 28px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 16px;
+  border: 1px solid rgba(234, 242, 235, 0.22);
+  border-radius: 6px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(234, 242, 235, 0.86);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -2983,11 +2983,11 @@
   line-height: 1;
   cursor: pointer;
 }
-.exploreTapeMore:hover { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
-.exploreTapeMore:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.7); outline-offset: 3px; }
-.exploreTapeReturn.isUp { color: rgba(92, 184, 138, 0.92); background: rgba(92, 184, 138, 0.08); }
-.exploreTapeReturn.isDown { color: rgba(212, 114, 106, 0.92); background: rgba(212, 114, 106, 0.08); }
-.exploreTapeReturn.isFlat { color: rgba(255, 255, 255, 0.55); background: rgba(255, 255, 255, 0.05); }
+.exploreTapeMore:hover { border-color: rgba(234, 242, 235, 0.5); color: #fff; }
+.exploreTapeMore:focus-visible { outline: 1px solid rgba(234, 242, 235, 0.7); outline-offset: 3px; }
+.exploreTapeReturn.isUp { color: rgba(127, 220, 171, 0.92); background: rgba(127, 220, 171, 0.08); }
+.exploreTapeReturn.isDown { color: rgba(255, 166, 153, 0.92); background: rgba(255, 166, 153, 0.08); }
+.exploreTapeReturn.isFlat { color: rgba(234, 242, 235, 0.62); background: rgba(234, 242, 235, 0.05); }
 .exploreTapeReturn.isPlain { padding: 0; background: transparent; border-radius: 0; }
 .exploreTapeInvested {
   display: inline-flex;
@@ -3000,17 +3000,17 @@
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.95);
+  color: rgba(234, 242, 235, 0.95);
 }
-.exploreTapeInvestedValue.isUp { color: rgba(92, 184, 138, 0.92); }
-.exploreTapeInvestedValue.isDown { color: rgba(212, 114, 106, 0.92); }
-.exploreTapeInvestedValue.isFlat { color: rgba(255, 255, 255, 0.55); }
+.exploreTapeInvestedValue.isUp { color: rgba(127, 220, 171, 0.92); }
+.exploreTapeInvestedValue.isDown { color: rgba(255, 166, 153, 0.92); }
+.exploreTapeInvestedValue.isFlat { color: rgba(234, 242, 235, 0.62); }
 .exploreTapeInvestedLabel {
   font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(234, 242, 235, 0.62);
 }
 @media (min-width: 900px) {
   .exploreTapeBoard {
@@ -3024,8 +3024,8 @@
 @media (max-width: 640px) {
   .explorePage {
     --row-logo: 68px;
-    --row-logo-radius: 16px;
-    --row-logo-cell-radius: 9px;
+    --row-logo-radius: 6px;
+    --row-logo-cell-radius: 6px;
   }
   .exploreTapeHead { gap: 8px; }
   .exploreTapeRowBtn { grid-template-columns: 28px var(--row-logo) minmax(0, 1fr) 16px; gap: 14px; padding: 18px 0; }
@@ -3036,13 +3036,13 @@
   .exploreTapeName { font-size: 17px; }
   .exploreTapeTitle { font-size: 20px; }
   .exploreTapeRange { padding: 5px 6px; font-size: 10px; }
-  .exploreTapeMore { border-radius: 14px; }
+  .exploreTapeMore { border-radius: 6px; }
 }
 
 .appSkel {
   display: block;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  background: rgba(234, 242, 235, 0.08);
   animation: appSkelPulse 1.4s ease-in-out infinite;
 }
 .appSkelList { display: flex; flex-direction: column; }
@@ -3053,17 +3053,17 @@
   align-items: center;
   min-height: 116px;
   padding: 20px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.12);
   list-style: none;
 }
 .appSkelStack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.appSkel--avatar { width: 76px; height: 76px; border-radius: 18px; }
+.appSkel--avatar { width: 76px; height: 76px; border-radius: 6px; }
 .appSkel--title { width: min(240px, 72%); height: 18px; }
 .appSkel--sub { width: min(150px, 48%); height: 14px; }
 .appSkel--value { width: 56px; height: 18px; justify-self: end; }
-.appSkel--chart { width: 100%; height: 240px; border-radius: 16px; }
+.appSkel--chart { width: 100%; height: 240px; border-radius: 6px; }
 .appSkelReturn { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 8px; }
-.appSkel--return { width: 148px; height: 42px; border-radius: 12px; }
+.appSkel--return { width: 148px; height: 42px; border-radius: 6px; }
 .appSkel--since { width: 168px; height: 16px; }
 .appSkel--field { width: 96px; height: 16px; display: inline-block; vertical-align: middle; }
 .appSkelStats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -3074,11 +3074,11 @@
   gap: 12px;
   padding: 28px 20px;
 }
-.appSkelStat + .appSkelStat { border-left: 1px solid rgba(255, 255, 255, 0.12); }
+.appSkelStat + .appSkelStat { border-left: 1px solid rgba(234, 242, 235, 0.12); }
 .appSkel--statLabel { width: 72px; height: 14px; }
-.appSkel--statValue { width: 108px; height: 36px; border-radius: 12px; }
+.appSkel--statValue { width: 108px; height: 36px; border-radius: 6px; }
 .appSkelCard {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(234, 242, 235, 0.06);
   animation: appSkelPulse 1.4s ease-in-out infinite;
   pointer-events: none;
 }
@@ -3106,12 +3106,12 @@
 }
 .appEmptyBar {
   display: block;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.045);
+  border-radius: 6px;
+  background: rgba(234, 242, 235, 0.045);
 }
 .appEmptyLabel {
   margin: 0;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(234, 242, 235, 0.62);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.015em;
@@ -3124,7 +3124,7 @@
   z-index: 1;
   padding: 8px 12px;
   border-radius: 999px;
-  background: rgba(8, 8, 9, 0.72);
+  background: rgba(14, 26, 20, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   transform: translate(-50%, -50%);
@@ -3138,7 +3138,7 @@
 .appEmpty--chartShape {
   width: 100%;
   height: 240px;
-  border-radius: 16px;
+  border-radius: 6px;
 }
 .appEmpty--chart .appEmptyLabel {
   position: absolute;
@@ -3147,7 +3147,7 @@
   z-index: 1;
   padding: 8px 12px;
   border-radius: 999px;
-  background: rgba(8, 8, 9, 0.72);
+  background: rgba(14, 26, 20, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   transform: translate(-50%, -50%);
@@ -3161,7 +3161,7 @@
 .appEmpty--returnShape {
   width: 148px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: 6px;
 }
 .appEmpty--sinceShape {
   width: 168px;
@@ -3181,10 +3181,10 @@
   padding: 28px 20px;
 }
 .appEmptyStat + .appEmptyStat {
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 1px solid rgba(234, 242, 235, 0.08);
 }
 .appEmpty--statLabel { width: 72px; height: 14px; }
-.appEmpty--statValue { width: 108px; height: 36px; border-radius: 12px; }
+.appEmpty--statValue { width: 108px; height: 36px; border-radius: 6px; }
 .appEmpty--list {
   width: 100%;
   min-height: 140px;
@@ -3202,7 +3202,7 @@
   gap: 14px;
   align-items: center;
   padding: 16px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(234, 242, 235, 0.06);
 }
 .appEmptyListStack {
   display: flex;
@@ -3210,11 +3210,11 @@
   gap: 8px;
   min-width: 0;
 }
-.appEmpty--listAvatar { width: 56px; height: 56px; border-radius: 14px; }
+.appEmpty--listAvatar { width: 56px; height: 56px; border-radius: 6px; }
 .appEmpty--listTitle { width: min(220px, 70%); height: 16px; }
 .appEmpty--listSub { width: min(140px, 42%); height: 12px; }
 
 @media (max-width: 640px) {
   .appSkelRow { grid-template-columns: 68px minmax(0, 1fr) 56px; gap: 14px; min-height: 104px; }
-  .appSkel--avatar { width: 68px; height: 68px; border-radius: 16px; }
+  .appSkel--avatar { width: 68px; height: 68px; border-radius: 6px; }
 }

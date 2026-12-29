@@ -7,8 +7,6 @@ import { investigateActorCanonicalKey } from './investigateActorKey.js'
 import { SettingsPanel } from './SettingsPanel.jsx'
 import { SkeletonList, SkeletonRow, SkeletonStatus } from './AppSkeleton.jsx'
 import './App.css'
-import { markAppReady } from './marketingShell.js'
-import { pageBackgroundStyle, terminalPageBackgroundKey } from './pageBackgrounds.js'
 import { DeepResearchLayout } from './DeepResearchLayout.jsx'
 import { DeepPage } from './DeepCompanyPage.jsx'
 import { ExplorePage } from './ExplorePage.jsx'
@@ -3061,7 +3059,7 @@ function mapTrackedInvestorsFromApi(rows) {
       const totalUsd = Number(r.amountUsd ?? r.amount_usd ?? 0)
       if (!isPlausibleTrackedFiler(displayName, Number.isFinite(totalUsd) ? totalUsd : null)) return null
 
-      // Prefer explicit codes, then reconcile against net signed USD so we never show BUY on −$14M.
+      // The code says which way the trade went. Amounts often arrive without a sign, so a positive one proves nothing.
       let code = String(
         r.transactionCode ??
           r.transaction_code ??
@@ -3091,12 +3089,12 @@ function mapTrackedInvestorsFromApi(rows) {
         }
       } else if (Number.isFinite(totalUsd) && totalUsd > 0) {
         if (normalizedKey === 'institution') {
-          if (!code || code === 'RED' || code === 'S') {
+          if (!code) {
             const txn = institutionTxnFromActivity(r.activity ?? r.latest_activity ?? 'Increased stake')
             code = txn.code
             codeTone = txn.tone
           }
-        } else if (!code || code === 'S' || code === 'F' || code === 'RED') {
+        } else if (!code) {
           code = 'P'
           codeTone = 'buy'
         } else if (!codeTone) {
@@ -10452,17 +10450,6 @@ function KensiglineTerminal() {
     return buildPaperDisplayRows(raw, { includeSeps: false })
   }, [deepExploreReady, researchPresentation, researchExploreResolved?.presentation])
 
-  const deepTrackedInvestors = useMemo(
-    () =>
-      buildContextTrackedInvestors({
-        insiders: contextFlowRows.insiders,
-        politicians: contextFlowRows.politicians,
-        filings13f: contextFlowRows.filings13f,
-        apiRows: researchExploreResolved?.tracked_investors ?? null,
-      }),
-    [contextFlowRows, researchExploreResolved?.tracked_investors],
-  )
-
   const insiderPriceMarkers = useMemo(
     () => contextFlowRows.insiders.map((x) => x.date),
     [contextFlowRows],
@@ -12787,11 +12774,6 @@ function KensiglineTerminal() {
 
   const investigateTerminalSkin = investigateMode
   const deepPageMode = exploreSubview === 'investorDetail' ? 'investor' : 'company'
-  const terminalBgStyle = useMemo(
-    () => pageBackgroundStyle(terminalPageBackgroundKey(shell, exploreSubview)),
-    [shell, exploreSubview],
-  )
-
   const deepDossierScrollKey =
     exploreSubview === 'investorDetail'
       ? `inv-${terminalRoute.investorSlug ?? ''}`
@@ -12823,9 +12805,6 @@ function KensiglineTerminal() {
           earnings: contextEarnings,
           timelineEntries: deepPaperTimelineEntries,
           timelineLoading:
-            backendUp && researchTick && (!researchExploreResolved || researchExploreTicker !== researchTick),
-          trackedInvestors: deepTrackedInvestors,
-          trackedInvestorsLoading:
             backendUp && researchTick && (!researchExploreResolved || researchExploreTicker !== researchTick),
           fundamentals: contextFundamentals,
           fundamentalsLoading:
@@ -12900,7 +12879,6 @@ function KensiglineTerminal() {
           ]
             .filter(Boolean)
             .join(' ')}
-          style={terminalBgStyle}
         >
       {backendUnavailable && <div role="status" className="appConnectionStatus">Live connection unavailable. Displayed records may be cached. Retrying…</div>}
       <div className="terminalWorkspace">
@@ -12927,6 +12905,7 @@ function KensiglineTerminal() {
                 onSettingsClick={onSettingsClick}
                 onBrandClick={onExploreHomeClick}
                 onInvestorRowClick={onExploreInvestorClick}
+                onCompanyRowClick={onExploreCompanyClick}
               />
             )
           ) : null}
@@ -12939,9 +12918,5 @@ function KensiglineTerminal() {
 
 /** Terminal shell only - marketing and subscribe checkout live outside this bundle. */
 export default function App() {
-  useEffect(() => {
-    markAppReady()
-  }, [])
-
   return <KensiglineTerminal />
 }

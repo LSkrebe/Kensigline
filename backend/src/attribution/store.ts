@@ -461,6 +461,25 @@ export async function logCheckoutOpenedEvent(opts: {
   );
 }
 
+/**
+ * People per day who stayed 2 seconds or scrolled. Two in three recorded page loads never do either:
+ * they are robots, link previews, or people who left at once.
+ */
+export async function dailyVisitors(start: Date, end: Date, timeZone: string): Promise<Map<string, number>> {
+  await ensureAttributionTables();
+  const rows = await db.queryApi<{ day: string; people: number }>(
+    `
+    SELECT (started_at AT TIME ZONE $3)::date::text AS day, count(DISTINCT visitor_id)::int AS people
+    FROM analytics_sessions
+    WHERE started_at >= $1 AND started_at < $2 AND (active_ms >= 2000 OR max_scroll_pct > 0)
+    GROUP BY 1
+    `,
+    [start.toISOString(), end.toISOString(), timeZone],
+    10_000,
+  );
+  return new Map(rows.map((r) => [r.day, r.people]));
+}
+
 export type LandingDayStats = {
   unique_visitors: number;
   sessions: number;

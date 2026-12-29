@@ -1,153 +1,29 @@
-:root {
-  background: #080809;
-  color-scheme: dark;
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    'Liberation Mono', 'Courier New', monospace;
-  font-size: clamp(11px, 1.15vw, 13px);
-  line-height: 1.2;
-  text-rendering: geometricPrecision;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Colours shared by the member app and the sign-in screens. The public pages have the same values in pages.css. */
+:root{
+  --ink:#12211a;--night:#0e1a14;--nightRule:rgba(222,238,226,.16);--nightInk:#eaf2eb;--nightMuted:#a9bbae;--nightUp:#7fdcab;--nightDown:#ffa699;--amber:#f4c430;
+  /* Fields and buttons. The sign-in screens replace these with the daylight colours. */
+  --field:#07100b;--fieldInk:var(--nightInk);--fieldRule:var(--nightMuted);--quiet:var(--nightMuted);--rule:var(--nightRule);--bar:#15251c;--strong:var(--nightInk);--onStrong:var(--night);--focus:var(--amber);
+  color-scheme:dark;
+  background:var(--night);
+  font-family:Archivo,'Helvetica Neue',Arial,sans-serif;
+  font-size:clamp(11px,1.15vw,13px);
+  line-height:1.2;
+  -webkit-font-smoothing:antialiased;
 }
+html,body,#root{height:100%}
+body{margin:0;background:var(--night)}
+html:has(.authPage),html:has(.authPage) body{background:#edf3ec}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
-html,
-body {
-  height: 100%;
-  background: #080809;
-}
+/* Shown when the app itself failed. */
+.appShellScreen{box-sizing:border-box;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;color:var(--nightInk)}
+.appShellContent{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:340px;text-align:center}
+.appShellBrandLogo{object-fit:contain}
+.appShellBrandName{margin:0;font-size:17px;font-weight:700;font-stretch:112%;letter-spacing:.02em}
+.appShellMessage{margin:0;font-size:22px;font-weight:700}
+.appShellHint{margin:0 0 8px;font-size:16px;line-height:1.5;color:var(--nightMuted)}
+.appShellBtn{min-height:48px;width:100%;border:2px solid var(--nightInk);border-radius:6px;background:var(--nightInk);color:var(--night);font:650 16px/1.1 inherit;font-family:inherit;cursor:pointer}
+.appShellBtn--secondary{background:none;color:var(--nightInk)}
+.appShellBootName{font-size:17px;font-weight:700;font-stretch:112%;color:var(--nightMuted)}
 
-body {
-  margin: 0;
-  background: #080809;
-}
-
-#root {
-  height: 100%;
-  background: #080809;
-}
-
-/* Full-viewport shells: auth boot + fatal error (main.jsx ErrorBoundary) */
-.appShellScreen {
-  box-sizing: border-box;
-  min-height: 100dvh;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background:
-    radial-gradient(1200px 700px at 20% 28%, rgba(255, 255, 255, 0.06), transparent 60%),
-    radial-gradient(900px 520px at 76% 65%, rgba(255, 255, 255, 0.035), transparent 62%),
-    #050607;
-  color: rgba(255, 255, 255, 0.86);
-}
-
-.appShellContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0;
-  max-width: 18rem;
-}
-
-.appShellBrandLogo {
-  display: block;
-  width: 44px;
-  height: 32px;
-  margin: 0 0 14px;
-  object-fit: contain;
-  object-position: center;
-  opacity: 0.95;
-}
-
-.appShellBrandName {
-  margin: 0 0 18px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.appShellMessage {
-  margin: 0 0 6px;
-  font-size: 12px;
-  line-height: 1.45;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.appShellHint {
-  margin: 0 0 20px;
-  font-size: 10px;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.appShellBtn {
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 0;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.92);
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    color 0.15s ease,
-    background 0.15s ease;
-}
-
-.appShellBtn:hover {
-  border-color: rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.98);
-}
-
-.appShellBtn:focus-visible {
-  outline: 1px solid rgba(255, 255, 255, 0.45);
-  outline-offset: 2px;
-}
-
-.appShellErrorScreen .appShellContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.appShellBtn--secondary {
-  opacity: 0.72;
-}
-
-.appShellBootName {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  color: rgba(255, 255, 255, 0.72);
-  animation: appShellBootPulse 1.4s ease-in-out infinite;
-}
-
-@keyframes appShellBootPulse {
-  0%,
-  100% {
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 0.95;
-  }
-}
-
-@media (max-width: 640px) {
-  .appShellScreen {
-    padding: 20px 16px;
-    padding-top: max(20px, env(safe-area-inset-top, 0px));
-    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
-  }
-}
+.terminalTopBarChrome .terminalTopBarBrand .terminalTopBarName{font-family:inherit;font-size:17px;font-weight:700;font-stretch:112%;letter-spacing:.02em}

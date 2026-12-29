@@ -339,7 +339,7 @@ export async function renderDossierShareCard({
 
   const word = 'MERCERLINE'
   const wordSize = 36
-  ctx.font = `400 ${wordSize}px "Instrument Serif", Georgia, serif`
+  ctx.font = `700 ${wordSize}px Archivo, Arial, sans-serif`
   const wordMetrics = ctx.measureText(word)
   const logoH = Math.max(24, Math.ceil(wordMetrics.actualBoundingBoxAscent || wordSize * 0.72))
   const wordW = wordMetrics.width
@@ -363,7 +363,7 @@ export async function renderDossierShareCard({
     ctx.drawImage(mark, brandX - box.minX * scale, brandBase - logoH - box.minY * scale, mark.width * scale, mark.height * scale)
   }
   ctx.fillStyle = brandFill
-  ctx.font = `400 ${wordSize}px "Instrument Serif", Georgia, serif`
+  ctx.font = `700 ${wordSize}px Archivo, Arial, sans-serif`
   ctx.textBaseline = 'alphabetic'
   ctx.fillText(word, brandX + logoDrawW + 10, brandBase)
 

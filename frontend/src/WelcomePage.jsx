@@ -5,7 +5,6 @@ import { useAuth } from './AuthContext.jsx'
 import { AuthPageShell } from './AuthPageShell.jsx'
 import { InvestorPicker } from './InvestorPicker.jsx'
 import { navigateMarketing } from './marketingRoute.js'
-import { markAppReady } from './marketingShell.js'
 import { StockListField } from './StockListField.jsx'
 import { stocksToText, textToStocks } from './stockList.js'
 
@@ -37,7 +36,6 @@ export function WelcomePage() {
 
   useEffect(() => {
     document.title = 'Welcome - Mercerline'
-    markAppReady()
     let live = true
     void Promise.all([fetchJsonSafe('/api/follows'), fetchJsonSafe('/api/auth/me')]).then(([follows, me]) => {
       if (!live) return
@@ -137,7 +135,7 @@ export function WelcomePage() {
           </p>
         ) : null}
         <div className="welcomeActions">
-          <button type="submit" className="lpBtn lpBtn--primary" disabled={loading || busy}>
+          <button type="submit" className="authSignInBtn authSignInBtn--primary" disabled={loading || busy}>
             {busy ? 'Saving…' : count ? `Follow ${count} and open Mercerline` : 'Skip and open Mercerline'}
           </button>
         </div>

@@ -28,6 +28,7 @@ const INDEX_PAGES = new Set([
 /** @returns {{ page: string, id?: string } | null} */
 export function matchPublicPage(pathname) {
   const path = cleanPath(pathname)
+  if (path === '/') return { page: 'home' }
   if (INDEX_PAGES.has(path)) return { page: path.slice(1) }
   const parts = path.split('/')
   if (parts.length !== 3) return null

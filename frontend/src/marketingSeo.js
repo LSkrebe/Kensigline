@@ -40,14 +40,6 @@ export function signInPageMeta() {
   }
 }
 
-function escapeHtml(s) {
-  return String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
-
 function faqJsonLdItems(faqItems) {
   return faqItems.map(({ q, a }) => ({
     '@type': 'Question',
@@ -112,46 +104,6 @@ export function buildMarketingJsonLd(pricing = SEO_PRICING) {
       },
     ],
   }
-}
-
-/** HTML inside #root before the app starts. Search and AI crawlers read this; the app replaces it. */
-export function renderSeoBootHtml(pricing = SEO_PRICING) {
-  const list = (items) => `<ul>${items.map(([href, label]) => `<li><a href="${href}">${escapeHtml(label)}</a></li>`).join('')}</ul>`
-  return `<main class="seoBoot">
-        <header>
-          <p>Mercerline</p>
-          <h1>See what politicians, CEOs and funds are buying</h1>
-          <p>${escapeHtml(SITE_DESCRIPTION)}</p>
-        </header>
-        <nav aria-label="Site"><a href="/investors">Investors</a> | <a href="/stocks">Stocks</a> | <a href="/research">Daily filings</a> | <a href="/scoreboard">Scoreboard</a> | <a href="/portfolio-check">Check my stocks</a> | <a href="/learn">Learn</a> | <a href="/methodology">Methodology</a> | <a href="/sign-in">Sign in</a></nav>
-        <!-- LATEST_FILINGS -->
-        <section>
-          <h2>Investors we track</h2>
-          ${list(EXPLORE_WATCHLIST_CATALOG.map((p) => [`/investor/${p.slug}`, p.name]))}
-        </section>
-        <section>
-          <h2>Pricing</h2>
-          <p>Recent filings are free. ${GAP_NOTE} Membership is ${formatUsd(pricing.monthlyUsd)} a month or ${formatUsd(pricing.yearlyUsd)} a year in the US. Members see filings the day they arrive, get emails for the people and stocks they follow, and have full history and returns.</p>
-        </section>
-        <section>
-          <h2>Common questions</h2>
-          ${list(ANSWERS.map((a) => [`/answers/${a.slug}`, a.question]))}
-        </section>
-        <section>
-          <h2>What people track</h2>
-          ${list(TRACKS.map((t) => [`/track/${t.id}`, t.heading]))}
-        </section>
-        <section>
-          <h2>Compare</h2>
-          ${list([['/compare', 'All four trackers side by side']])}
-          ${list(COMPARISONS.map((c) => [`/compare/${c.slug}`, `Mercerline or ${c.rival.name}`]))}
-        </section>
-        <section>
-          <h2>Before you subscribe</h2>
-          <dl>${introConversionFaq(pricing).map((item) => `<dt>${escapeHtml(item.q)}</dt><dd>${escapeHtml(item.a)}</dd>`).join('')}</dl>
-        </section>
-        <footer><p>Not investment advice. Contact <a href="mailto:${SITE_EMAIL}">${SITE_EMAIL}</a>.</p></footer>
-      </main>`
 }
 
 /** Plain-text summary for AI tools (llms.txt). */

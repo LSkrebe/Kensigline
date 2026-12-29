@@ -34,7 +34,7 @@ export async function startStubs() {
   const payments = new Map<string, any>();
   const memberships = new Map<string, any>();
   const members: any[] = [];
-  const control = { emailStatus: 200 };
+  const control = { emailStatus: 200, whopStatus: 200 };
   const reply = (res: http.ServerResponse, status: number, data: unknown) => {
     res.writeHead(status, { "content-type": "application/json" });
     res.end(JSON.stringify(data));
@@ -54,6 +54,10 @@ export async function startStubs() {
       return reply(res, 200, { id, purchase_url: `https://whop.com/checkout/${id}/`, ...data });
     }
     const id = path.split("/").pop()!;
+    if (id === "payments") {
+      if (control.whopStatus !== 200) return reply(res, control.whopStatus, { error: { message: "stub_failure" } });
+      return reply(res, 200, { data: [...payments.values()], page_info: { has_next_page: false, end_cursor: null } });
+    }
     if (id === "members") return reply(res, 200, { data: members, page_info: { has_next_page: false } });
     if (path.includes("checkout_configurations")) return reply(res, 200, { id, ...checkouts[Number(id.slice(3)) - 1] });
     const found = path.includes("/payments/") ? payments.get(id) : memberships.get(id);

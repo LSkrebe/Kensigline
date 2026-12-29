@@ -53,6 +53,7 @@ import { handleShareCard } from "./public/share-card.js";
 import {
   handleConfirmEmail,
   handleFollows,
+  handleMemberFeed,
   handleSubscribe,
   handleUnsubscribe,
 } from "./lifecycle/api.js";
@@ -345,6 +346,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (await handlePublicReads(req, res, url)) return;
     if (await billingGateBlocksRequest(req, res, url)) return;
+    if (route(req, url, "GET", "/api/filings/feed")) {
+      await handleMemberFeed(req, res, url);
+      return;
+    }
     if (url.pathname.startsWith("/api/tracker/")) {
       await handleTracker(req, res, url);
       return;

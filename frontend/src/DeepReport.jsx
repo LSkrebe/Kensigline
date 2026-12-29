@@ -18,7 +18,8 @@ import {
   normalizeResearchPaperSourceKey,
   RESEARCH_PAPER_SOURCE_CATALOG,
 } from './researchPaperSources.js'
-import { ExplorePersonRow, ImageOrInitials, normalizeInvestorName } from './ExplorePersonRow.jsx'
+import { StockFeed } from './MemberFeed.jsx'
+import { ImageOrInitials, normalizeInvestorName } from './ExplorePersonRow.jsx'
 import { exploreInvestorSlug } from './exploreDirectoryNav.js'
 import { EXECUTIVE_INVESTOR_SLUGS, SENATE_INVESTOR_SLUGS, lookupWatchlistPerson } from './exploreWatchlistCatalog.js'
 import { investorTypeLabel, lookupExplorePortrait } from './explorePortraitLookup.js'
@@ -961,18 +962,6 @@ function DeepChronology({ entries = [], visibleLimit = null }) {
   )
 }
 
-function DeepInvestorList({ rows = [], onInvestorClick = null, loading = false, ticker }) {
-  if (loading) return <SkeletonList count={3} />
-  if (!rows.length) return <p className="drpt-empty">No tracked investor activity yet.</p>
-  return <ul className="exploreDirPaper drpt-activityList">
-    {rows.map((row, i) => <ExplorePersonRow key={row.id ?? i} investorOnly
-      row={{...row, ticker, docType:row.source ?? TRACKED_INVESTOR_SOURCE[row.typeKey] ?? 'Form 4',
-        event:deepTxnCodeWord(row.code), trail:row.amount, dateLabel:row.date}}
-      onClick={onInvestorClick ? () => onInvestorClick({...row,ticker}) : null}
-    />)}
-  </ul>
-}
-
 function formatTrackHoverValue(v) {
   return formatReturnFraction(v)
 }
@@ -1720,8 +1709,6 @@ export function DeepCompanyReport({
   earnings,
   timelineEntries = [],
   timelineLoading = false,
-  trackedInvestors = [],
-  trackedInvestorsLoading = false,
   fundamentals,
   fundamentalsLoading = false,
   model,
@@ -1781,9 +1768,9 @@ export function DeepCompanyReport({
         <DeepSection title="Stats">
           <DeepFundamentalsSnapshot strip fundamentals={fundamentals} loading={fundamentalsLoading} priceChangePct={priceChangePct} chartRange={chartRange} />
         </DeepSection>
-        <DeepSection title="Tracked investors">
-            <DeepInvestorList rows={trackedInvestors} loading={trackedInvestorsLoading} onInvestorClick={onInvestorClick} ticker={t} />
-          </DeepSection>
+        <DeepSection title={`Who traded ${t}`}>
+          <StockFeed ticker={t} onInvestorClick={onInvestorClick} />
+        </DeepSection>
         </div>
     </DeepReportShell>
   )

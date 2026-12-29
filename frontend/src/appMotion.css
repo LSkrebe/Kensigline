@@ -109,7 +109,7 @@
 
 .researchPriceRangeBtn:hover:not(.isActive),
 .exploreTapeRange:hover:not(.isActive) {
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(234, 242, 235, 0.78);
 }
 
 .researchPriceRangeBtn:active,

@@ -3,7 +3,6 @@ import { fetchJsonSafe } from './api.js'
 import { useAuth } from './AuthContext.jsx'
 import { AuthPageShell } from './AuthPageShell.jsx'
 import { navigateMarketing } from './marketingRoute.js'
-import { markAppReady } from './marketingShell.js'
 
 /** The token sits after the #, so it never reaches a server log or a referrer. */
 function readToken() {
@@ -19,7 +18,6 @@ export function SetPasswordPage() {
 
   useEffect(() => {
     document.title = 'Set your password - Mercerline'
-    markAppReady()
     // Keep the one-time link out of the address bar and history.
     if (window.location.hash) window.history.replaceState(null, '', '/set-password')
   }, [])

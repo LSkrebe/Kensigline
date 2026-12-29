@@ -1,6 +1,6 @@
 /** Proxy /api/* on mercerline.com → api.mercerline.com (Hetzner). Static assets otherwise. */
 import { isRetiredProductPath } from '../src/retiredProductPaths.js'
-import { addLatestToHome, renderNotFound, renderPublicPage, renderSitemap } from '../src/public-pages/render.js'
+import { renderNotFound, renderPublicPage, renderSitemap } from '../src/public-pages/render.js'
 import { cleanPath as cleanUrlPath, isAppPath } from '../src/public-pages/routes.js'
 
 const API_ORIGIN = 'https://api.mercerline.com'
@@ -29,8 +29,17 @@ function prepareInternalContentProxy(url, headers) {
 }
 
 /** Public data for pages. Cloudflare keeps each answer for five minutes, so crawlers do not reach the database. */
-async function publicApi(path) {
-  const res = await fetch(new URL(path, API_ORIGIN), {
+const publicApi = (request) => async (path) => {
+  const target = new URL(path, API_ORIGIN)
+  const headers = {}
+  if (path === '/api/billing/pricing') {
+    // Prices differ by country, so each country needs its own cached answer.
+    const country = String(request.headers.get('CF-IPCountry') || request.cf?.country || 'US')
+    headers['CF-IPCountry'] = country
+    target.searchParams.set('for', country)
+  }
+  const res = await fetch(target, {
+    headers,
     cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 300, 404: 60, '500-599': 0 } },
     signal: AbortSignal.timeout(8_000),
   })
@@ -101,11 +110,13 @@ export default {
     if (aliases[cleanPath]) return Response.redirect(new URL(aliases[cleanPath],url.origin),302);
     if (request.method === 'GET' || request.method === 'HEAD') {
       if (url.pathname === '/sitemap.xml') {
-        return new Response(await renderSitemap(publicApi), {
+        return new Response(await renderSitemap(publicApi(request)), {
           headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' },
         })
       }
-      const page = await renderPublicPage(url.pathname, { api: publicApi })
+      // Buyers coming back from Whop need the app, which opens their account.
+      const returning = url.pathname === '/' && url.searchParams.has('checkout')
+      const page = returning ? null : await renderPublicPage(url.pathname, { api: publicApi(request) })
       if (page?.location) return Response.redirect(new URL(page.location + url.search, url.origin), page.status)
       if (page) return pageResponse(page, request)
     }
@@ -120,12 +131,7 @@ export default {
       const headers = new Headers(response.headers)
       headers.set('Cache-Control', 'no-cache, must-revalidate')
       headers.set('CDN-Cache-Control', 'no-cache')
-      if (cleanPath !== '/') headers.set('X-Robots-Tag', 'noindex, follow')
-      if (cleanPath === '/' && request.method === 'GET' && response.status === 200) {
-        headers.delete('etag')
-        headers.delete('content-length')
-        return new Response(await addLatestToHome(await response.text(), publicApi), { status: 200, headers })
-      }
+      headers.set('X-Robots-Tag', 'noindex, follow')
       return new Response(response.body, { status: response.status, headers })
     }
 
