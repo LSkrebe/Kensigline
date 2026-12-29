@@ -2,9 +2,8 @@
  * 1200x630 preview image for a stock, an investor or a filing day, used when a link is shared.
  * It only draws our own data. Text from the URL is never printed, so nobody can forge a branded card.
  */
-import { createRequire } from "node:module";
 import type http from "node:http";
-import path from "node:path";
+import { CANVAS_FONT, canvasLib } from "../core/canvas-lib.js";
 import { frontendOrigin } from "../alerts/config.js";
 import { investorPage, stockPage } from "./api.js";
 import { cachedPublic } from "./cache.js";
@@ -15,21 +14,6 @@ import { buildPublicResearchEvent } from "./research.js";
 
 const W = 1200;
 const H = 630;
-const FONT = "MercerlineCard";
-let fontsReady = false;
-
-async function canvasLib() {
-  const lib = await import("@napi-rs/canvas");
-  if (!fontsReady) {
-    // Ships with pdfjs-dist, so the card looks the same on servers with no fonts installed.
-    const dir = path.join(path.dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json")), "standard_fonts");
-    lib.GlobalFonts.registerFromPath(path.join(dir, "LiberationSans-Regular.ttf"), FONT);
-    lib.GlobalFonts.registerFromPath(path.join(dir, "LiberationSans-Bold.ttf"), FONT);
-    fontsReady = true;
-  }
-  return lib;
-}
-
 type Card = { kicker: string; title: string; detail: string; note: string; portrait: string | null };
 
 function filingCard(kicker: string, f: FilingText, more: number): Card {
@@ -134,13 +118,13 @@ export async function renderCard(card: Card): Promise<Buffer> {
   }
 
   const text = (value: string, y: number, size: number, color: string, weight = "normal") => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
+    ctx.font = `${weight} ${size}px ${CANVAS_FONT}`;
     ctx.fillStyle = color;
     ctx.fillText(value, 72, y);
   };
   text("MERCERLINE", 96, 26, "#ffffff", "bold");
   text(card.kicker, 172, 24, "#a8c4ff", "bold");
-  ctx.font = `bold 62px ${FONT}`;
+  ctx.font = `bold 62px ${CANVAS_FONT}`;
   const lines = wrap((s) => ctx.measureText(s).width, card.title, textWidth, 4);
   lines.forEach((line, i) => text(line, 250 + i * 72, 62, "#ffffff", "bold"));
   text(card.detail, 262 + lines.length * 72, 36, "#c8d0da");

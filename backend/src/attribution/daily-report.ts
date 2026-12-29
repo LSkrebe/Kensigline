@@ -1,8 +1,9 @@
-/** Emails the owner once a day: how many came, how many paid, how much money, with 30 days of bars. */
+/** Emails the owner once a day: how many visited, how many paid, how much money, with a 30-day graph. */
 import { sendResendEmail } from "../alerts/resend.js";
 import { getWhop, whopCompanyId, whopConfigured } from "../billing/config.js";
 import { db } from "../core/db.js";
-import { buildDays, reportEmail, toPayment, type Payment, type WhopPaymentLike } from "./report-email.js";
+import { buildDays, GRAPH_ID, reportEmail, toPayment, type Payment, type WhopPaymentLike } from "./report-email.js";
+import { reportGraph } from "./report-graph.js";
 import { claimAttributionReportSend, dailyVisitors, markAttributionReportSent, releaseAttributionReportClaim } from "./store.js";
 import { addCalendarDays, previousVilniusDayWindow, utcInstantForZonedWallTime } from "./tz.js";
 
@@ -41,7 +42,7 @@ async function paymentsSince(start: Date): Promise<Payment[] | null> {
 }
 
 export type AttributionDailyReportResult =
-  | { ok: true; day: string; id: string; came: number; paid: number | null }
+  | { ok: true; day: string; id: string; visited: number; paid: number | null }
   | { ok: false; reason: string };
 
 export async function runAttributionDailyReport(opts?: {
@@ -61,20 +62,27 @@ export async function runAttributionDailyReport(opts?: {
   if (!(await claimAttributionReportSend(dayKey, Boolean(opts?.force)))) return { ok: false, reason: "already_sent" };
 
   try {
-    const [came, payments, trials] = await Promise.all([
+    const [visited, payments, trials] = await Promise.all([
       dailyVisitors(start, end, timeZone),
       paymentsSince(start),
       db.queryApi<{ n: number }>(`SELECT count(*)::int AS n FROM billing_accounts WHERE status = 'trialing'`, [], 8_000),
     ]);
-    const days = buildDays(labels, came, payments ?? [], timeZone);
-    const email = reportEmail({ days, paymentsKnown: payments !== null, onTrial: trials[0]?.n ?? 0 });
-    const sent = await sendResendEmail({ to, ...email });
+    const days = buildDays(labels, visited, payments ?? [], timeZone);
+    const paymentsKnown = payments !== null;
+    // The numbers matter more than the picture, so a drawing problem must not stop the email.
+    const graph = await reportGraph(days, paymentsKnown).catch((err) => {
+      console.error("[attribution-report] graph could not be drawn", err);
+      return null;
+    });
+    const email = reportEmail({ days, paymentsKnown, onTrial: trials[0]?.n ?? 0, hasGraph: graph !== null });
+    const attachments = graph ? [{ filename: "graph.png", content: graph.toString("base64"), content_id: GRAPH_ID }] : [];
+    const sent = await sendResendEmail({ to, ...email, attachments });
     if (!sent.ok) {
       await releaseAttributionReportClaim(dayKey);
       return { ok: false, reason: sent.error };
     }
     await markAttributionReportSent(dayKey, sent.id);
-    return { ok: true, day: label, id: sent.id, came: days.at(-1)!.came, paid: payments ? days.at(-1)!.paid : null };
+    return { ok: true, day: label, id: sent.id, visited: days.at(-1)!.visited, paid: payments ? days.at(-1)!.paid : null };
   } catch (err) {
     await releaseAttributionReportClaim(dayKey).catch(() => {});
     throw err;

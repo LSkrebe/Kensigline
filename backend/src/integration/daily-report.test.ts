@@ -37,8 +37,10 @@ test("yesterday's people and payments go out once", opts, async () => {
   stubs.payments.set("pay_a", { id: "pay_a", status: "paid", paid_at: "2026-12-28T10:00:00Z", total: 37.6, usd_total: 37.6, amount_after_fees: 35, refunded_amount: 0, user: { id: "u1" } });
   stubs.payments.set("pay_b", { id: "pay_b", status: "open", paid_at: null, total: 37.6, user: { id: "u2" } });
   const first = await run({ now, to: "owner@example.com" });
-  assert.deepEqual([first.ok, (first as any).came, (first as any).paid], [true, 2, 1]);
-  assert.equal(stubs.emails.at(-1)!.subject, "28 Dec: 2 came, 1 paid, $35");
+  assert.deepEqual([first.ok, (first as any).visited, (first as any).paid], [true, 2, 1]);
+  assert.equal(stubs.emails.at(-1)!.subject, "28 Dec: 2 visited, 1 paid, $35");
+  const [graph] = (stubs.emails.at(-1) as any).attachments;
+  assert.ok(stubs.emails.at(-1)!.html.includes(`cid:${graph.content_id}`) && graph.content.length > 1000);
   assert.deepEqual(await run({ now, to: "owner@example.com" }), { ok: false, reason: "already_sent" });
   assert.equal(stubs.emails.length, 1);
 });
@@ -49,5 +51,5 @@ test("a failed send can be tried again, and Whop being down does not stop the em
   stubs.control.emailStatus = 200;
   stubs.control.whopStatus = 403;
   assert.equal((await run({ now, to: "owner@example.com" })).ok, true);
-  assert.equal(stubs.emails.at(-1)!.subject, "28 Dec: 2 came, ? paid, ?");
+  assert.equal(stubs.emails.at(-1)!.subject, "28 Dec: 2 visited, ? paid, ?");
 });
