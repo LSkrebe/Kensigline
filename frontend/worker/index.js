@@ -82,6 +82,8 @@ export default {
       '/watchlist': '/explore',
       '/explore/watchlist': '/explore',
       '/account': '/settings',
+      '/login': '/sign-in',
+      '/signin': '/sign-in',
       '/pricing': '/#pricing',
       // Social referral short links → ?r= (attribution via referralRef.js)
       '/yt': '/?r=yt',

@@ -7,38 +7,41 @@ function stripLegalNoise(name: string) {
 }
 
 const TITLE_SMALL_WORDS = new Set(["of", "the", "and", "or", "in", "for", "a", "an", "to", "at", "by", "on"]);
+/** Short words that are not initials, so "CAPITAL ONE" does not stay "Capital ONE". */
+const SHORT_WORDS = new Set("air arm big car co com day eli gas new old oil one sun the tru van inc ltd plc".split(" "));
+const BRANDS: Record<string, string> = {
+  jpmorgan: "JPMorgan",
+  l3harris: "L3Harris",
+  mccormick: "McCormick",
+  mclennan: "McLennan",
+  "s&p": "S&P",
+};
+const LEGAL_ENDING = /[\s,]+(?:DEL|NEW|COM|PLC IRELAND|PLC|CORP(?:ORATION)?\.?|INC(?:ORPORATED)?\.?|LTD\.?|LIMITED|LLC\.?|(?<!&\s*)CO\.?)$/i;
 
-/** SEC legal title → readable company label (strip /DE/, DEL, INC, title-case). */
+function titleWord(word: string, i: number): string {
+  const lower = word.toLowerCase();
+  if (BRANDS[lower]) return BRANDS[lower]!;
+  if (i > 0 && TITLE_SMALL_WORDS.has(lower)) return lower;
+  if (/^[A-Z]\.?[A-Z]\.?$/.test(word) && !SHORT_WORDS.has(lower)) return word;
+  if (word.length <= 3 && /^[A-Z]+$/.test(word) && !SHORT_WORDS.has(lower)) return word;
+  return lower.replace(/(^|-)([a-z])/g, (_, dash: string, c: string) => dash + c.toUpperCase());
+}
+
+/** SEC legal title → readable company label: "VERISIGN INC/CA" → "Verisign", "DELTA AIR LINES, INC." → "Delta Air Lines". */
 export function formatCompanyDisplayName(name: string): string {
-  let s = stripLegalNoise(String(name ?? "").trim());
+  // The SEC marks same-named companies with a state or "/NEW/" at the end.
+  let s = stripLegalNoise(String(name ?? "").replace(/&amp;/gi, "&").trim())
+    .replace(/\s*\/\s*(?:[A-Z]{2,3}\s*\/?)?\s*$/i, "")
+    .trim();
   if (!s) return s;
   const letters = s.replace(/[^A-Za-z]/g, "");
   const upperLetters = letters.replace(/[^A-Z]/g, "").length;
   const secStyle = letters.length > 0 && upperLetters / letters.length >= 0.8;
   if (!secStyle) return s;
-  s = s
-    .replace(/\s*\/DE\/\s*$/i, "")
-    .replace(/\s+DEL\s*$/i, "")
-    .replace(/\s+PLC\s+IRELAND\s*$/i, "")
-    .replace(/\s+PLC\s*$/i, "")
-    .replace(/\s+CORP(?:ORATION)?\.?\s*$/i, "")
-    .replace(/\s+INC(?:ORPORATED)?\.?\s*$/i, "")
-    .replace(/\s+CO\.?\s*$/i, "")
-    .replace(/\s+LTD\.?\s*$/i, "")
-    .replace(/\s+LIMITED\s*$/i, "")
-    .replace(/\s+LLC\.?\s*$/i, "")
-    .trim();
-  if (!s) return s;
-  return s
-    .split(/\s+/)
-    .map((w, i) => {
-      const lower = w.toLowerCase();
-      if (i > 0 && TITLE_SMALL_WORDS.has(lower)) return lower;
-      if (/^[A-Z]\.?[A-Z]\.?$/.test(w)) return w;
-      if (w.length <= 3 && /^[A-Z]+$/.test(w)) return w;
-      return lower.charAt(0).toUpperCase() + lower.slice(1);
-    })
-    .join(" ");
+  if (/^[A-Z]+ COM(?: INC\.?)?$/.test(s)) return `${titleWord(s.split(" ")[0]!, 0)}.com`;
+  for (let i = 0; i < 4 && LEGAL_ENDING.test(s); i++) s = s.replace(LEGAL_ENDING, "").trim();
+  s = s.replace(/[\s,\-/]+$/, "");
+  return s.split(/\s+/).map(titleWord).join(" ");
 }
 
 function isTickerPlaceholderName(name: string, ticker: string) {
