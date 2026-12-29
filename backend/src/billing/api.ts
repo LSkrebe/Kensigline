@@ -1,8 +1,10 @@
 import type http from "node:http";
-import { randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import type { AuthUser } from "../core/auth-session.js";
 import { authConfigured, bearerToken, verifyAccessToken } from "../core/auth-session.js";
 import { json, sendJson } from "../core/http.js";
+import { clientIp, createRateLimiter } from "../core/rate-limit.js";
+import { findUserById, hashClaimToken, redeemPurchaseClaim } from "../core/auth-users.js";
 import {
   billingAccessPayload,
   frontendOrigin,
@@ -10,6 +12,8 @@ import {
   isActiveStatus,
   isWaitlistModeEnabled,
   planIdForTierPlan,
+  trialDaysForTier,
+  trialPlanId,
   publicPricingPayload,
   resolveConfiguredTier,
   resolveVisitorPricing,
@@ -26,6 +30,7 @@ import {
 } from "./store.js";
 import { logAttributionCheckout } from "../attribution/api.js";
 import { membershipBelongsToUser } from './membership-owner.js';
+import { normalizeMembership } from "./membership-shape.js";
 import { handleBillingWebhook } from "./webhook.js";
 
 export { handleBillingWebhook };
@@ -165,7 +170,8 @@ export async function handleBillingCheckout(req: http.IncomingMessage, res: http
   // Server geo only — ignore any client-sent tier/country/price.
   const detected = resolveVisitorPricing(req.headers);
   const tier = resolveConfiguredTier(detected.tier);
-  const planId = planIdForTierPlan(tier, plan);
+  const trialDays = trialDaysForTier(tier);
+  const planId = (trialDays ? trialPlanId(tier, plan) : null) ?? planIdForTierPlan(tier, plan);
   if (!planId) {
     sendJson(res, 503, { ok: false, error: "whop_plan_not_configured" });
     return;
@@ -181,7 +187,9 @@ export async function handleBillingCheckout(req: http.IncomingMessage, res: http
   const visitorId = String(body.visitor_id ?? body.visitorId ?? "").trim().slice(0, 64) || null;
   const sessionId = String(body.session_id ?? body.sessionId ?? "").trim().slice(0, 64) || null;
   const origin = frontendOrigin();
-  const purchaseToken = user ? null : randomUUID();
+  // Only the hash goes to Whop. This browser keeps the token and can open the account it is about to pay for.
+  const claimToken = user ? null : randomBytes(32).toString("base64url");
+  const claimHash = claimToken ? hashClaimToken(claimToken) : null;
 
   try {
     await logAttributionCheckout(user?.sub ?? null, ref, {
@@ -197,7 +205,7 @@ export async function handleBillingCheckout(req: http.IncomingMessage, res: http
     const client = getWhop();
     const idempotencyKey = user
       ? `checkout-${user.sub}-${plan}-t${tier}-${Date.now() >> 16}`
-      : `checkout-public-${purchaseToken}-${plan}-t${tier}`;
+      : `checkout-public-${claimHash}`;
     const checkout = await client.checkoutConfigurations.create(
       {
         account_id: companyId,
@@ -205,7 +213,7 @@ export async function handleBillingCheckout(req: http.IncomingMessage, res: http
         mode: "payment",
         redirect_url: `${origin}/?checkout=success`,
         metadata: {
-          ...(user?.sub ? { supabase_user_id: user.sub } : { purchase_token: purchaseToken ?? "" }),
+          ...(user?.sub ? { supabase_user_id: user.sub } : { purchase_token: claimHash ?? "" }),
           ...(ref ? { ref } : {}),
           ...(visitorId ? { visitor_id: visitorId } : {}),
           ...(sessionId ? { session_id: sessionId } : {}),
@@ -219,6 +227,8 @@ export async function handleBillingCheckout(req: http.IncomingMessage, res: http
     sendJson(res, 200, {
       ok: true,
       sessionId: checkout.id,
+      claimToken,
+      trialDays,
       planId,
       plan,
       tier,
@@ -271,20 +281,19 @@ export async function handleBillingRefresh(req: http.IncomingMessage, res: http.
       const payment = await client.payments.retrieve({ id: receiptId });
       const membershipId = payment.membership?.id ?? null;
       if (membershipId) {
-        const membership = await client.memberships.retrieve({ id: membershipId });
-        if (!membershipBelongsToUser(membership, user)) {
+        const membership = normalizeMembership(await client.memberships.retrieve({ id: membershipId }), payment);
+        const account = await findUserById(user.sub);
+        const owner = { sub: user.sub, email: account?.email_verified_at ? account.email : null };
+        const alreadyLinked = row?.whop_membership_id === membershipId;
+        if (!membership || (!alreadyLinked && !membershipBelongsToUser(membership, owner))) {
           sendJson(res, 403, {ok:false,error:'membership_not_owned'});
           return;
         }
         await syncFromWhopMembership(membership, user.sub);
       }
     } else if (row?.whop_membership_id) {
-      const membership = await client.memberships.retrieve({ id: row.whop_membership_id });
-      if (!membershipBelongsToUser(membership, user)) {
-        sendJson(res, 403, {ok:false,error:'membership_not_owned'});
-        return;
-      }
-      await syncFromWhopMembership(membership, user.sub);
+      const membership = normalizeMembership(await client.memberships.retrieve({ id: row.whop_membership_id }));
+      if (membership) await syncFromWhopMembership(membership, user.sub);
     }
   } catch (err) {
     console.warn("[billing] refresh failed", err);
@@ -296,7 +305,71 @@ export async function handleBillingRefresh(req: http.IncomingMessage, res: http.
   sendJson(res, 200, billingStatusPayload(updated));
 }
 
-/** Post-checkout requires normal authentication; receipts never mint login tokens. */
+const overClaimLimit = createRateLimiter(40, 15 * 60 * 1000);
+
+function maskEmail(email: string | null | undefined): string | null {
+  const [name, domain] = String(email ?? "").split("@");
+  return name && domain ? `${name.slice(0, 1)}***@${domain}` : null;
+}
+
+/**
+ * Open the product straight after paying, without a login.
+ * A receipt alone never does this. The caller must hold the secret this server gave the browser that
+ * opened the checkout, and it only opens an account that the same purchase created.
+ */
+export async function handleBillingClaim(req: http.IncomingMessage, res: http.ServerResponse) {
+  if (overClaimLimit(clientIp(req))) {
+    sendJson(res, 429, { ok: false, error: "rate_limited" });
+    return;
+  }
+  if (!whopConfigured() || !authConfigured()) {
+    sendJson(res, 503, { ok: false, error: "billing_not_configured" });
+    return;
+  }
+  const body = ((await json(req)) ?? {}) as { claimToken?: unknown; receiptId?: unknown };
+  const claimToken = String(body.claimToken ?? "").trim();
+  const receiptId = String(body.receiptId ?? "").trim();
+  if (!claimToken || claimToken.length > 100 || !receiptId || receiptId.length > 100) {
+    sendJson(res, 400, { ok: false, error: "invalid_claim" });
+    return;
+  }
+
+  try {
+    const client = getWhop();
+    const payment = await client.payments.retrieve({ id: receiptId });
+    const membershipId = payment.membership?.id ?? null;
+    const membership = membershipId
+      ? normalizeMembership(await client.memberships.retrieve({ id: membershipId }), payment)
+      : null;
+    if (!membership || !isActiveStatus(membership.status)) {
+      sendJson(res, 202, { ok: true, active: false, pending: true });
+      return;
+    }
+    const claimHash = hashClaimToken(claimToken);
+    if (whopMetaString(membership.metadata, "purchase_token") !== claimHash) {
+      sendJson(res, 403, { ok: false, error: "claim_not_accepted" });
+      return;
+    }
+    const userId = await syncFromWhopMembership(membership);
+    const session = userId ? await redeemPurchaseClaim(userId, claimHash) : null;
+    if (session) {
+      sendJson(res, 200, { ok: true, active: true, access_token: session.access_token, user: session.user });
+      return;
+    }
+    const account = userId ? await findUserById(userId) : null;
+    sendJson(res, 200, {
+      ok: true,
+      active: true,
+      next: account?.password_hash ? "sign_in" : "check_email",
+      email_hint: maskEmail(account?.email),
+    });
+  } catch (err) {
+    console.warn("[billing] claim_failed", err instanceof Error ? err.message : err);
+    sendJson(res, 503, { ok: false, error: "billing_temporarily_unavailable" });
+  }
+}
+
+/** For people who are signed in. Receipts never mint login tokens; see handleBillingClaim. */
 export async function handleBillingActivate(req: http.IncomingMessage, res: http.ServerResponse) {
   return handleBillingRefresh(req, res);
 }

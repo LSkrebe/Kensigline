@@ -42,7 +42,7 @@ export const LEARN_LESSONS = [
       {
         heading: 'Common mistakes when reading Form 4',
         paragraphs: [
-          'Treatinng every line item as a standalone headline is the most common mistake. Form 4 is a ledger, not a story. Another mistake is ignoring amendments. Form 4/A can correct prior rows. Always check whether you are looking at the latest version.',
+          'Treating every line item as a standalone headline is the most common mistake. Form 4 is a ledger, not a story. Another mistake is ignoring amendments. Form 4/A can correct prior rows. Always check whether you are looking at the latest version.',
           'Finally, do not confuse filing date with transaction date. Media often narrates trades using the day journalists noticed them. Your research clock should start at filing clearance on EDGAR. That is the clock Mercerline is built around.',
         ],
       },

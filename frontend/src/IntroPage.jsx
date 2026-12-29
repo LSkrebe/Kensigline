@@ -4,6 +4,8 @@ import { IntroCoverageSection } from './IntroCoverageSection.jsx'
 import { IntroHowItWorksSection } from './IntroHowItWorksSection.jsx'
 import { IntroLeadersSection } from './IntroLeadersSection.jsx'
 import { IntroStorySection } from './IntroStorySection.jsx'
+import { IntroLatestSection } from './IntroLatestSection.jsx'
+import { EmailSignupForm } from './EmailSignupForm.jsx'
 import { IntroReviewsSection } from './IntroReviewsSection.jsx'
 import { IntroTogetherSection } from './IntroTogetherSection.jsx'
 import { IntroCarouselNav } from './IntroCarouselNav.jsx'
@@ -195,7 +197,7 @@ export function IntroPage() {
   const goPrimary = waitlist
     ? goToWaitlist
     : (e) => scrollToPricing(e, 'hero')
-  const secondarySection = waitlist ? 'product' : pricing.founders ? 'leaders' : 'product'
+  const secondarySection = waitlist ? 'product' : 'latest'
   const goBelowHero = useCallback((e) => scrollToSection(secondarySection, e), [scrollToSection, secondarySection])
   const primaryHref = waitlist ? '/waitlist' : `#${PRICING_SECTION_ID}`
   const secondaryHref = `#${secondarySection}`
@@ -225,12 +227,32 @@ export function IntroPage() {
     const page = pageRef.current
     if (!page) return undefined
 
-    page.scrollTo({ top: 0, behavior: 'instant' })
-    if (window.location.hash && window.history?.replaceState) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    // Links such as /#pricing must land on their section. Sections above it grow as data arrives,
+    // so keep aiming until the visitor moves or the page settles.
+    const id = window.location.hash.slice(1)
+    if (!id) {
+      page.scrollTo({ top: 0, behavior: 'instant' })
+      return undefined
     }
-
-    return undefined
+    const aim = () => {
+      const target = document.getElementById(id)
+      if (!target) return
+      const top = target.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop - NAV_OFFSET
+      page.scrollTo({ top: Math.max(0, top), behavior: 'instant' })
+    }
+    const observer = new ResizeObserver(aim)
+    for (const child of page.querySelectorAll('.lpMain > *')) observer.observe(child)
+    const stop = () => observer.disconnect()
+    const timer = setTimeout(stop, 6000)
+    const events = ['wheel', 'touchstart', 'keydown', 'pointerdown']
+    events.forEach((name) => page.addEventListener(name, stop, { once: true, passive: true }))
+    const frame = requestAnimationFrame(aim)
+    return () => {
+      stop()
+      clearTimeout(timer)
+      cancelAnimationFrame(frame)
+      events.forEach((name) => page.removeEventListener(name, stop))
+    }
   }, [])
 
   useEffect(() => {
@@ -299,6 +321,9 @@ export function IntroPage() {
               <span className="lpBrandName">MERCERLINE</span>
             </a>
             <nav className="lpNavLinks" aria-label="Page">
+              <a className="lpNavLinkDesktop" href="/investors">
+                Investors
+              </a>
               <a className="lpNavLinkDesktop" href="#product" onClick={(e) => scrollToSection('product', e)}>
                 Product
               </a>
@@ -337,7 +362,7 @@ export function IntroPage() {
                 ) : null}
                 <p className="lpHeroBrand mktEnterSeq mktEnterSeq--2">{hero.brand}</p>
                 <h1 className="lpHeroTitle mktEnterSeq mktEnterSeq--3">{hero.headline}</h1>
-                {leadParts.listPrice || (waitlist && leadParts.prefix) ? (
+                {leadParts.prefix ? (
                   <p className="lpHeroLead mktEnterSeq mktEnterSeq--4">
                     {leadParts.listPrice ? (
                       <>
@@ -350,8 +375,13 @@ export function IntroPage() {
                     )}
                   </p>
                 ) : null}
+                {waitlist ? null : (
+                  <div className="mktEnterSeq mktEnterSeq--5">
+                    <EmailSignupForm source="home-hero" />
+                  </div>
+                )}
                 <div className="lpHeroActions mktEnterSeq mktEnterSeq--5">
-                  <a className={`lpBtn ${accentBtn}`} href={primaryHref} onClick={goPrimary}>
+                  <a className={`lpBtn ${waitlist ? accentBtn : 'lpBtn--ghost'}`} href={primaryHref} onClick={goPrimary}>
                     {hero.ctaPrimary}
                   </a>
                   <a
@@ -370,6 +400,7 @@ export function IntroPage() {
                 <div className="lpHeroShotFrame">
                   <IntroTerminalPreview shot="hero" staticResearch eager />
                 </div>
+                <p className="lpShotNote">Example screen with sample numbers</p>
               </div>
             </div>
           </div>
@@ -377,6 +408,8 @@ export function IntroPage() {
         <div ref={spacerRef} className="lpHeroCollapseSpacer" aria-hidden="true" />
 
         <main className="lpMain">
+          {!waitlist ? <IntroLatestSection /> : null}
+
           <IntroStorySection />
 
           <IntroTogetherSection />
@@ -398,7 +431,6 @@ export function IntroPage() {
               aria-labelledby="lp-pricing-title"
             >
               <IntroReveal revealKey="pricing-head" className="lpSectionHead lpSectionHead--center lpPricingHead">
-                <p className="lpEyebrow">{pricingHead.kicker}</p>
                 <h2 id="lp-pricing-title" className="lpSectionTitle">
                   {subscribe.headline || pricingHead.title}
                 </h2>
@@ -431,7 +463,7 @@ export function IntroPage() {
                     {plan.featured ? (
                       <p className="lpPlanNote">{yearlyPlanNote(pricing)}</p>
                     ) : (
-                      <p className="lpPlanNote">Cancel anytime</p>
+                      <p className="lpPlanNote">{pricing.trialDays ? `After ${pricing.trialDays} free days. Cancel anytime` : 'Cancel anytime'}</p>
                     )}
                     <button
                       type="button"
@@ -526,9 +558,7 @@ export function IntroPage() {
                 {closing.ctaPrimary}
               </a>
             ) : (
-              <button type="button" className={`lpBtn ${accentBtn}`} onClick={(e) => scrollToPricing(e, 'closing')}>
-                {closing.ctaPrimary}
-              </button>
+              <EmailSignupForm source="home-closing" />
             )}
           </IntroReveal>
         </main>
@@ -537,12 +567,18 @@ export function IntroPage() {
           <div className="lpFootInner lpFootInner--legal">
             <p className="lpFootLine">{INTRO_FOOTER.line}</p>
             <p className="lpFootLinks">
-              <a href="/learn" onClick={(e) => { e.preventDefault(); navigateMarketing('/learn') }}>
-                Learn
-              </a>
-              <a href="/research" onClick={(e) => { e.preventDefault(); navigateMarketing('/research') }}>
-                Research
-              </a>
+              <a href="/investors">Investors</a>
+              <a href="/stocks">Stocks</a>
+              <a href="/research">Daily filings</a>
+              <a href="/scoreboard">Scoreboard</a>
+              <a href="/portfolio-check">Check my stocks</a>
+              <a href="/track/politicians">Track politicians</a>
+              <a href="/track/insiders">Track insiders</a>
+              <a href="/track/funds">Track funds</a>
+              <a href="/learn">Learn</a>
+              <a href="/answers">Answers</a>
+              <a href="/compare">Compare</a>
+              <a href="/methodology">Methodology</a>
             </p>
             <p className="lpFootLegalText">{INTRO_FOOTER.legal}</p>
           </div>

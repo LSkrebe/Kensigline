@@ -24,7 +24,7 @@ export type Category = keyof typeof tables;
 export function category(raw: string | null): Category | null {
   return raw && Object.hasOwn(tables, raw) ? (raw as Category) : null;
 }
-function readableSource(raw: string | null): string | null {
+export function readableSource(raw: string | null): string | null {
   if (!raw) return null;
   const m = raw.match(
     /^(https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/\d+\/)(\d{18})\/index\.json$/i,

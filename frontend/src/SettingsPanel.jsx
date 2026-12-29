@@ -4,6 +4,9 @@ import { useAuth } from './AuthContext.jsx'
 import { isDataModePending, isLiveDataMode } from './dataMode.js'
 import { AuthSignIn } from './AuthSignIn.jsx'
 import { DeepCompactChrome } from './DeepCompactChrome.jsx'
+import { InvestorPicker } from './InvestorPicker.jsx'
+import { StockListField } from './StockListField.jsx'
+import { stocksToText, textToStocks } from './stockList.js'
 import { SkeletonField, SkeletonStatus } from './AppSkeleton.jsx'
 import './ExplorePage.css'
 import './SettingsPage.css'
@@ -235,6 +238,102 @@ function DigestPreferencesSection({ email, signedIn }) {
   )
 }
 
+/** The people and stocks you follow, and whether new filings reach you by email. */
+function FollowsSection({ signedIn }) {
+  const [data, setData] = useState(null)
+  const [picks, setPicks] = useState([])
+  const [stocks, setStocks] = useState('')
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
+
+  useEffect(() => {
+    if (!signedIn) return undefined
+    let live = true
+    void fetchJsonSafe('/api/follows').then((res) => {
+      if (!live) return
+      if (res.ok) {
+        setData(res.data)
+        setPicks(res.data.investors)
+        setStocks(stocksToText(res.data.tickers))
+      } else {
+        setStatus('Could not load your list. Reload to try again.')
+      }
+    })
+    return () => {
+      live = false
+    }
+  }, [signedIn])
+
+  const save = async (body, text) => {
+    setBusy(true)
+    const res = await fetchJsonSafe('/api/follows', { method: 'PUT', body, timeoutMs: 20000 })
+    setBusy(false)
+    if (res.ok) {
+      setData(res.data)
+      setPicks(res.data.investors)
+      setStocks(stocksToText(res.data.tickers))
+    }
+    setStatus(res.ok ? text : 'Could not save. Try again.')
+    return res.ok
+  }
+
+  const people = data?.investors.length ?? 0
+  const owned = data?.tickers.length ?? 0
+  const summary = [people && `${people} ${people === 1 ? 'investor' : 'investors'}`, owned && `${owned} ${owned === 1 ? 'stock' : 'stocks'}`]
+    .filter(Boolean)
+    .join(', ')
+  return (
+    <section className={`stgCard${open ? ' stgCard--wide' : ''}`}>
+      <p className="stgCardLabel">Your list</p>
+      <p className="stgCardValue">{data ? summary || 'Nothing yet' : <SkeletonField />}</p>
+      <p className="stgCardMeta">We email you soon after they file, or someone files in your stocks.</p>
+      {status ? (
+        <p className="stgSupportHint" role="status">
+          {status}
+        </p>
+      ) : null}
+      {open ? (
+        <>
+          <StockListField value={stocks} onChange={setStocks} disabled={busy} />
+          <InvestorPicker value={picks} onChange={setPicks} disabled={busy} />
+        </>
+      ) : null}
+      <div className="stgCardAction stgCardAction--follow">
+        {open ? (
+          <button
+            type="button"
+            className="stgBtn"
+            disabled={busy}
+            onClick={() => void save({ investors: picks, tickers: textToStocks(stocks) }, 'Saved.').then((ok) => ok && setOpen(false))}
+          >
+            {busy ? 'Saving…' : 'Save'}
+          </button>
+        ) : (
+          <button type="button" className="stgBtn" disabled={!data} onClick={() => setOpen(true)}>
+            Choose
+          </button>
+        )}
+        <span className="stgFollowSwitch">
+          <span aria-hidden="true">Email me</span>
+          <label className="stgSwitch" aria-label="Email me about new filings on my list">
+            <input
+              type="checkbox"
+              className="stgSwitchInput"
+              checked={data?.alerts ?? true}
+              disabled={!data || busy}
+              onChange={(e) => void save({ alerts: e.target.checked }, e.target.checked ? 'Emails on.' : 'Emails off.')}
+            />
+            <span className="stgSwitchTrack" aria-hidden="true">
+              <span className="stgSwitchThumb" />
+            </span>
+          </label>
+        </span>
+      </div>
+    </section>
+  )
+}
+
 export function SettingsPanel({
   backendUp = false,
   onSettingsClick,
@@ -375,6 +474,8 @@ export function SettingsPanel({
         </section>
 
         <DigestPreferencesSection email={email} signedIn={signedIn} />
+
+        <FollowsSection signedIn={signedIn} />
 
         <section className="stgCard stgCard--wide">
           <p className="stgCardLabel">Invoices</p>

@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { IntroPage } from './IntroPage.jsx'
 import { SignInPage } from './SignInPage.jsx'
 import { WaitlistPage } from './WaitlistPage.jsx'
-import { PublicMarketingRoutes, isPublicMarketingPath } from './PublicMarketingRoutes.jsx'
 import { navigateMarketing, useMarketingPath } from './marketingRoute.js'
 import { useBillingPricing } from './useBillingPricing.js'
 
@@ -27,10 +26,9 @@ export default function MarketingRoutes() {
     }
   }, [waitlist, marketingPath])
 
-  if (isPublicMarketingPath(marketingPath)) {
-    return <PublicMarketingRoutes path={marketingPath} />
-  }
   if (!waitlist && marketingPath === '/sign-in') return <SignInPage />
+  // Links from emails and bookmarks into the product, opened on a device that is not signed in.
+  if (!waitlist && /^\/(explore|settings|welcome)(\/|$)/.test(marketingPath)) return <SignInPage gateReason="members_only" />
   if (!waitlist && marketingPath === '/waitlist') return <IntroPage />
   if (marketingPath === '/waitlist') return <WaitlistPage />
   if (waitlist && (marketingPath === '/sign-in' || marketingPath === '/subscribe' || marketingPath === '/join')) {

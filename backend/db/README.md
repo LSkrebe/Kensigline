@@ -30,6 +30,14 @@ Use pooler URL from `.env`. If TLS fails locally, set `PGSSLMODE=require` or use
 
 Clinical, gov-contract, and research-memo data lives on `documents` (`feed_kind`, `program_*`, `source_key`).
 
+### Free pages, weekly email and follows
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/db/growth.sql
+```
+
+Safe to repeat. Also lets new accounts save watchlists, and turns on row security for tables holding emails.
+
 ### Content-only reset (keep users & billing)
 
 ```bash

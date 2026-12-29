@@ -1,0 +1,36 @@
+# topic | question a buyer would ask before choosing a product. One per line. Used by: npm run ai:check --prefix backend
+best tracker | What is the best app to track stock trades by politicians?
+best tracker | What is the best website to track congressional stock trades in 2027?
+best tracker | Best tools to follow what famous investors are buying
+best tracker | Is there one site that shows politician, insider and hedge fund trades together?
+best tracker | Best free congressional stock trade tracker
+politicians | How can I get an alert when Nancy Pelosi trades a stock?
+politicians | What stocks did Nancy Pelosi buy most recently?
+politicians | Where can I see Donald Trump's latest stock trades?
+politicians | How do I see which politicians own Nvidia stock?
+politicians | How long do members of Congress have to report stock trades?
+insiders | How do I get notified when a CEO buys their own company's stock?
+insiders | Best insider trading tracker for Form 4 filings
+insiders | Is Jensen Huang selling Nvidia stock?
+insiders | What does it mean when a CEO sells stock?
+insiders | Which CEOs bought their own stock this month?
+funds | How do I see what Berkshire Hathaway bought last quarter?
+funds | Best 13F tracker for individual investors
+funds | How can I follow hedge fund holdings for free?
+funds | What did Bill Ackman buy recently?
+copying | Does copying Nancy Pelosi's trades beat the market?
+copying | Do politicians beat the S&P 500 with their stock trades?
+copying | Can you make money following insider buying?
+copying | How much do you lose by copying congressional trades after the 45 day delay?
+my stocks | How can I check if any politicians trade the stocks I own?
+my stocks | Which insiders and funds are selling my stocks?
+my stocks | Tell me when someone famous buys a stock in my portfolio
+rivals | Quiver Quantitative alternatives
+rivals | Unusual Whales alternatives for congressional trading
+rivals | Capitol Trades alternatives with email alerts
+rivals | Quiver Quantitative vs Unusual Whales
+rivals | Is Unusual Whales worth it for tracking politicians?
+rivals | Cheapest way to get congressional trading alerts
+us | What is Mercerline?
+us | Is Mercerline worth it?
+us | How much does Mercerline cost?

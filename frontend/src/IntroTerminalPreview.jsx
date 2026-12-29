@@ -5,7 +5,7 @@ const screenshots = {
   history: ['history', 'Daily percentage performance and trade history in the investor dossier'],
 }
 
-/** Real captures of the current product, September 16, 2026. */
+/** Captures of the real screens filled with sample numbers, so pages that use them must say so. */
 export function IntroTerminalPreview({shot='hero',staticResearch=false,eager=false}) {
   if (!staticResearch) return null
   const [name,alt] = screenshots[shot] || screenshots.hero

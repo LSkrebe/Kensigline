@@ -1,5 +1,7 @@
 import { db } from "../core/db.js";
-import { ensureUserForEmail } from "../core/auth-users.js";
+import { ensureUserForPurchase, findUserById } from "../core/auth-users.js";
+import { sendAuthLink } from "../core/auth-links.js";
+import { recordBillingEvent, transitionKind } from "../lifecycle/billing-events.js";
 import { isActiveStatus, planFromWhopPlanId } from "./config.js";
 import { ensureAlertPreferences } from "../alerts/store.js";
 
@@ -74,12 +76,6 @@ export async function getBillingByWhopMembershipId(membershipId: string): Promis
   return db.oneApi<BillingRow>(`${BILLING_SELECT} WHERE whop_membership_id = $1`, [membershipId], 4_000);
 }
 
-export async function getBillingByEmail(email: string): Promise<BillingRow | null> {
-  const normalized = String(email ?? "").trim().toLowerCase();
-  if (!normalized) return null;
-  return db.oneApi<BillingRow>(`${BILLING_SELECT} WHERE lower(email) = $1`, [normalized], 4_000);
-}
-
 function unixToIso(value: unknown): string | null {
   if (value == null) return null;
   const n = Number(value);
@@ -107,14 +103,15 @@ export type WhopMembershipLike = {
   user?: { id?: string | null; email?: string | null } | null;
 };
 
+/** Returns the account the membership belongs to. */
 export async function syncFromWhopMembership(
   membership: WhopMembershipLike,
   userIdHint?: string | null,
-): Promise<void> {
+): Promise<string | null> {
   const membershipId = String(membership?.id ?? "").trim();
   if (!membershipId) {
     console.warn("[billing] sync membership: missing id");
-    return;
+    return null;
   }
 
   if (!planFromWhopPlanId(membership.plan?.id)) {
@@ -129,11 +126,9 @@ export async function syncFromWhopMembership(
 
   const email = membership.user?.email?.trim().toLowerCase() ?? null;
   if (!userId && email) {
-    userId = (await getBillingByEmail(email))?.user_id ?? null;
-  }
-  if (!userId && email) {
+    // Only the login that owns this address. A billing row's email is whatever its buyer typed at checkout.
     try {
-      userId = await ensureUserForEmail(email);
+      userId = (await ensureUserForPurchase(email, metaString(meta, "purchase_token")))?.id ?? null;
     } catch (err) {
       console.warn("[billing] sync membership: provision user failed", err);
       throw err;
@@ -154,11 +149,14 @@ export async function syncFromWhopMembership(
 
   const priorMembership = await getBillingByWhopMembershipId(membershipId);
   const priorUser = await getBillingByUserId(userId);
-  const paidStatuses = new Set(["active", "trialing", "completed"]);
-  const alreadyPaid =
-    paidStatuses.has(String(priorMembership?.status ?? "").toLowerCase()) ||
-    paidStatuses.has(String(priorUser?.status ?? "").toLowerCase());
-  const becamePaid = paidStatuses.has(status) && !alreadyPaid;
+  const isOtherMembership = Boolean(
+    priorUser?.whop_membership_id && priorUser.whop_membership_id !== membershipId,
+  );
+  if (isOtherMembership && isActiveStatus(priorUser?.status) && !isActiveStatus(status)) {
+    // An old or abandoned membership ending must not switch off the one that is paid for.
+    return userId;
+  }
+  const transition = transitionKind(priorMembership?.status ?? priorUser?.status, status);
 
   await db.query(
     `
@@ -176,14 +174,31 @@ export async function syncFromWhopMembership(
       status = EXCLUDED.status,
       plan = COALESCE(EXCLUDED.plan, billing_accounts.plan),
       price_id = EXCLUDED.price_id,
-      current_period_end = EXCLUDED.current_period_end,
+      current_period_end = COALESCE(EXCLUDED.current_period_end, billing_accounts.current_period_end),
       updated_at = now()
     `,
     [userId, email, membershipId, whopUserId, referralRef, manageUrl, status, plan, planId, periodEnd],
   );
   invalidateBillingAccessCache(userId);
 
-  if (becamePaid) {
+  const firstTime = transition
+    ? await recordBillingEvent({ membershipId, kind: transition, userId, email, plan }).catch((err) => {
+        console.warn("[billing] event_log_failed", err instanceof Error ? err.message : err);
+        return false;
+      })
+    : false;
+
+  if (firstTime && transition !== "canceled") {
+    try {
+      const account = await findUserById(userId);
+      // One welcome per membership: a trial already sent it before the first charge.
+      if (account && !account.password_hash) await sendAuthLink(account, "welcome");
+    } catch (err) {
+      console.warn("[billing] welcome_link_failed", err instanceof Error ? err.message : err);
+    }
+  }
+
+  if (firstTime && transition === "paid") {
     try {
       const { logAttributionPaid } = await import("../attribution/api.js");
       await logAttributionPaid({
@@ -204,6 +219,7 @@ export async function syncFromWhopMembership(
       console.warn("[billing] digest_prefs_bootstrap_failed", err instanceof Error ? err.message : err);
     }
   }
+  return userId;
 }
 
 export function billingStatusPayload(row: BillingRow | null) {

@@ -7,10 +7,11 @@ import {
 } from "../explore/watchlist-catalog.js";
 import { ensureExploreHomeSnapshotTable } from "../explore/home-snapshot.js";
 import { db } from "../core/db.js";
+import { holdingsFrom, insiderOwnership, withFundExits, type InsiderLine, type OwnershipRow } from "./holdings.js";
 
-type Exposure = { kind: string; filer_id: string; ticker: string; first_day?: string };
+type Exposure = { kind: string; filer_id: string; ticker: string; first_day?: string; last_day?: string };
 
-const COHORT_SNAPSHOT_KEY = "cohort_multi_v5";
+const COHORT_SNAPSHOT_KEY = "cohort_multi_v7";
 
 const EXPLORE_RETURN_RANGES = ["1M", "3M", "6M", "1Y", "YTD"] as const;
 type ExploreReturnRange = (typeof EXPLORE_RETURN_RANGES)[number];
@@ -104,42 +105,78 @@ export function availableHistoryReturns(
   start: string,
   end: string,
 ) {
+  const { held, values } = stockReturns(exposures, histories, start, end);
+  return averageInvestorReturns(held, values);
+}
+
+/**
+ * What the index did on exactly the days each stock was owned, by person. Comparing three months in a stock
+ * with a full year of the index would make people look worse, or better, than they were.
+ */
+export function sameDaysIndexReturns(
+  exposures: Exposure[],
+  histories: Map<string, { day: string; close: number }[]>,
+  start: string,
+  end: string,
+) {
+  const { held, indexValues } = stockReturns(exposures, histories, start, end);
+  return averageInvestorReturns(held, indexValues);
+}
+
+function stockReturns(
+  exposures: Exposure[],
+  histories: Map<string, { day: string; close: number }[]>,
+  start: string,
+  end: string,
+) {
   // Equal-weight averages blow up when one ticker has broken bars (penny→dollars, bad splits).
   // Cap single-name moves so Explore / intro leaderboards stay believable.
   const MAX_ABS_RETURN = 3; // 300%
   const MIN_BASE_CLOSE = 0.5;
-  const values = new Map<string, number>();
-  const eligible: Exposure[] = [];
+  const growth = new Map<string, number>();
+  const indexGrowth = new Map<string, number>();
+  const newestFirst = (histories.get("SPY") ?? []).filter((b) => b.close > 0).reverse();
+  const indexAt = (day: string) => newestFirst.find((b) => b.day <= day)?.close ?? NaN;
+  const eligible = new Map<string, Exposure>();
   for (const e of exposures) {
     const bars = histories.get(e.ticker) ?? [];
-    const baseline = [start, e.first_day ?? start].sort().at(-1)!;
-    const first = bars.find((b) => b.day >= baseline && b.day <= end && b.close > 0);
-    // Use the last available session on/before the window end — bars may lag SPY's calendar.
+    const from = e.first_day && e.first_day > start ? e.first_day : start;
+    const until = e.last_day && e.last_day < end ? e.last_day : end;
+    if (from >= until) continue;
+    const first = bars.find((b) => b.day >= from && b.day <= until && b.close > 0);
+    // Use the last available session on/before the end — bars may lag SPY's calendar.
     let last: { day: string; close: number } | undefined;
     for (let i = bars.length - 1; i >= 0; i--) {
       const bar = bars[i]!;
-      if (bar.day > end || !(bar.close > 0)) continue;
+      if (bar.day > until || !(bar.close > 0)) continue;
       last = bar;
       break;
     }
     if (!first || !last || first.day >= last.day) continue;
     if (!(first.close >= MIN_BASE_CLOSE)) continue;
-    const ret = last.close / first.close - 1;
-    if (!Number.isFinite(ret) || Math.abs(ret) > MAX_ABS_RETURN) continue;
     const key = e.kind + ":" + e.filer_id + ":" + e.ticker;
-    values.set(key, ret);
-    eligible.push({ ...e, ticker: key });
+    // Sold and bought again: the two spells compound, and the time in between earns nothing.
+    growth.set(key, (growth.get(key) ?? 1) * (last.close / first.close));
+    indexGrowth.set(key, (indexGrowth.get(key) ?? 1) * (indexAt(last.day) / indexAt(first.day)));
+    eligible.set(key, { ...e, ticker: key });
   }
-  return averageInvestorReturns(eligible, values);
+  const values = new Map<string, number>();
+  const indexValues = new Map<string, number>();
+  for (const [key, total] of growth) {
+    if (!Number.isFinite(total) || Math.abs(total - 1) > MAX_ABS_RETURN) continue;
+    values.set(key, total - 1);
+    const market = indexGrowth.get(key)!;
+    if (Number.isFinite(market)) indexValues.set(key, market - 1);
+  }
+  return { held: [...eligible.values()], values, indexValues };
 }
-
-const WINDOW_LEADERS = 3;
 
 type WindowPoint = { day: string; investors: number; spy: number };
 
-/** Daily path for the intro month chart, plus SPY. Both series start at 0.
- * Roster is the investors with the strongest gain over the month, so the headline
- * is the best real number we can show. Rebuilt after each close into one snapshot row.
+/**
+ * Daily path for the homepage month chart, plus SPY. Both series start at 0.
+ * Every tracked investor with a priced stock counts, whether they beat the market or not:
+ * choosing the winners after the month is over would show a return nobody could have followed.
  */
 export function cohortWindowSeries(
   exposures: Exposure[],
@@ -153,41 +190,53 @@ export function cohortWindowSeries(
   if (!spyBase) return null;
   const days = [...new Set(marketDays)].filter((d) => d > start && d <= end).sort();
 
-  const pathFor = (book: Exposure[]) => {
-    const points: WindowPoint[] = [{ day: start, investors: 0, spy: 0 }];
-    for (const day of days) {
-      const people = availableHistoryReturns(book, histories, start, day).flatMap((g) => g.members ?? []);
-      if (!people.length) continue;
-      const investors = people.reduce((sum, person) => sum + person.returnFraction, 0) / people.length;
-      let spyLast: { day: string; close: number } | undefined;
-      for (let i = spy.length - 1; i >= 0; i--) {
-        const bar = spy[i]!;
-        if (bar.day > day) continue;
-        spyLast = bar;
-        break;
-      }
-      if (!spyLast || spyLast.day <= spyBase.day) continue;
-      const market = spyLast.close / spyBase.close - 1;
-      if (!Number.isFinite(investors) || !Number.isFinite(market)) continue;
-      points.push({ day, investors, spy: market });
-    }
-    if (points.length < 3) return null;
-    return { range: "1M" as const, start, end: points[points.length - 1]!.day, points };
-  };
-
-  const ranked = availableHistoryReturns(exposures, histories, start, end)
-    .flatMap((g) => g.members ?? [])
-    .filter((person) => Number.isFinite(person.returnFraction))
-    .sort((a, b) => b.returnFraction - a.returnFraction || a.filerId.localeCompare(b.filerId));
-  if (!ranked.length) return null;
-  const count = Math.min(WINDOW_LEADERS, ranked.length);
-  const ids = new Set(ranked.slice(0, count).map((person) => person.filerId));
-  const series = pathFor(exposures.filter((row) => ids.has(row.filer_id)));
-  if (series) {
-    const last = series.points[series.points.length - 1]!;
-    if (last.investors > last.spy || count === 1) return series;
+  const points: WindowPoint[] = [{ day: start, investors: 0, spy: 0 }];
+  let investorCount = 0;
+  for (const day of days) {
+    const people = availableHistoryReturns(exposures, histories, start, day).flatMap((g) => g.members ?? []);
+    const spyLast = spy.filter((bar) => bar.day <= day).at(-1);
+    if (!people.length || !spyLast || spyLast.day <= spyBase.day) continue;
+    const investors = people.reduce((sum, person) => sum + person.returnFraction, 0) / people.length;
+    const market = spyLast.close / spyBase.close - 1;
+    if (!Number.isFinite(investors) || !Number.isFinite(market)) continue;
+    points.push({ day, investors, spy: market });
+    investorCount = people.length;
   }
-  return pathFor(exposures.filter((row) => row.filer_id === ranked[0]!.filerId));
+  if (points.length < 3) return null;
+  return { range: "1M" as const, start, end: points[points.length - 1]!.day, investorCount, points };
+}
+
+/** The same person can be filed under two names. Give all of their rows one id. */
+export function oneIdPerPerson<T extends { kind: string; filer_id: string; slug: string; display_name: string }>(rows: T[]): T[] {
+  const ids = new Map<string, string>();
+  const person = (r: T) => `${r.kind}:${catalogIdForFiler(r.slug, r.display_name) ?? r.slug}`;
+  for (const r of rows) {
+    const seen = ids.get(person(r));
+    if (!seen || r.filer_id < seen) ids.set(person(r), r.filer_id);
+  }
+  return rows.map((r) => ({ ...r, filer_id: ids.get(person(r))! }));
+}
+
+type Scoreboard = {
+  start: string;
+  end: string;
+  spy: number;
+  /** traded: from the day they bought. filed: from the first close after the filing day. Each has its index on the same days. */
+  people: {
+    slug: string;
+    name: string;
+    kind: string;
+    stocks: number;
+    traded: number;
+    index: number | null;
+    filed: number | null;
+    filedIndex: number | null;
+  }[];
+};
+
+function spyReturn(bars: { day: string; close: number }[], start: string, end: string): number | null {
+  const inside = bars.filter((b) => b.day >= start && b.day <= end && b.close > 0);
+  return inside.length > 1 ? inside.at(-1)!.close / inside[0]!.close - 1 : null;
 }
 
 let cached: any = null,
@@ -241,30 +290,8 @@ async function build() {
     [start, end],
     30000,
   );
-  const exposures = await db.queryApi<Exposure>(
-    `WITH exposure AS (
-    SELECT 'insiders' kind,t.filer_id,t.issuer_id,min(t.transaction_at)::date::text first_day FROM insider_transactions t
-    WHERE t.transaction_code IN ('P','S') AND t.is_derivative=false AND t.transaction_at<$2::date+interval '1 day' AND t.transaction_at>=$1::date-interval '2 years' GROUP BY t.filer_id,t.issuer_id
-    UNION ALL
-    SELECT 'politicians',t.filer_id,t.issuer_id,min(t.transaction_at)::date::text FROM politician_transactions t
-    WHERE t.issuer_id IS NOT NULL
-      AND (
-        t.asset_name LIKE '%[ST]%'
-        OR (
-          t.asset_name NOT LIKE '%[OP]%'
-          AND t.asset_name ~* '(common stock|ordinary shares|class [a-c] common|\\([A-Z]{1,5}\\))'
-        )
-      )
-      AND t.transaction_type ~* '^(p|purchase|buy|s|sale|sell)( |$)' AND t.transaction_at<$2::date+interval '1 day' AND t.transaction_at>=$1::date-interval '2 years' GROUP BY t.filer_id,t.issuer_id
-    UNION ALL
-    SELECT 'institutions',t.filer_id,t.issuer_id,min(t.transaction_at)::date::text FROM institution_transactions t
-    WHERE t.data_quality_version>=1 AND t.instrument_type='shares' AND t.transaction_at<$2::date+interval '1 day' AND t.transaction_at>=$1::date-interval '2 years' GROUP BY t.filer_id,t.issuer_id
-  ) SELECT e.kind,e.filer_id,i.ticker,e.first_day
-    FROM exposure e
-    JOIN issuers i ON i.id=e.issuer_id
-    JOIN filers f ON f.id=e.filer_id
-    WHERE e.filer_id IS NOT NULL
-      AND (
+  type Named = { slug: string; display_name: string };
+  const tracked = `(
         lower(f.slug) = ANY($3::text[])
         OR lower(trim(regexp_replace(
               regexp_replace(coalesce(f.display_name, ''), '^(the[[:space:]]+)?(honorable|hon\\.?|mr\\.?|mrs\\.?|ms\\.?)[[:space:]]+', '', 'i'),
@@ -274,10 +301,58 @@ async function build() {
               '[^a-zA-Z0-9]+', '', 'g')) = ANY(
           SELECT replace(n, ' ', '') FROM unnest($4::text[]) AS n
         )
-      )`,
-    [start, end, catalogSlugs, catalogNames],
+      )`;
+  const params = [start, end, catalogSlugs, catalogNames];
+  const tradedInRange = `t.transaction_at < $2::date + interval '1 day' AND t.transaction_at >= $1::date - interval '2 years'`;
+  const insiderLines = await db.queryApi<InsiderLine & Named & { kind: string }>(
+    `SELECT 'insiders' AS kind, t.filer_id, i.ticker, f.slug, f.display_name,
+       t.transaction_at::date::text AS day, d.filed_at::date::text AS filed, t.transaction_code = 'P' AS bought,
+       concat_ws(':', t.performance_meta->>'ownership', t.performance_meta->>'ownershipNature') AS account,
+       CASE WHEN t.performance_meta->>'sharesAfter' ~ '^[0-9.]+$' THEN (t.performance_meta->>'sharesAfter')::float8 END AS shares_left
+     FROM insider_transactions t
+     JOIN issuers i ON i.id = t.issuer_id JOIN filers f ON f.id = t.filer_id JOIN filings d ON d.id = t.filing_id
+     WHERE t.transaction_code IN ('P','S') AND t.is_derivative = false AND ${tradedInRange} AND ${tracked}
+     ORDER BY t.transaction_at, d.filed_at NULLS LAST,
+       CASE WHEN t.performance_meta->>'ordinal' ~ '^[0-9]+$' THEN (t.performance_meta->>'ordinal')::int END NULLS LAST`,
+    params,
     30000,
   );
+  const politicianRows = await db.queryApi<OwnershipRow & Named>(
+    `SELECT 'politicians' AS kind, t.filer_id, i.ticker, f.slug, f.display_name,
+       t.transaction_at::date::text AS day, min(d.filed_at)::date::text AS filed,
+       bool_or(t.transaction_type ~* '^(p|b)' OR concat_ws(' ', t.transaction_type, t.description) ~* 'partial') AS owns
+     FROM politician_transactions t
+     JOIN issuers i ON i.id = t.issuer_id JOIN filers f ON f.id = t.filer_id JOIN filings d ON d.id = t.filing_id
+     WHERE (
+        t.asset_name LIKE '%[ST]%'
+        OR (
+          t.asset_name NOT LIKE '%[OP]%'
+          AND t.asset_name ~* '(common stock|ordinary shares|class [a-c] common|\\([A-Z]{1,5}\\))'
+        )
+      )
+      AND t.transaction_type ~* '^(p|purchase|buy|s|sale|sell)( |$|\\()' AND ${tradedInRange} AND ${tracked}
+     GROUP BY t.filer_id, i.ticker, f.slug, f.display_name, t.transaction_at::date`,
+    params,
+    30000,
+  );
+  // Every 13F repeats the whole portfolio, so the last filing before the window is all the history needed.
+  const fundRows = await db.queryApi<OwnershipRow & Named>(
+    `SELECT 'institutions' AS kind, t.filer_id, i.ticker, f.slug, f.display_name,
+       t.transaction_at::date::text AS day, min(d.filed_at)::date::text AS filed, true AS owns
+     FROM institution_transactions t
+     JOIN issuers i ON i.id = t.issuer_id JOIN filers f ON f.id = t.filer_id JOIN filings d ON d.id = t.filing_id
+     WHERE t.data_quality_version >= 1 AND t.instrument_type = 'shares'
+       AND t.transaction_at < $2::date + interval '1 day' AND t.transaction_at >= $1::date - interval '200 days' AND ${tracked}
+     GROUP BY t.filer_id, i.ticker, f.slug, f.display_name, t.transaction_at::date`,
+    params,
+    30000,
+  );
+  const ownership: OwnershipRow[] = [
+    ...insiderOwnership(oneIdPerPerson(insiderLines)),
+    ...oneIdPerPerson(politicianRows),
+    ...withFundExits(oneIdPerPerson(fundRows)),
+  ];
+  const exposures: Exposure[] = holdingsFrom(ownership);
   const dayList = dates.map((d) => d.day);
   const histories = new Map(prices.map((p) => [p.ticker, p.bars]));
   const byFiler = new Map<
@@ -438,7 +513,7 @@ async function build() {
       },
     ];
   });
-  // One Explore row per catalog id — keep the stronger return; prefer sane invested (not 1000× twins).
+  // One Explore row per catalog id: keep the record with more stocks behind it, not the higher return.
   const bySlug = new Map<string, (typeof rawMembers)[number]>();
   for (const m of rawMembers) {
     const prev = bySlug.get(m.slug);
@@ -449,11 +524,8 @@ async function build() {
     bySlug.set(m.slug, {
       ...prev,
       stocks: Math.max(prev.stocks, m.stocks),
-      returnFraction:
-        (m.returnFraction ?? Number.NEGATIVE_INFINITY) > (prev.returnFraction ?? Number.NEGATIVE_INFINITY)
-          ? m.returnFraction
-          : prev.returnFraction,
-      returns: { ...prev.returns, ...m.returns },
+      returnFraction: m.stocks > prev.stocks ? m.returnFraction : prev.returnFraction,
+      returns: m.stocks > prev.stocks ? m.returns : prev.returns,
       investedUsd: mergeInvestedUsd(prev.investedUsd, m.investedUsd),
     });
   }
@@ -483,6 +555,37 @@ async function build() {
         : [];
     }),
   }));
+  const byPerson = (groups: ReturnType<typeof averageInvestorReturns>) =>
+    new Map(groups.flatMap((g) => g.members.map((m) => [m.filerId, m.returnFraction] as const)));
+  const followed = holdingsFrom(ownership, "filed");
+  const filedReturns = byPerson(availableHistoryReturns(followed, histories, start, end));
+  const filedIndex = byPerson(sameDaysIndexReturns(followed, histories, start, end));
+  const tradedIndex = byPerson(sameDaysIndexReturns(exposures, histories, start, end));
+  const spy = spyReturn(histories.get("SPY") ?? [], start, end);
+  const scoreboard: Scoreboard | null =
+    spy == null
+      ? null
+      : {
+          start,
+          end,
+          spy,
+          people: members.flatMap((m) =>
+            m.returns["1Y"] == null
+              ? []
+              : [
+                  {
+                    slug: m.slug,
+                    name: m.name,
+                    kind: m.kind,
+                    stocks: m.stocks,
+                    traded: m.returns["1Y"],
+                    index: tradedIndex.get(m.filerId) ?? null,
+                    filed: filedReturns.get(m.filerId) ?? null,
+                    filedIndex: filedIndex.get(m.filerId) ?? null,
+                  },
+                ],
+          ),
+        };
   const month = exploreReturnWindow(dayList, "1M");
   const window = cohortWindowSeries(exposures, histories, dayList, month.start, month.end);
   return {
@@ -492,10 +595,11 @@ async function build() {
     end,
     asOf,
     window,
+    scoreboard,
     groups: namedGroups,
     members,
     methodology:
-      "Available history within each Explore range for Mercerline curated investors only. Each security starts at the later of the window start, its first eligible transaction date and its first available close. Shorter histories are not annualized. Each investor equally weighted; each distinct priced disclosed stock equally weighted within that investor. The past-month window is rebuilt after each close from the three strongest investors that month and replaces the previous snapshot. Available disclosure archive through the end of the period. Split-adjusted price returns, no dividends. Disclosed-stock reference, not actual holdings or personal P&L. Unpriced securities excluded. PTR sizing uses range midpoints where disclosed.",
+      "Mercerline curated investors only. A stock counts only while filings show the person owned it: from the first filing that shows it (or the start of the window) to the day they sold all of it. A stock they only sold never counts. Funds list all holdings each quarter, so a stock missing from the next 13F ends that quarter. Sold and bought again compounds the two spells. Shorter histories are not annualized. Each stock counts equally within an investor, and each investor equally in an average. The past-month chart includes investors who trailed the market, and is rebuilt after each close. Split-adjusted price returns, no dividends. Disclosed-stock reference, not actual holdings or personal P&L. Unpriced securities excluded. PTR sizing uses range midpoints where disclosed.",
   };
 }
 

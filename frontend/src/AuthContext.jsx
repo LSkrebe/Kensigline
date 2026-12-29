@@ -26,6 +26,9 @@ async function postSession(path, email, password) {
     body: { email: email.trim(), password },
     timeoutMs: 20000,
   })
+  if (res.ok && res.data?.check_email) {
+    return { data: { user: null, session: null, checkEmail: true, message: res.data.message }, error: null }
+  }
   if (!res.ok || !res.data?.access_token || !res.data?.user?.id) {
     const message = res.data?.message || 'Sign-in failed. Try again.'
     return { data: { user: null, session: null }, error: new Error(message) }
@@ -101,6 +104,13 @@ export function AuthProvider({ children }) {
     return result
   }, [])
 
+  /** Use a session the server just returned, for example after setting a password. */
+  const acceptSession = useCallback((data) => {
+    if (!data?.access_token || !data?.user?.id) return false
+    applySession({ access_token: data.access_token, user: { id: data.user.id, email: data.user.email ?? null } }, setSession)
+    return true
+  }, [])
+
   const signOut = useCallback(async () => {
     applySession(null, setSession)
     setLoading(false)
@@ -115,9 +125,10 @@ export function AuthProvider({ children }) {
       user: session?.user ?? null,
       signInWithPassword,
       signUpWithPassword,
+      acceptSession,
       signOut,
     }),
-    [loading, session, signInWithPassword, signUpWithPassword, signOut],
+    [loading, session, signInWithPassword, signUpWithPassword, acceptSession, signOut],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

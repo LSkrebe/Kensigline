@@ -1,0 +1,53 @@
+.investorPicker { display: grid; gap: 20px; text-align: left; }
+.investorPicker fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.investorPicker legend { padding: 0; margin-bottom: 8px; font-size: 13px; color: rgba(200, 208, 218, 0.78); }
+.investorPickerGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.investorPick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.92);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.investorPick img { border-radius: 8px; object-fit: cover; background: #1d1d20; flex-shrink: 0; }
+.investorPick:hover { border-color: rgba(168, 196, 255, 0.45); }
+.investorPick.isPicked { border-color: #a8c4ff; background: rgba(168, 196, 255, 0.14); }
+.investorPick.isPicked::after { content: '✓'; margin-left: auto; color: #a8c4ff; }
+.investorPick:focus-visible { outline: 2px solid #a8c4ff; outline-offset: 2px; }
+.investorPick:disabled { opacity: 0.55; cursor: default; }
+
+.authCard--wide { max-width: 720px; }
+.authSignInLink {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: rgba(200, 208, 218, 0.85);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.welcomeStarter { margin: 0 0 16px; font-size: 14px; color: rgba(200, 208, 218, 0.78); }
+.welcomeStarter .authSignInLink { padding: 4px 0; font-size: 14px; }
+.welcomeStep { margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.welcomeStep h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
+.welcomeStep p { margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: rgba(200, 208, 218, 0.78); }
+.welcomeActions { position: sticky; bottom: 0; display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 14px 0; background: #14110e; z-index: 2; }
+
+.stgCardAction--follow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.stgCard .investorPicker { width: 100%; margin: 14px 0; }
+.stgFollowSwitch { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(200, 208, 218, 0.78); }
+.stockListField { text-align: left; }
+.stockListField label { display: block; margin-bottom: 8px; font-size: 13px; color: rgba(200, 208, 218, 0.78); }
+.stockListField p, .welcomeStep .stockListField p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: rgba(200, 208, 218, 0.78); }
+.stgCard .stockListField { width: 100%; margin: 14px 0; max-width: 420px; }

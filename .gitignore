@@ -29,3 +29,6 @@ backend/.cache/
 # local scratch
 tmp/
 backend/tmp/
+
+# answers saved by npm run ai:check
+marketing/ai-checks/

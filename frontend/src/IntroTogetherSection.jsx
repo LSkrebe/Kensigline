@@ -1,7 +1,7 @@
 import { ExploreFeaturedCards } from './ExploreFeaturedCards.jsx'
 import { IntroReveal } from './IntroReveal.jsx'
 import { selectIntroTogether, useIntroExplorePeople } from './introExplorePeople.js'
-import { scrollIntroToPricing } from './introScroll.js'
+import { navigateMarketing } from './marketingRoute.js'
 import { INTRO_TOGETHER } from './marketingContent.js'
 import './ExplorePage.css'
 
@@ -9,6 +9,8 @@ import './ExplorePage.css'
 export function IntroTogetherSection() {
   const { people, loading, range } = useIntroExplorePeople()
   const rows = selectIntroTogether(people, range)
+
+  if (!loading && !rows.length) return null
 
   return (
     <section id="together" className="lpSection lpSection--ruled lpTogether" aria-labelledby="lp-together-title">
@@ -23,8 +25,8 @@ export function IntroTogetherSection() {
         <ExploreFeaturedCards
           rows={rows}
           range={range}
-          loading={loading || !rows.length}
-          onCardClick={() => scrollIntroToPricing()}
+          loading={loading}
+          onCardClick={(row) => navigateMarketing(`/investor/${row.actorSlug}`)}
         />
       </IntroReveal>
     </section>

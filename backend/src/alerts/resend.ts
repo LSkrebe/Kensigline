@@ -1,4 +1,4 @@
-import { resendApiKey, resendFromAddress, resendMailboxAddress } from "./config.js";
+import { resendApiBase, resendApiKey, resendFromAddress, resendMailboxAddress } from "./config.js";
 
 export type ResendAttachment = {
   filename: string;
@@ -14,6 +14,7 @@ export type SendEmailInput = {
   text?: string;
   replyTo?: string;
   attachments?: ResendAttachment[];
+  headers?: Record<string, string>;
 };
 
 export type SendEmailResult =
@@ -36,8 +37,9 @@ export async function sendResendEmail(input: SendEmailInput): Promise<SendEmailR
     reply_to: input.replyTo ?? resendMailboxAddress(),
   };
   if (input.attachments?.length) payload.attachments = input.attachments;
+  if (input.headers) payload.headers = input.headers;
 
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await fetch(`${resendApiBase()}/emails`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,

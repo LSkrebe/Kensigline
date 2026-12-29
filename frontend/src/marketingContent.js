@@ -7,7 +7,7 @@ export const PRODUCT_NAME = 'Mercerline'
 export function subscribePageMeta(pricing = SEO_PRICING) {
   return {
     title: 'Subscribe - Mercerline',
-    description: `Subscribe to Mercerline from ${formatUsd(pricing.monthlyUsd)}/mo. Track insider, politician, and fund filings with investor dossiers and company context.`,
+    description: `Subscribe to Mercerline from ${formatUsd(pricing.monthlyUsd)}/mo. See stock trades by politicians, insiders and funds the day they are filed.`,
   path: '/subscribe',
   ogImage: '/og-image.png?v=20260908',
 }
@@ -37,16 +37,20 @@ export const WAITLIST = {
 export const SIGN_IN = {
   eyebrow: 'Welcome back',
   headline: 'Sign in',
-  lead: 'Use the email and password for your account. Sign in with the same email you used at checkout on Whop.',
+  lead: 'Use the email you paid with.',
 }
 
 export const SIGN_IN_GATE_MESSAGES = {
   checkout_sign_in: {title: 'Sign in after checkout', body: 'Sign in with the same email you used at checkout.'},
   no_subscription: {
     title: 'No active subscription',
-    body: 'This account does not have an active Mercerline membership. Subscribe below or sign in with the email you used at checkout.',
-    signedInBody: (email) =>
-      `You're signed in as ${email || 'this account'}, but it doesn't have an active membership. View plans below or sign out to try another account.`,
+    body: 'Sign in with the email you used at checkout, or see plans below.',
+    signedInTitle: 'No active membership',
+    signedInBody: (email) => `You are signed in as ${email || 'this account'}, which has no active membership.`,
+  },
+  members_only: {
+    title: 'Members only',
+    body: 'Sign in to open this page. Recent filings are free on the investor pages.',
   },
 }
 
@@ -74,13 +78,13 @@ export function heroLeadParts(pricing = DEFAULT_PRICING) {
     }
   }
   return {
-    prefix: null,
+    prefix: 'Every filing, with the day they traded and the day they told the public. Get the week’s biggest ones by email.',
     listPrice: null,
     price: null,
   }
 }
 
-const HERO_HEADLINE = 'See who bought before the headline hits'
+const HERO_HEADLINE = 'See what politicians, CEOs and funds are buying'
 
 export function heroCopy(pricing = DEFAULT_PRICING) {
   if (pricing.waitlist) {
@@ -110,9 +114,9 @@ export function heroCopy(pricing = DEFAULT_PRICING) {
     brand: 'Mercerline',
     headline: HERO_HEADLINE,
     lead: null,
-    ctaPrimary: 'Open Explore',
-    ctaSecondary: 'See how it works',
-    note: `From ${formatUsd(pricing.monthlyUsd)}/mo, cancel anytime`,
+    ctaPrimary: 'See plans',
+    ctaSecondary: 'See the latest filings',
+    note: null,
   }
 }
 
@@ -133,9 +137,9 @@ export function introClosingCopy(pricing = DEFAULT_PRICING) {
     }
   }
   return {
-    title: 'Stop missing the filings that move first',
-    sub: 'Full Explore access starts the second you subscribe',
-    ctaPrimary: 'Get full access now',
+    title: 'Not ready to pay? Start with the free email',
+    sub: 'The week’s largest disclosed trades, every week.',
+    ctaPrimary: 'See plans',
   }
 }
 
@@ -205,76 +209,6 @@ export function introCompanyLogoSrc(ticker) {
   return `/intro/company-logos/${String(ticker ?? '').trim().toUpperCase()}.png`
 }
 
-/** Opening beat — tracked investors vs the S&P over the past month. */
-export const ORIGIN_STORY = {
-  kicker: 'The window',
-  title: 'The window',
-  person: {
-    name: 'Mercerline',
-    chamber: 'Filing alert',
-    filing: 'Periodic Transaction Report',
-    photoUrl: '/mercerline_mark.png',
-    photoAlt: 'Mercerline',
-    brandLogo: true,
-  },
-  trade: {
-    filed: 'Nov 22, 2023',
-    filedIso: '2023-11-22',
-    detail: 'NVDA calls, $1 to 5M',
-  },
-  timeline: {
-    filing: {
-      date: '2023-11-22',
-      label: 'Filing',
-    },
-    news: {
-      date: '2024-06-05',
-      label: 'News',
-      name: 'News',
-    },
-    end: {
-      date: '2024-11-22',
-    },
-  },
-  outcome: {
-    ticker: 'NVDA',
-    move: '+~191%',
-    period: '12 mo',
-    note: 'Members saw the filing on day one.',
-    chartCaption: null,
-  },
-}
-
-/** Deeper value block - after product walkthrough, before social proof. */
-export const INTRO_DEPTH = {
-  kicker: 'The gap',
-  title: 'Filings are public. Rankings are not.',
-  lead: 'Explore surfaces who is ahead on real returns - then one tap opens the dossier behind the number.',
-  shot: 'deepInvestor',
-  points: [
-    {
-      id: 'recap',
-      label: 'Explore ranking',
-      body: 'Politicians, insiders, and funds sorted by performance, not noise.',
-    },
-    {
-      id: 'filers',
-      label: 'Stock vs options',
-      body: 'Buys labeled clearly so a derivative does not look like a cash equity.',
-    },
-    {
-      id: 'context',
-      label: 'Filing brief',
-      body: 'Email when tracked names disclose - portraits and short change rows.',
-    },
-    {
-      id: 'sources',
-      label: 'Coverage',
-      body: 'Form 4, PTR, and 13F on a curated 40 investor universe.',
-    },
-  ],
-}
-
 const SHOT_SIZES =
   '(max-width: 900px) calc(100vw - 48px), min(1120px, calc(100vw - 2 * clamp(24px, 5vw, 56px)))'
 
@@ -337,38 +271,14 @@ export const INTRO_SCREENSHOTS = {
   alt: MARKETING_SHOTS.hero.alt,
 }
 
-export const PILLARS = [
-  {
-    id: 'recap',
-    title: 'Explore',
-    body: 'Ranked politicians, insiders, and funds with live returns - so you open the winners first, not the loudest names.',
-  },
-  {
-    id: 'investors',
-    title: 'Investor dossiers',
-    body: 'Every disclosure behind the number: Form 4, PTR, 13F, stock vs options, amounts, and outcomes on one rail.',
-  },
-  {
-    id: 'companies',
-    title: 'Filing brief email',
-    body: 'When they disclose, you get a short dark brief with portraits and the move - not another EDGAR tab.',
-  },
-]
-
-export const PRODUCT = {
-  kicker: 'How it works',
-  title: 'Ranked filers. Real returns. One feed.',
-  lead: 'Politicians, insiders, and funds on one Explore - portraits, performance, and the trades behind them.',
-}
-
 /** Product previews - shots on the page; body kept for SEO boot text. */
 export const HOW_IT_WORKS = {
   kicker: 'Product',
-  title: 'Open Explore. Drill in.',
-  lead: 'Ranked returns first, then the dossier behind every number.',
+  title: 'Everyone in one place',
+  lead: 'See who is ahead, then open their full history.',
   steps: [
-    { id: 'recap', title: 'Who is ahead', body: 'Ranked returns and today’s filings.', shot: 'watchlist' },
-    { id: 'filer', title: 'Behind the %', body: 'Stock vs options and history.', shot: 'deepInvestor' },
+    { id: 'recap', title: 'Who is ahead', body: 'Returns and the newest filings.', shot: 'watchlist' },
+    { id: 'filer', title: 'One investor', body: 'Every trade, with stock and options labelled.', shot: 'deepInvestor' },
   ],
 }
 
@@ -382,22 +292,22 @@ export const COVERAGE_STRIP = {
 /** Together - Explore featured cards, one world each. */
 export const INTRO_TOGETHER = {
   kicker: 'Together',
-  title: 'Three worlds. One feed.',
-  lead: 'Same Explore cards you open after you subscribe.',
+  title: 'Politicians, insiders and funds together',
+  lead: 'The one-year leader from each group we track.',
 }
 
 /** Coverage - visual universe of tracked names (faces filled from live/mock yearly returns). */
 export const INTRO_COVERAGE = {
   kicker: 'Coverage',
-  title: 'The universe, already loaded',
-  lead: 'Politicians, insiders, and funds on one ranked feed.',
+  title: 'Who we track',
+  lead: 'Pick anyone to see their latest filings.',
 }
 
 /** Leaders - Explore tape rows with yearly disclosed-stock returns. */
 export const INTRO_LEADERS = {
   kicker: 'Leaders',
-  title: 'Who is winning the year',
-  lead: '1Y disclosed-stock returns on names we track.',
+  title: 'Who is ahead this year',
+  lead: 'One-year returns of the stocks they disclosed, best first. These are the leaders, not the average.',
   range: '1Y',
 }
 
@@ -406,7 +316,7 @@ export const INTRO_REVIEWS = { title: '', lead: '', items: [] }
 export const SOURCES = {
   kicker: 'Coverage',
   title: 'What we track',
-  lead: 'Form 4, politician PTR, 13F, earnings, press, and macro data, without piecing together five different sites.',
+  lead: 'Form 4, politician PTR and 13F filings, with earnings and press for context.',
   items: [
     'Form 4',
     'House PTR',
@@ -417,31 +327,27 @@ export const SOURCES = {
     'Earnings Transcripts',
     'Press',
     '8-K',
-    'Macro US',
-    'Macro EU',
-    'Macro UK',
-    'Macro CN',
   ],
 }
 
 export const PLAN_FEATURES = [
-  'Explore with ranked performers and live returns',
-  'Investor dossiers (Form 4, PTR, 13F)',
-  'Company context when a ticker shows up',
-  'Filing brief email when they disclose',
-  'Stock vs option labeling done right',
-  'Settings and self-serve billing',
+  'New filings the day they arrive',
+  'Email soon after someone you follow files',
+  'Every trade on record for each investor',
+  'One-year returns, best to worst',
+  'Stock and option trades labelled',
+  'Change or cancel your plan in Settings',
 ]
 
 /** Compact labels for subscribe - same chip treatment as intro Coverage. */
 export const SUBSCRIBE_FEATURES = {
   items: [
-    'Ranked Explore',
-    'Investor dossiers',
-    'Company dossiers',
-    'Filing brief email',
-    'Live returns',
-    'Self-serve billing',
+    'New filings the same day',
+    'Emails for people you follow',
+    'Full trade history',
+    'One-year returns',
+    'Company pages',
+    'Cancel in Settings',
   ],
 }
 
@@ -453,7 +359,27 @@ export function introConversionFaq(pricing = DEFAULT_PRICING) {
   return [
     {
       q: 'What happens after I pay?',
-      a: 'You go straight into Mercerline. Explore rankings, investor dossiers, and the filing brief unlock immediately.',
+      a: 'You go straight in. Pick who to follow, and we email you soon after they file.',
+    },
+    ...(pricing.trialDays
+      ? [
+          {
+            q: 'How does the free trial work?',
+            a: `You enter a card and pay nothing for ${pricing.trialDays} days. After that your plan starts at the price shown. Cancel in Settings before then and you are not charged.`,
+          },
+        ]
+      : []),
+    {
+      q: 'What can I see for free?',
+      a: 'Recent filings for every investor we track, one day behind members, and a weekly email.',
+    },
+    {
+      q: 'How fresh are the filings?',
+      a: 'We show them as soon as we process them. The law gives politicians up to 45 days to report a trade, insiders two business days, and funds 45 days after each quarter.',
+    },
+    {
+      q: 'Do you cover all of Congress?',
+      a: 'No. We follow a chosen list of politicians, executives and funds. The compare page lists trackers that cover every member.',
     },
     {
       q: 'Can I cancel?',
@@ -461,7 +387,7 @@ export function introConversionFaq(pricing = DEFAULT_PRICING) {
     },
     {
       q: 'Already a member?',
-      a: 'Choose Sign in in the menu. Use the same email as your Whop checkout.',
+      a: 'Choose Log in in the menu and use the email you paid with.',
     },
     {
       q: 'Why choose yearly?',
@@ -475,7 +401,7 @@ export function introConversionFaq(pricing = DEFAULT_PRICING) {
     },
     {
       q: 'Is this investment advice?',
-      a: 'No. Mercerline is a research workspace only.',
+      a: 'No. Mercerline shows public filings and measures them. It does not tell you what to buy.',
     },
   ]
 }
@@ -497,7 +423,7 @@ export function introFaq(pricing = DEFAULT_PRICING) {
       },
       {
         q: 'Is this investment advice?',
-        a: 'No. Mercerline is a research workspace only.',
+        a: 'No. Mercerline shows public filings and measures them. It does not tell you what to buy.',
       },
     ]
   }
@@ -516,11 +442,11 @@ export function introFaq(pricing = DEFAULT_PRICING) {
     },
     {
       q: 'Already a member?',
-      a: 'Choose Sign in in the menu. Use the same email as your Whop checkout.',
+      a: 'Choose Log in in the menu and use the email you paid with.',
     },
     {
       q: 'Is this investment advice?',
-      a: 'No. Mercerline is a research workspace only.',
+      a: 'No. Mercerline shows public filings and measures them. It does not tell you what to buy.',
     },
   ]
 }
@@ -530,11 +456,10 @@ export const INTRO_FAQ = introFaq()
 
 export function pricingCopy(pricing = DEFAULT_PRICING) {
   return {
-  kicker: 'Pricing',
-    title: 'Simple pricing. Full access.',
+    title: 'Pricing',
     sub: pricing.founders
-      ? 'Founders pricing at the early access rate, 50% off locked in. Full access from day one. Most members choose yearly.'
-      : `Most members choose yearly and save ${formatUsd(pricing.yearlySaveUsd)}.`,
+      ? 'Founders pricing at the early access rate, 50% off locked in. Full access from day one.'
+      : `One plan, everything included. Pay yearly and save ${formatUsd(pricing.yearlySaveUsd)}.`,
     monthlyNote: 'Billed monthly, cancel anytime',
     yearlyNote: 'Billed annually',
   }
@@ -553,7 +478,7 @@ export function subscribeCopy(pricing = DEFAULT_PRICING) {
     return {
       eyebrow: null,
       headline: 'Early access offer',
-      lead: 'Founders pricing at the early access rate, 50% off locked in. Full access from day one. Most members choose yearly.',
+      lead: 'Founders pricing at the early access rate, 50% off locked in. Full access from day one.',
       reassurance: null,
       planCta: {
         monthly: 'Lock in 50% off',
@@ -569,16 +494,17 @@ export function subscribeCopy(pricing = DEFAULT_PRICING) {
   return {
     eyebrow: 'Subscribe',
     headline: 'Choose your plan',
-    lead: 'Full Explore access from day one - ranked filers, dossiers, filing brief.',
+    lead: pricing.trialDays
+      ? `Free for ${pricing.trialDays} days, then the price below. Cancel before then and you pay nothing.`
+      : 'New filings the day they arrive, emails for the people you follow, full history and returns.',
     reassurance: 'Secure Whop checkout. Cancel anytime.',
-    planCta: {
-      monthly: 'Continue with monthly',
-      yearly: 'Continue with yearly',
-    },
+    planCta: pricing.trialDays
+      ? { monthly: `Start ${pricing.trialDays} days free`, yearly: `Start ${pricing.trialDays} days free` }
+      : { monthly: 'Continue with monthly', yearly: 'Continue with yearly' },
     closing: {
-      title: 'Stop missing the filings that move first',
-      sub: 'Full Explore access starts the second you subscribe',
-      cta: 'Get full access now',
+      title: 'Know when they file',
+      sub: 'Your account opens as soon as you pay.',
+      cta: 'Choose a plan',
     },
   }
 }
@@ -588,24 +514,24 @@ export const SUBSCRIBE = subscribeCopy()
 
 /** Product plane under plans - frames the investors directory screenshot. */
 export const SUBSCRIBE_PREVIEW = {
-  kicker: 'What you unlock',
-  title: 'Everything you need to track winners',
-  lead: 'Every plan includes Explore rankings, investor dossiers, and the filing brief from day one.',
+  kicker: 'Membership',
+  title: 'What members get',
+  lead: 'Both plans include everything.',
   pillars: [
     {
       id: 'directory',
-      title: 'Explore rankings',
-      body: 'Politicians, insiders, and funds sorted by live returns - not noise.',
+      title: 'Rankings',
+      body: 'Politicians, insiders and funds sorted by one-year return.',
     },
     {
       id: 'dossiers',
-      title: 'Investor dossiers',
-      body: 'Open a filer for the disclosure trail, related tickers, and track-record outcomes on a single page.',
+      title: 'Full history',
+      body: 'Every trade they disclosed, with dates, amounts and what the stock did next.',
     },
     {
       id: 'explore',
-      title: 'Filing brief',
-      body: 'Email when tracked names disclose - portraits and short change rows, not another EDGAR tab.',
+      title: 'Emails',
+      body: 'A message soon after someone you follow files.',
     },
   ],
 }
@@ -618,7 +544,7 @@ export function subscribeFaq(pricing = DEFAULT_PRICING) {
   },
   {
     q: 'What happens after I pay?',
-      a: 'You go straight into Mercerline. Explore rankings, investor dossiers, and the filing brief unlock immediately.',
+      a: 'You go straight in. Pick who to follow, and we email you soon after they file.',
     },
     {
       q: 'Why choose yearly?',

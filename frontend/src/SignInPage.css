@@ -19,7 +19,8 @@
 
 .authMain {
   position: relative;
-  flex: 1 1 auto;
+  /* Never shrink: a page taller than the screen would lose its heading. */
+  flex: 1 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;

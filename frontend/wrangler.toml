@@ -8,3 +8,6 @@ main = "worker/index.js"
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
+# These have a matching file, so without this Cloudflare would answer before the worker can add live data.
+# Needs Wrangler 4.20 or newer.
+run_worker_first = ["/", "/sitemap.xml"]

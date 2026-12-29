@@ -1,107 +1,54 @@
 import { useState } from 'react'
+import { fetchJsonSafe } from './api.js'
 import { useAuth } from './AuthContext.jsx'
 import './IntroPage.css'
 
-/** Email and password. Create account also claims a Whop email that has no password yet. */
+/** Email and password, with an emailed link for anyone who forgot or never set a password. */
 export function AuthSignIn({ variant = 'settings', onSuccess }) {
   const { signInWithPassword, signUpWithPassword } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
-  const isIntro = variant === 'intro'
-  const rootClass = ['authSignIn', isIntro ? 'authSignIn--intro' : 'authSignIn--settings']
-    .filter(Boolean)
-    .join(' ')
+  const intro = variant === 'intro'
+  const full = intro ? ' authSignInBtn--full' : ''
+  const inputClass = intro ? 'authSignInInput' : 'authSignInInput mono'
 
-  if (isIntro) {
-    return (
-      <div className={rootClass}>
-        <form
-          className="authSignInForm"
-          onSubmit={async (e) => {
-            e.preventDefault()
-            setBusy(true)
-            setMsg('')
-            const { error } = await signInWithPassword(email, password)
-            setBusy(false)
-            if (error) setMsg(error.message || String(error))
-            else onSuccess?.()
-          }}
-        >
-          <label className="authSignInLabel">
-            <span className="authSignInLabelText">Email</span>
-            <input
-              className="authSignInInput"
-              type="email"
-              name="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </label>
-          <label className="authSignInLabel">
-            <span className="authSignInLabelText">Password</span>
-            <input
-              className="authSignInInput"
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </label>
-          <div className="authSignInActions">
-            <button type="submit" className="authSignInBtn authSignInBtn--primary authSignInBtn--full" disabled={busy}>
-              Sign in with email
-            </button>
-            <button
-              type="button"
-              className="authSignInBtn authSignInBtn--full"
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true)
-                setMsg('')
-                const { error } = await signUpWithPassword(email, password)
-                setBusy(false)
-                if (error) setMsg(error.message || String(error))
-                else onSuccess?.()
-              }}
-            >
-              Create account
-            </button>
-          </div>
-        </form>
+  const run = async (action) => {
+    setBusy(true)
+    setMsg('')
+    const { data, error } = await action(email, password)
+    setBusy(false)
+    if (error) setMsg(error.message || String(error))
+    else if (data?.checkEmail) setMsg(data.message)
+    else onSuccess?.()
+  }
 
-        {msg ? (
-          <p className="authSignInMsg" role="alert">
-            {msg}
-          </p>
-        ) : null}
-      </div>
-    )
+  const sendLink = async () => {
+    if (!email.trim()) {
+      setMsg('Enter your email first.')
+      return
+    }
+    setBusy(true)
+    setMsg('')
+    const res = await fetchJsonSafe('/api/auth/link', { method: 'POST', body: { email: email.trim() }, timeoutMs: 20000 })
+    setBusy(false)
+    setMsg(res.data?.message || 'Could not send the link. Try again in a minute.')
   }
 
   return (
-    <div className={rootClass}>
+    <div className={`authSignIn authSignIn--${intro ? 'intro' : 'settings'}`}>
       <form
         className="authSignInForm"
-        onSubmit={async (e) => {
+        onSubmit={(e) => {
           e.preventDefault()
-          setBusy(true)
-          setMsg('')
-          const { error } = await signInWithPassword(email, password)
-          setBusy(false)
-          if (error) setMsg(error.message || String(error))
-          else onSuccess?.()
+          void run(signInWithPassword)
         }}
       >
         <label className="authSignInLabel">
           <span className="authSignInLabelText">Email</span>
           <input
-            className="authSignInInput mono"
+            className={inputClass}
             type="email"
             name="email"
             autoComplete="email"
@@ -113,7 +60,7 @@ export function AuthSignIn({ variant = 'settings', onSuccess }) {
         <label className="authSignInLabel">
           <span className="authSignInLabelText">Password</span>
           <input
-            className="authSignInInput mono"
+            className={inputClass}
             type="password"
             name="password"
             autoComplete="current-password"
@@ -123,25 +70,16 @@ export function AuthSignIn({ variant = 'settings', onSuccess }) {
           />
         </label>
         <div className="authSignInActions">
-          <button type="submit" className="authSignInBtn authSignInBtn--primary" disabled={busy}>
+          <button type="submit" className={`authSignInBtn authSignInBtn--primary${full}`} disabled={busy}>
             Sign in
           </button>
-          <button
-            type="button"
-            className="authSignInBtn"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true)
-              setMsg('')
-              const { error } = await signUpWithPassword(email, password)
-              setBusy(false)
-              if (error) setMsg(error.message || String(error))
-              else onSuccess?.()
-            }}
-          >
+          <button type="button" className={`authSignInBtn${full}`} disabled={busy} onClick={() => void run(signUpWithPassword)}>
             Create account
           </button>
         </div>
+        <button type="button" className="authSignInLink" disabled={busy} onClick={() => void sendLink()}>
+          Forgot your password, or never set one? Email me a link
+        </button>
       </form>
       {msg ? (
         <p className="authSignInMsg" role="alert">

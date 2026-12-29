@@ -1,5 +1,7 @@
 /** Proxy /api/* on mercerline.com → api.mercerline.com (Hetzner). Static assets otherwise. */
 import { isRetiredProductPath } from '../src/retiredProductPaths.js'
+import { addLatestToHome, renderNotFound, renderPublicPage, renderSitemap } from '../src/public-pages/render.js'
+import { cleanPath as cleanUrlPath, isAppPath } from '../src/public-pages/routes.js'
 
 const API_ORIGIN = 'https://api.mercerline.com'
 
@@ -24,6 +26,30 @@ function prepareInternalContentProxy(url, headers) {
   headers.set('X-Content-Api-Key', key)
 
   return upstream.pathname + upstream.search
+}
+
+/** Public data for pages. Cloudflare keeps each answer for five minutes, so crawlers do not reach the database. */
+async function publicApi(path) {
+  const res = await fetch(new URL(path, API_ORIGIN), {
+    cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 300, 404: 60, '500-599': 0 } },
+    signal: AbortSignal.timeout(8_000),
+  })
+  return { status: res.status, data: await res.json().catch(() => null) }
+}
+
+const PAGE_HEADERS = {
+  'content-type': 'text/html; charset=utf-8',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+}
+
+function pageResponse(page, request) {
+  const headers = new Headers(PAGE_HEADERS)
+  headers.set('cache-control', page.status === 200 ? 'public, max-age=300' : 'no-store')
+  if (page.status === 503) headers.set('retry-after', '120')
+  if (page.status !== 200) headers.set('x-robots-tag', 'noindex')
+  return new Response(request.method === 'HEAD' ? null : page.html, { status: page.status, headers })
 }
 
 export default {
@@ -57,7 +83,6 @@ export default {
       '/explore/watchlist': '/explore',
       '/account': '/settings',
       '/pricing': '/#pricing',
-      '/methodology': '/learn/form-4-insider-filings',
       // Social referral short links → ?r= (attribution via referralRef.js)
       '/yt': '/?r=yt',
       '/youtube': '/?r=yt',
@@ -72,13 +97,33 @@ export default {
       return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } })
     }
     if (aliases[cleanPath]) return Response.redirect(new URL(aliases[cleanPath],url.origin),302);
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      if (url.pathname === '/sitemap.xml') {
+        return new Response(await renderSitemap(publicApi), {
+          headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+        })
+      }
+      const page = await renderPublicPage(url.pathname, { api: publicApi })
+      if (page?.location) return Response.redirect(new URL(page.location + url.search, url.origin), page.status)
+      if (page) return pageResponse(page, request)
+    }
+
     const response = await env.ASSETS.fetch(request)
+    // The asset server answers unknown addresses with the app and a 200. Those must be real 404s.
+    if ((response.headers.get('content-type') ?? '').includes('text/html') && !isAppPath(url.pathname)) {
+      return pageResponse(renderNotFound(cleanUrlPath(url.pathname)), request)
+    }
     const contentType = response.headers.get('content-type') ?? ''
     if (contentType.includes('text/html')) {
       const headers = new Headers(response.headers)
       headers.set('Cache-Control', 'no-cache, must-revalidate')
       headers.set('CDN-Cache-Control', 'no-cache')
-      if (/^\/(activity|people|watchlist|account|explore|sign-in|settings|subscribe)(\/|$)/.test(url.pathname)) headers.set('X-Robots-Tag', 'noindex, follow')
+      if (cleanPath !== '/') headers.set('X-Robots-Tag', 'noindex, follow')
+      if (cleanPath === '/' && request.method === 'GET' && response.status === 200) {
+        headers.delete('etag')
+        headers.delete('content-length')
+        return new Response(await addLatestToHome(await response.text(), publicApi), { status: 200, headers })
+      }
       return new Response(response.body, { status: response.status, headers })
     }
 

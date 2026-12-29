@@ -48,19 +48,19 @@ export function IntroStoryLegend({ investorGain, marketGain }) {
     <div className="lpStoryLegend">
       <p className="lpStoryLegendItem">
         <span className="lpStoryLegendMark" aria-hidden="true" />
-        <span className="lpStoryLegendName">Investors</span>
+        <span className="lpStoryLegendName">Tracked investors, average</span>
         <span className="lpStoryLegendValue">{investorGain}</span>
       </p>
       <p className="lpStoryLegendItem">
         <span className="lpStoryLegendMark lpStoryLegendMark--market" aria-hidden="true" />
-        <span className="lpStoryLegendName">S&amp;P</span>
+        <span className="lpStoryLegendName">S&amp;P 500</span>
         <span className="lpStoryLegendValue">{marketGain}</span>
       </p>
     </div>
   )
 }
 
-/** Two closes over the same month: leading investors in green, the S&P in gray. */
+/** Two lines over the same month: the average tracked investor in green, the S&P 500 in gray. */
 export function IntroStoryDiagram({ points }) {
   const series = Array.isArray(points) ? points.filter((point) => Number.isFinite(point?.investors) && Number.isFinite(point?.spy)) : []
   const geometry = series.length >= 2 ? buildGeometry(series) : null
@@ -85,7 +85,7 @@ export function IntroStoryDiagram({ points }) {
     <div
       className="lpStoryDiagram"
       role="img"
-      aria-label={`Investors ${investorGain} this past month. The S&P ${marketGain} over the same days.`}
+      aria-label={`Tracked investors averaged ${investorGain} this past month. The S&P 500 moved ${marketGain} over the same days.`}
     >
       <div className="lpStoryStage">
         <div className="lpStoryChartWrap">

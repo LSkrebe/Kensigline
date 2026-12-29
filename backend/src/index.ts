@@ -3,11 +3,17 @@ import http from "node:http";
 import { bindCorsOrigin, corsResponseHeaders } from "./core/cors.js";
 import { notFound, readRawBody, route, sendJson } from "./core/http.js";
 import { workerDbLoad } from "./core/db.js";
-import { handleAuthLogin, handleAuthSignup } from "./core/auth-http.js";
+import {
+  handleAuthLink,
+  handleAuthLogin,
+  handleAuthPassword,
+  handleAuthSignup,
+} from "./core/auth-http.js";
 import { authConfigured, bearerToken, verifyAccessToken } from "./core/auth-session.js";
 import {
   handleBillingActivate,
   handleBillingCheckout,
+  handleBillingClaim,
   handleBillingPortal,
   handleBillingPricing,
   handleBillingRefresh,
@@ -41,6 +47,15 @@ import { ingestMode, ingestModeSummary } from "./shared/ingest-mode.js";
 import { handleInternalContent } from "./internal/content.js";
 import { contentApiConfigured } from "./internal/auth.js";
 import { handleTracker } from "./tracker/api.js";
+import { findUserById } from "./core/auth-users.js";
+import { handlePortfolioCheck, handlePublicReads } from "./public/api.js";
+import { handleShareCard } from "./public/share-card.js";
+import {
+  handleConfirmEmail,
+  handleFollows,
+  handleSubscribe,
+  handleUnsubscribe,
+} from "./lifecycle/api.js";
 import { handleDisclosurePrices } from "./core/disclosure-prices.js";
 
 import { tryDiscoverRoutes } from "./discover/api.js";
@@ -214,6 +229,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (route(req, url, "POST", "/api/billing/claim")) {
+      await handleBillingClaim(req, res);
+      return;
+    }
+
     if (route(req, url, "POST", "/api/billing/portal")) {
       if (!authConfigured()) {
         sendJson(res, 503, { ok: false, error: "auth_not_configured" });
@@ -265,6 +285,16 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (route(req, url, "POST", "/api/auth/link")) {
+      await handleAuthLink(req, res);
+      return;
+    }
+
+    if (route(req, url, "POST", "/api/auth/password")) {
+      await handleAuthPassword(req, res);
+      return;
+    }
+
     if (route(req, url, "GET", "/api/auth/me")) {
       if (!authConfigured()) {
         sendJson(res, 503, { ok: false, error: "auth_not_configured" });
@@ -280,14 +310,40 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 401, { ok: false, error: "invalid_token" });
         return;
       }
-      sendJson(res, 200, { ok: true, user });
+      const account = await findUserById(user.sub).catch(() => null);
+      sendJson(res, 200, { ok: true, user, password_set: account ? Boolean(account.password_hash) : true });
       return;
     }
 
+    if (route(req, url, "POST", "/api/public/portfolio-check")) {
+      await handlePortfolioCheck(req, res);
+      return;
+    }
+    if (route(req, url, "POST", "/api/public/subscribe")) {
+      await handleSubscribe(req, res);
+      return;
+    }
+    if (route(req, url, "POST", "/api/public/subscribe/confirm")) {
+      await handleConfirmEmail(req, res);
+      return;
+    }
+    if (url.pathname === "/api/public/unsubscribe") {
+      await handleUnsubscribe(req, res, url);
+      return;
+    }
+    if (url.pathname === "/api/follows") {
+      await handleFollows(req, res);
+      return;
+    }
+    if (route(req, url, "GET", "/api/public/card.png")) {
+      await handleShareCard(res, url);
+      return;
+    }
     if (route(req, url, "GET", "/api/public/tracker")) {
       await handleTracker(req, res, url, true);
       return;
     }
+    if (await handlePublicReads(req, res, url)) return;
     if (await billingGateBlocksRequest(req, res, url)) return;
     if (url.pathname.startsWith("/api/tracker/")) {
       await handleTracker(req, res, url);

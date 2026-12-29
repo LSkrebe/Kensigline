@@ -7,7 +7,7 @@ import {
 import portraits from './explorePortraits.json'
 import { IntroReveal } from './IntroReveal.jsx'
 import { selectIntroCoverage, useIntroExplorePeople } from './introExplorePeople.js'
-import { scrollIntroToPricing } from './introScroll.js'
+import { navigateMarketing } from './marketingRoute.js'
 import { INTRO_COVERAGE } from './marketingContent.js'
 
 function CoverageFace({ row, range, active, onActivate, onDeactivate }) {
@@ -24,12 +24,12 @@ function CoverageFace({ row, range, active, onActivate, onDeactivate }) {
       className={['lpCoverageFace', open ? 'isActive' : '', logo ? 'isLogo' : ''].filter(Boolean).join(' ')}
       aria-expanded={open}
       aria-controls={panelId}
-      aria-label={`${row.name}${perf ? `, ${perf.text}` : ''}, see pricing`}
+      aria-label={`${row.name}${perf ? `, ${perf.text}` : ''}, see latest filings`}
       onMouseEnter={() => onActivate(row.actorSlug)}
       onMouseLeave={onDeactivate}
       onFocus={() => onActivate(row.actorSlug)}
       onBlur={onDeactivate}
-      onClick={() => scrollIntroToPricing()}
+      onClick={() => navigateMarketing(`/investor/${row.actorSlug}`)}
     >
       <ImageOrInitials src={thumb} name={row.name} className="lpCoverageFaceImg" logo={logo} discover={false} />
       <span
@@ -49,8 +49,10 @@ export function IntroCoverageSection() {
   const { people, loading, range } = useIntroExplorePeople()
   const columns = selectIntroCoverage(people, 4, range)
   const hasFaces = columns.some((col) => col.faces?.length)
-  const pending = loading || !hasFaces
+  const pending = loading
   const [active, setActive] = useState(null)
+
+  if (!loading && !hasFaces) return null
 
   return (
     <section id="coverage" className="lpSection lpCoverageSection" aria-labelledby="lp-coverage-title">

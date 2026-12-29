@@ -1,7 +1,7 @@
 import { db } from "./db.js";
-import { loadTickerSecBundle, type TickerSecBundle } from "./sec.js";
+import { getSecTickerTitleMap, loadTickerSecBundle, type TickerSecBundle } from "./sec.js";
 import { getDailyCloseBars } from "./bars.js";
-import { isPlausibleCompanyDisplayName } from "../research/feed-display.js";
+import { isPlausibleCompanyDisplayName, resolveInvestigateFeedCompanyName } from "../research/feed-display.js";
 import { formatUsdCompact } from "../shared/money.js";
 
 function mustEnv(name: string) {
@@ -223,6 +223,10 @@ export async function getCompanySnapshot(opts: { ticker: string }) {
     }
   }
 
+  // The SEC's own ticker list wins: cached names can come from a mismatched fund or an old filing.
+  const secTitle = (await getSecTickerTitleMap()).get(ticker) ?? null;
+  if (name || secTitle) name = resolveInvestigateFeedCompanyName(ticker, name, secTitle, null);
+
   return {
     ticker,
     name,
@@ -318,7 +322,7 @@ export async function getCompanyPanelData(opts: {
     const sec = opts.secBundle !== undefined ? opts.secBundle : await loadTickerSecBundle(ticker);
     if (sec) {
       sharesOutstanding = pickSharesOutstanding(sec.facts);
-      if (!name && sec.title) name = String(sec.title);
+      if (sec.title) name = resolveInvestigateFeedCompanyName(ticker, name, String(sec.title), null);
     }
   } catch {
     // best-effort
@@ -437,7 +441,6 @@ export async function upsertCompanyNameForTicker(ticker: string, name: string) {
 
 /** Reset PTR worksheet blobs cached as company names; prefer SEC title when available. */
 export async function repairPoisonedCompanyNames(): Promise<number> {
-  const { getSecTickerTitleMap } = await import("./sec.js");
   const { resolveResearchFeedCompanyName } = await import("../research/feed-display.js");
   const rows = await db.query<{ id: string; ticker: string; name: string | null }>(
     `SELECT id, ticker, name FROM companies WHERE name IS NOT NULL AND trim(ticker) <> ''`,

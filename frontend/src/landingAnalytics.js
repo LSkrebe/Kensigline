@@ -11,7 +11,7 @@ const SECTION_KEY = 'ml.analytics.sections'
 const IDLE_MS = 30_000
 const HEARTBEAT_MS = 15_000
 const FLUSH_EVENTS = 8
-const SECTION_IDS = ['story', 'together', 'product', 'leaders', 'coverage', 'reviews', 'pricing', 'faq', 'cta']
+const SECTION_IDS = ['latest', 'story', 'together', 'product', 'leaders', 'coverage', 'reviews', 'pricing', 'faq', 'cta']
 const SCROLL_MILESTONES = [25, 50, 75, 90, 100]
 
 function storage(kind = 'local') {

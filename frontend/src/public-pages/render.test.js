@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { addLatestToHome, renderPublicPage, renderSitemap } from './render.js'
+
+const EVIL = '</script><img src=x onerror=alert(1)>'
+const filing = {
+  id: 'a', investor: { id: 'nancy-pelosi', name: 'Nancy Pelosi', kind: 'politician' }, role: null, ticker: 'NVDA', company: EVIL,
+  action: 'buy', form: 'PTR', option: false, tradedFrom: '2026-11-19', tradedTo: '2026-11-19', filedOn: '2026-12-24',
+  sourceUrl: 'https://example.com/"onmouseover="x', headline: `Nancy Pelosi bought ${EVIL}`, amountText: '$1M to $5M',
+}
+const investorPage = {
+  ok: true, delayHours: 24, investor: filing.investor, recent: [filing],
+  lastYear: { trades: 1, stocks: 1, buys: 1, sells: 0 }, topStocks: [{ ticker: 'NVDA', company: EVIL, filings: 1 }],
+}
+const latest = { ok: true, items: [filing], investorsLast30Days: 1, tradesLast30Days: 1 }
+const answers = (map) => async (path) => map[path] ?? { status: 404, data: { ok: false } }
+const down = async () => {
+  throw new Error('offline')
+}
+
+test('text from filings cannot inject markup', async () => {
+  const page = await renderPublicPage('/investor/nancy-pelosi', { api: answers({ '/api/public/investor?id=nancy-pelosi': { status: 200, data: investorPage } }) })
+  assert.equal(page.status, 200)
+  assert.ok(!page.html.includes('<img src=x'))
+  assert.ok(!page.html.includes('"onmouseover="'))
+  const home = await addLatestToHome('<head></head><!-- LATEST_FILINGS -->', answers({ '/api/public/latest': { status: 200, data: latest } }))
+  assert.ok(!home.includes('<img src=x') && home.includes('id="ml-latest"'))
+})
+
+test('unknown pages are 404, an outage is 503, and app routes are left alone', async () => {
+  assert.equal((await renderPublicPage('/investor/nobody', { api: answers({}) })).status, 404)
+  assert.equal((await renderPublicPage('/answers/nothing', { api: answers({}) })).status, 404)
+  assert.equal((await renderPublicPage('/investor/nancy-pelosi', { api: down })).status, 503)
+  assert.equal((await renderPublicPage('/methodology', { api: down })).status, 200)
+  assert.equal(await renderPublicPage('/explore', { api: down }), null)
+})
+
+test('old addresses move for good', async () => {
+  const page = await renderPublicPage('/companies/nvda', { api: down })
+  assert.deepEqual([page.status, page.location], [301, '/stock/NVDA'])
+})
+
+test('the homepage and sitemap survive an outage', async () => {
+  assert.equal(await addLatestToHome('<p>home</p>', down), '<p>home</p>')
+  assert.match(await renderSitemap(down), /<loc>https:\/\/mercerline\.com\/methodology<\/loc>/)
+})
+
+const person = (id, name, traded, filed) => ({ investor: { id, name, kind: 'politician' }, stocks: 3, traded, index: 0.07, filed, filedIndex: filed && 0.05 })
+const data = {
+  '/api/public/scoreboard': {
+    ok: true, start: '2025-12-29', end: '2026-12-28', spy: 0.07,
+    traded: { average: 0.05, index: 0.07, beat: 1, people: 2 },
+    follower: { average: 0.02, index: 0.05, beat: 0, people: 1, tradedAverage: 0.12 },
+    people: [person('nancy-pelosi', EVIL, 0.12, 0.02), person('tim-cook', 'Tim Cook', -0.02, null)],
+  },
+  '/api/public/waits': {
+    ok: true, groups: [{ kind: 'politician', trades: 900, median: 28, longest: 200 }],
+    overLimit: { days: 45, trades: 90, of: 900 }, politicians: [{ investor: { id: 'nancy-pelosi', name: 'Nancy Pelosi' }, trades: 9, median: 21.5 }],
+  },
+  '/api/public/latest?kind=politician': { ...latest, delayHours: 24 },
+}
+const api = answers(Object.fromEntries(Object.entries(data).map(([path, body]) => [path, { status: 200, data: body }])))
+
+test('the scoreboard states both figures and marks what is missing', async () => {
+  const { status, html } = await renderPublicPage('/scoreboard', { api })
+  assert.equal(status, 200)
+  assert.ok(!html.includes('<img src=x'))
+  assert.match(html, /1 of 2 beat the S&amp;P 500.*averaged \+5\.0%\. The index averaged \+7\.0% on the same days/)
+  assert.match(html, /−2\.0%/)
+  assert.match(html, /Not enough data/)
+  assert.equal((await renderPublicPage('/scoreboard', { api: answers({}) })).status, 404)
+})
+
+test('new pages render, and only known ones exist', async () => {
+  assert.match((await renderPublicPage('/filing-delays', { api })).html, /\(10%\).*does not prove a broken rule/s)
+  assert.match((await renderPublicPage('/track/politicians', { api })).html, /Capitol Trades covers both chambers for free/)
+  assert.equal((await renderPublicPage('/track/everything', { api })).status, 404)
+  assert.match((await renderPublicPage('/portfolio-check', { api: down })).html, /data-check/)
+  const compare = (await renderPublicPage('/compare', { api: down })).html
+  for (const name of ['Mercerline', 'Quiver Quantitative', 'Unusual Whales', 'Capitol Trades']) assert.ok(compare.includes(name), name)
+})
+
+test('every link on a page we write by hand goes somewhere', async () => {
+  const pages = ['/portfolio-check', '/compare', '/methodology', '/scoreboard', '/filing-delays', '/track/politicians', '/learn', '/answers']
+  for (const path of pages) {
+    const { html } = await renderPublicPage(path, { api })
+    const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))
+    for (const [, href] of html.matchAll(/href="(\/[^"#]*|#[^"]+)"/g)) {
+      if (href.startsWith('#')) assert.ok(ids.has(href.slice(1)), `${path} ${href}`)
+      else if (/^\/(track|learn|answers|compare)\//.test(href)) assert.equal((await renderPublicPage(href, { api: answers({ ...Object.fromEntries(['politician', 'insider', 'institution'].map((k) => [`/api/public/latest?kind=${k}`, { status: 200, data: data['/api/public/latest?kind=politician'] }])) }) })).status, 200, `${path} ${href}`)
+    }
+  }
+})

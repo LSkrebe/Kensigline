@@ -8,7 +8,6 @@ import { handleCompanyDossier } from "./research/company-dossier.js";
 import { tryInvestigateRoutes } from "./investigate/api.js";
 import { getCompanySnapshot } from "./core/company.js";
 import { getCompanyFullCached } from "./core/ticker-context-cache.js";
-import { buildPublicResearchEvent, buildPublicResearchIndex, buildPublicResearchTicker } from "./public/research.js";
 import { handleAnalyseModel } from "./analyse/api.js";
 import { handleResearchEvents, handleResearchRelationships, handleResearchPaper, handleResearchExplore, handleResearchFeed } from "./research/api.js";
 import { getDailyCloseBars } from "./core/bars.js";
@@ -22,7 +21,6 @@ export async function handleProductReads(req: http.IncomingMessage, res: http.Se
       try {sendJson(res,200,{ok:true,images:await lookupInvestorImages(names)});} catch {sendJson(res,503,{ok:false});}
       return true;
     }
-    case "/api/public/research": {const day=url.searchParams.get("day");sendJson(res,200,await (ticker?buildPublicResearchTicker(ticker):day?buildPublicResearchEvent(day):buildPublicResearchIndex()));return true;}
     case "/api/analyse/model": await handleAnalyseModel(res,ticker); return true;
     case "/api/research/events": await handleResearchEvents(res,ticker,40); return true;
     case "/api/research/relationships": await handleResearchRelationships(res,ticker);return true;

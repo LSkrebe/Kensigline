@@ -26,8 +26,14 @@ Whop dashboard setup:
    - Tier 3: `WHOP_PLAN_ID_T3_*` ($26.40 / $264)
    - Tier 4: `WHOP_PLAN_ID_T4_*` ($14.80 / $148)
 2. Keep any legacy plan IDs in env so existing memberships still sync.
-3. Developer → Webhooks → `https://api.mercerline.com/api/billing/webhook` with `payment.succeeded`, `membership.activated`, `membership.deactivated`.
+3. Developer → Webhooks → `https://api.mercerline.com/api/billing/webhook` with `payment.succeeded`, `payment.failed`, `membership.activated`, `membership.deactivated`, `membership.trial_ending_soon`, `membership.cancel_at_period_end_changed`.
 4. Copy API key + webhook secret + company ID (`biz_`) into server `.env`.
 5. Set `VITE_WHOP_COMPANY_ID` for the Whop pixel in frontend builds.
+
+6. Optional trial: copy the paid plans with a trial period, set the `WHOP_PLAN_ID_*_TRIAL` IDs, and make `WHOP_TRIAL_DAYS` match. A tier offers a trial only when both its monthly and yearly trial plans are set.
+
+After payment the buyer goes straight in: the server gives the browser that opened the checkout a secret, and `POST /api/billing/claim` trades it for a session. A receipt alone never signs anyone in. If the address already has a password, they sign in; everyone also gets an emailed link.
+
+Members whose payment is `past_due` keep access while Whop retries the card.
 
 PPP geo: server reads `CF-IPCountry` (Cloudflare). Country → tier map lives in `ppp.ts`. Missing tier plan IDs fall back to Tier 1 for both display and checkout. Existing subscribers are never repriced.

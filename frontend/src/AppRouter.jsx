@@ -1,14 +1,18 @@
 import { Suspense, useEffect, useState } from 'react'
 import { fetchJsonSafe } from './api.js'
 import { useAuth } from './AuthContext.jsx'
+import { AuthPageShell } from './AuthPageShell.jsx'
+import { AuthSignIn } from './AuthSignIn.jsx'
 import { isCaptureMode } from './captureMode.js'
 import { lazyWithRetry } from './lazyWithRetry.js'
 import MarketingRoutes from './MarketingRoutes.jsx'
-import { PublicMarketingRoutes, isPublicMarketingPath } from './PublicMarketingRoutes.jsx'
+import { IntroPage } from './IntroPage.jsx'
+import { SetPasswordPage } from './SetPasswordPage.jsx'
 import { SignInPage } from './SignInPage.jsx'
+import { WelcomePage } from './WelcomePage.jsx'
 import { readMarketingPath, navigateMarketing } from './marketingRoute.js'
-import { activateCheckoutSession } from './checkoutActivate.js'
-import { clearCheckoutReceiptId, peekCheckoutReceiptId } from './WhopCheckoutPanel.jsx'
+import { finishCheckout } from './checkoutActivate.js'
+import { peekCheckoutReceiptId } from './checkoutReceipt.js'
 import { captureReferralRef } from './referralRef.js'
 import { markAppReady } from './marketingShell.js'
 import { useSubscription } from './useSubscription.js'
@@ -30,7 +34,7 @@ export default function AppRouter() {
   const pricing = useBillingPricing()
   const waitlistMode = WAITLIST_BUILD || pricing.waitlist === true
   const [path, setPath] = useState(readMarketingPath)
-  const publicMarketing = isPublicMarketingPath(path)
+  const [checkoutNotice, setCheckoutNotice] = useState(null)
   const showMarketing = !LOCAL_PREVIEW && !captureMode && (waitlistMode || !configured || !user)
   const { loading: subLoading, active, refresh, gateReady } = useSubscription(
     signedIn && BILLING_GATE_ENABLED && !waitlistMode,
@@ -71,7 +75,6 @@ export default function AppRouter() {
     if (p.startsWith('/settings')) document.title = 'Settings - Mercerline'
     else if (p.startsWith('/explore/watchlist')) document.title = 'Explore - Mercerline'
     else if (p.startsWith('/explore')) document.title = 'Explore - Mercerline'
-    else document.title = 'Mercerline'
   }, [waitlistMode, captureMode, path, signedIn, active])
 
   useEffect(() => {
@@ -91,10 +94,11 @@ export default function AppRouter() {
       const receiptId = peekCheckoutReceiptId()
       void (async () => {
         if (receiptId) {
-          const result = await activateCheckoutSession(receiptId)
-          if (!result.ok || result.requiresSignIn) return
-          await refresh()
-        } else if (user) {
+          const problem = await finishCheckout(receiptId)
+          if (problem) setCheckoutNotice(problem)
+          return
+        }
+        if (user) {
           await fetchJsonSafe('/api/billing/refresh', {
             method: 'POST',
             body: {},
@@ -102,7 +106,6 @@ export default function AppRouter() {
           })
           await refresh()
         }
-        clearCheckoutReceiptId()
         cleanUrl()
       })()
     } else {
@@ -131,7 +134,8 @@ export default function AppRouter() {
     if (LOCAL_PREVIEW || !signedIn || waitlistMode || captureMode || !BILLING_GATE_ENABLED) return
     if (!gateReady || subLoading || active) return
     const p = readMarketingPath()
-    if (p !== '/sign-in') {
+    // The homepage has the plans, so someone without a membership must be able to stay on it.
+    if (!['/', '/sign-in', '/welcome', '/set-password'].includes(p)) {
       if (window.history?.replaceState) {
         window.history.replaceState(null, '', '/sign-in?reason=no_subscription')
         window.dispatchEvent(new PopStateEvent('popstate'))
@@ -142,9 +146,15 @@ export default function AppRouter() {
     }
   }, [signedIn, waitlistMode, captureMode, gateReady, subLoading, active])
 
-  if (publicMarketing && !waitlistMode) {
-    return <PublicMarketingRoutes path={path} />
+  if (checkoutNotice) {
+    return (
+      <AuthPageShell title="Payment received" lead={checkoutNotice.replace(/^Payment received[.,] */, '')}>
+        <AuthSignIn variant="intro" onSuccess={() => window.location.assign('/welcome')} />
+      </AuthPageShell>
+    )
   }
+  if (path === '/set-password') return <SetPasswordPage />
+  if (path === '/welcome' && signedIn) return <WelcomePage />
 
   // Marketing screenshots need the live terminal shell even when waitlist/billing is on.
   if ((showMarketing || (!LOCAL_PREVIEW && waitlistMode)) && !captureMode) return <MarketingRoutes />
@@ -158,7 +168,7 @@ export default function AppRouter() {
   }
 
   if (!LOCAL_PREVIEW && BILLING_GATE_ENABLED && !active && !captureMode) {
-    return <SignInPage gateReason="no_subscription" />
+    return path === '/' ? <IntroPage /> : <SignInPage gateReason="no_subscription" />
   }
 
   return (

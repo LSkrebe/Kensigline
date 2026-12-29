@@ -37,7 +37,9 @@ export function stripeConfigured(): boolean {
 export function getWhop(): WhopClient {
   const apiKey = String(process.env.WHOP_API_KEY ?? "").trim();
   if (!apiKey) throw new Error("WHOP_API_KEY is required");
-  return new WhopClient({ token: apiKey });
+  // Overridable so tests can run a full purchase against a local stub.
+  const baseUrl = String(process.env.WHOP_API_BASE ?? "").trim();
+  return new WhopClient({ token: apiKey, ...(baseUrl ? { baseUrl } : {}) });
 }
 
 export function whopCompanyId(): string | null {
@@ -79,6 +81,20 @@ export function planIdForTierPlan(tier: PricingTier, plan: string): string | nul
   return id || null;
 }
 
+/** Free-trial versions of a plan are separate Whop plans, so the trial only shows once their IDs are set. */
+export function trialPlanId(tier: PricingTier, plan: string): string | null {
+  if (plan !== "monthly" && plan !== "yearly") return null;
+  const names = planEnvNamesForTier(tier);
+  return envPlan(`${plan === "monthly" ? names.monthly : names.yearly}_TRIAL`) || null;
+}
+
+/** Days promised on the site. Must match the trial length set on the Whop plans. */
+export function trialDaysForTier(tier: PricingTier): number {
+  if (!trialPlanId(tier, "monthly") || !trialPlanId(tier, "yearly")) return 0;
+  const days = Math.floor(Number(process.env.WHOP_TRIAL_DAYS ?? 7));
+  return Number.isFinite(days) && days > 0 ? days : 7;
+}
+
 /**
  * Resolve a checkout tier: use requested tier when both plan IDs exist,
  * otherwise fall back to Tier 1 so display and charge stay aligned.
@@ -103,6 +119,9 @@ export function planIdForPlan(plan: string, tier: PricingTier = DEFAULT_PRICING_
  */
 export function planFromWhopPlanId(planId: string | null | undefined): string | null {
   if (!planId) return null;
+  const tiers: PricingTier[] = [1, 2, 3, 4];
+  if (tiers.some((tier) => trialPlanId(tier, "monthly") === planId)) return "monthly";
+  if (tiers.some((tier) => trialPlanId(tier, "yearly") === planId)) return "yearly";
   const monthly = new Set(
     [
       envPlan("WHOP_PLAN_ID_MONTHLY"),
@@ -139,6 +158,7 @@ export type PublicPricingPayload = {
   monthly_list_usd: null;
   yearly_list_usd: number;
   whop_configured: boolean;
+  trial_days: number;
 };
 
 function moneyCents(n: number): number {
@@ -163,11 +183,15 @@ export function publicPricingPayload(req?: http.IncomingMessage | null): PublicP
     monthly_list_usd: null,
     yearly_list_usd: moneyCents(prices.monthlyUsd * 12),
     whop_configured: whopConfigured(),
+    trial_days: trialDaysForTier(tier),
   };
 }
 
-/** Whop statuses that grant app access. */
-export const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing", "completed"]);
+/**
+ * Whop statuses that grant app access. `past_due` is Whop's grace period while it retries a
+ * declined renewal; cutting access then would push out people whose card merely expired.
+ */
+export const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing", "completed", "past_due"]);
 
 export function isActiveStatus(status: string | null | undefined): boolean {
   return ACTIVE_SUBSCRIPTION_STATUSES.has(String(status ?? "").toLowerCase());

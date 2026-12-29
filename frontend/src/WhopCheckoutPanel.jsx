@@ -1,18 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { WhopCheckoutEmbed } from '@whop/checkout/react'
 import { fetchJsonSafe, getBackendBase } from './api.js'
-import { activateCheckoutSession } from './checkoutActivate.js'
+import { finishCheckout } from './checkoutActivate.js'
+import { saveCheckoutClaim, saveCheckoutReceiptId } from './checkoutReceipt.js'
 import { peekReferralRef, peekVisitorId } from './referralRef.js'
 import { SkeletonStatus } from './AppSkeleton.jsx'
 
 const WHOP_ENV = import.meta.env.VITE_WHOP_ENV === 'sandbox' ? 'sandbox' : 'production'
-import {CHECKOUT_RECEIPT_KEY,peekCheckoutReceiptId,clearCheckoutReceiptId} from './checkoutReceipt.js'
-export {peekCheckoutReceiptId,clearCheckoutReceiptId} from './checkoutReceipt.js'
 
 export function WhopCheckoutPanel({
   selectedPlan,
   userEmail = null,
-  onComplete = null,
   onError = null,
   onBusyChange = null,
   startLabel = 'Continue to payment',
@@ -21,6 +19,7 @@ export function WhopCheckoutPanel({
   const [sessionId, setSessionId] = useState(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [paid, setPaid] = useState(false)
   const autoStartedRef = useRef(false)
 
   useEffect(() => {
@@ -57,6 +56,7 @@ export function WhopCheckoutPanel({
     })
     setBusy(false)
     if (res.ok && res.data?.sessionId) {
+      saveCheckoutClaim(res.data.claimToken)
       setSessionId(res.data.sessionId)
       return
     }
@@ -85,28 +85,17 @@ export function WhopCheckoutPanel({
     void startCheckout()
   }, [autoStart, selectedPlan, startCheckout])
 
-  const handleComplete = useCallback(
-    (_planId, receiptId) => {
-      if (receiptId) {
-        try {
-          sessionStorage.setItem(CHECKOUT_RECEIPT_KEY, receiptId)
-        } catch {
-          /* ignore */
-        }
-        void activateCheckoutSession(receiptId).then((result) => {
-          if (!result.ok) {
-            const msg = 'Payment received — finishing setup. Refresh if access does not open.'
-            setErr(msg)
-            onError?.(msg)
-          }
-          onComplete?.(receiptId, result)
-        })
-        return
-      }
-      onComplete?.(receiptId)
-    },
-    [onComplete, onError],
-  )
+  const handleComplete = useCallback((_planId, receiptId) => {
+    setPaid(true)
+    if (!receiptId) {
+      setErr('Payment received. We emailed a link to open your account.')
+      return
+    }
+    saveCheckoutReceiptId(receiptId)
+    void finishCheckout(receiptId).then((problem) => {
+      if (problem) setErr(problem)
+    })
+  }, [])
 
   if (!sessionId) {
     if (autoStart) {
@@ -133,6 +122,14 @@ export function WhopCheckoutPanel({
           </p>
         ) : null}
       </div>
+    )
+  }
+
+  if (paid) {
+    return (
+      <p className="lpSectionLead" role="status">
+        {err || 'Payment received. Opening your account…'}
+      </p>
     )
   }
 

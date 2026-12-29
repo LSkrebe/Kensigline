@@ -26,6 +26,7 @@ test('partial sales without owner labels preserve every source ticker',()=>{
  assert.equal(r.transactions.length,10);
  assert.deepEqual(r.transactions.map(t=>t.ticker),['ANET','T','AVGO','CHDN','DOV','HD','MRVL','PYPL','CRM','VRSN']);
  assert.ok(r.transactions.every(t=>t.transaction_type==='S'));
+ assert.ok(r.transactions.some(t=>/^Sale \(Partial\)/.test(t.description??'')),'a trimmed position is not stored as a full sale');
  assert.equal(r.filed_at,'2025-08-11');
 });
 test('asset codes and account labels are never borrowed as tickers',()=>{

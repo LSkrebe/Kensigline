@@ -1,7 +1,11 @@
 import type http from "node:http";
 import { unwrapWebhook } from "@whop/sdk/helpers";
 
-import { syncFromWhopMembership, type WhopMembershipLike } from "./store.js";
+import { isActiveStatus } from "./config.js";
+import { normalizeMembership } from "./membership-shape.js";
+import { getBillingByWhopMembershipId, syncFromWhopMembership } from "./store.js";
+import { recordBillingEvent } from "../lifecycle/billing-events.js";
+import { sendPaymentFailedEmail, sendTrialEndingEmail } from "../lifecycle/billing-emails.js";
 import { createWebhookDeliveryProcessor } from './webhook-delivery.js';
 
 const processDelivery = createWebhookDeliveryProcessor();
@@ -49,12 +53,6 @@ export async function handleBillingWebhook(req: http.IncomingMessage, res: http.
   }
 }
 
-function asMembership(data: Record<string, unknown> | undefined): WhopMembershipLike | null {
-  if (!data || typeof data !== "object") return null;
-  if (typeof data.id !== "string") return null;
-  return data as WhopMembershipLike;
-}
-
 function metaUserId(data: Record<string, unknown> | undefined): string | null {
   const meta = data?.metadata;
   if (!meta || typeof meta !== "object") return null;
@@ -68,28 +66,67 @@ async function dispatchWhopEvent(event: WhopWebhookEvent) {
 
   switch (type) {
     case "payment.succeeded": {
-      const userId = metaUserId(data);
-      const membership = asMembership(data?.membership as Record<string, unknown> | undefined);
-      if (membership) {
-        await syncFromWhopMembership(membership, userId);
+      const membership = normalizeMembership(data?.membership, data);
+      if (!membership) return;
+      const known = metaUserId(data) || membership.user?.email || (await getBillingByWhopMembershipId(membership.id!));
+      if (!known || !membership.plan?.id || !isActiveStatus(membership.status)) {
+        // membership.activated carries the rest; failing here would only make Whop retry the same payload.
+        console.info("[billing] payment.succeeded left to membership event", membership.id);
         return;
       }
-      if (data && typeof data.membership_id === "string") {
-        // Payment-only payload — refresh will pick up membership on next status poll.
-        console.info("[billing] payment.succeeded", data.membership_id, userId ?? "no_user_hint");
+      await syncFromWhopMembership(membership, metaUserId(data));
+      return;
+    }
+    case "payment.failed": {
+      const membershipId = normalizeMembership(data?.membership)?.id;
+      const row = membershipId ? await getBillingByWhopMembershipId(membershipId) : null;
+      // Declined first purchases have no membership here yet. The checkout already shows that error.
+      if (!row || !membershipId || !isActiveStatus(row.status)) return;
+      const paymentId = String(data?.id ?? "");
+      const isNew = await recordBillingEvent({
+        membershipId,
+        kind: "payment_failed",
+        occurrence: paymentId,
+        userId: row.user_id,
+        email: row.email,
+        plan: row.plan,
+      });
+      if (isNew) await sendPaymentFailedEmail({ email: row.email, membershipId, manageUrl: row.manage_url }, paymentId);
+      return;
+    }
+    case "membership.trial_ending_soon": {
+      const membership = normalizeMembership(data);
+      const row = membership ? await getBillingByWhopMembershipId(membership.id!) : null;
+      if (!row || !membership) return;
+      await sendTrialEndingEmail(
+        { email: row.email, membershipId: membership.id!, manageUrl: row.manage_url },
+        membership.renewal_period_end ?? row.current_period_end,
+      );
+      return;
+    }
+    case "membership.cancel_at_period_end_changed": {
+      const membershipId = normalizeMembership(data)?.id;
+      const row = membershipId ? await getBillingByWhopMembershipId(membershipId) : null;
+      if (row && membershipId && data?.cancel_at_period_end === true) {
+        await recordBillingEvent({
+          membershipId,
+          kind: "cancel_scheduled",
+          occurrence: String(row.current_period_end ?? ""),
+          userId: row.user_id,
+          email: row.email,
+          plan: row.plan,
+        });
       }
-      break;
+      return;
     }
     case "membership.activated":
     case "membership.deactivated":
     case "membership.updated": {
-      const membership = asMembership(data);
-      if (membership) {
-        await syncFromWhopMembership(membership, metaUserId(data));
-      }
-      break;
+      const membership = normalizeMembership(data);
+      if (membership) await syncFromWhopMembership(membership, metaUserId(data));
+      return;
     }
     default:
-      break;
+      return;
   }
 }

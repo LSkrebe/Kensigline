@@ -57,20 +57,20 @@ function scoreRow(row, range = INTRO_PERF_RANGE) {
   return safeRet * 100 + pop * 0.02
 }
 
-/** One featured face per world - popular names with solid yearly returns. */
+/** The investor with the best one-year return in each group. */
 export function selectIntroTogether(rows, range = INTRO_PERF_RANGE) {
   return TOGETHER_MODES.map((mode) => {
     const candidates = (rows ?? []).filter((row) => modeKey(row) === mode && explorePerformerReturn(row, range) != null)
     if (!candidates.length) return null
-    return [...candidates].sort((a, b) => scoreRow(b, range) - scoreRow(a, range) || String(a.name).localeCompare(String(b.name)))[0]
+    return [...candidates].sort((a, b) => explorePerformerReturn(b, range) - explorePerformerReturn(a, range) || String(a.name).localeCompare(String(b.name)))[0]
   }).filter(Boolean)
 }
 
-/** Top yearly performers, popularity-weighted so familiar names stay near the top. */
+/** Best one-year returns first. */
 export function selectIntroLeaders(rows, limit = 6, range = INTRO_PERF_RANGE) {
   const people = (rows ?? []).filter((row) => explorePerformerReturn(row, range) != null)
   return [...people]
-    .sort((a, b) => scoreRow(b, range) - scoreRow(a, range) || String(a.name).localeCompare(String(b.name)))
+    .sort((a, b) => explorePerformerReturn(b, range) - explorePerformerReturn(a, range) || String(a.name).localeCompare(String(b.name)))
     .slice(0, limit)
 }
 

@@ -184,6 +184,7 @@ export function SubscribePage() {
         <section className="lpShot" aria-label="Investors directory preview">
           <div className="lpShotFrame">
             <IntroTerminalPreview shot="investorsDirectory" staticResearch />
+            <p className="lpShotNote">Example screen with sample numbers</p>
           </div>
         </section>
 

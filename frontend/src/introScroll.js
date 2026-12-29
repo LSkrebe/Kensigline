@@ -15,7 +15,3 @@ export function scrollIntroToSection(sectionId, e) {
   scroller.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'instant' : 'smooth' })
   if (window.history?.pushState) window.history.pushState(null, '', `#${sectionId}`)
 }
-
-export function scrollIntroToPricing(e) {
-  scrollIntroToSection('pricing', e)
-}

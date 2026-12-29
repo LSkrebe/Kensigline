@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { isRetiredProductPath } from './src/retiredProductPaths.js'
+import { addLatestToHome, renderPublicPage, renderSitemap } from './src/public-pages/render.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -20,6 +21,44 @@ export default defineConfig(({ mode }) => {
     envDir: repoRoot,
     plugins: [
       react(),
+      {
+        // The same pages the Cloudflare worker serves, for local development.
+        name: 'public-pages',
+        configureServer(server) {
+          const api = async (path) => {
+            const res = await fetch(new URL(path, apiBase))
+            return { status: res.status, data: await res.json().catch(() => null) }
+          }
+          server.middlewares.use(async (req, res, next) => {
+            if (req.method !== 'GET') return next()
+            const { pathname, search } = new URL(req.url ?? '/', 'http://localhost')
+            try {
+              if (pathname === '/sitemap.xml') {
+                res.setHeader('content-type', 'application/xml; charset=utf-8')
+                return res.end(await renderSitemap(api))
+              }
+              const page = await renderPublicPage(pathname, { api, clientSrc: '/src/public-pages/client.js' })
+              if (!page) return next()
+              res.statusCode = page.status
+              if (page.location) {
+                res.setHeader('Location', page.location + search)
+                return res.end()
+              }
+              res.setHeader('content-type', 'text/html; charset=utf-8')
+              return res.end(page.html)
+            } catch (err) {
+              return next(err)
+            }
+          })
+        },
+        async transformIndexHtml(html, ctx) {
+          if (!ctx.server) return html
+          return addLatestToHome(html, async (path) => {
+            const res = await fetch(new URL(path, apiBase))
+            return { status: res.status, data: await res.json().catch(() => null) }
+          })
+        },
+      },
       {
         name: 'retired-product-paths',
         configureServer(server) {
@@ -62,6 +101,16 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': { target: apiBase, changeOrigin: true },
         '/health': { target: apiBase, changeOrigin: true },
+      },
+    },
+    build: {
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          pages: path.resolve(__dirname, 'src/public-pages/client.js'),
+        },
+        // Public pages are HTML strings, so their script needs a name that does not change between builds.
+        output: { entryFileNames: (chunk) => (chunk.name === 'pages' ? 'pages.js' : 'assets/[name]-[hash].js') },
       },
     },
     define: {

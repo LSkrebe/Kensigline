@@ -1,37 +1,27 @@
 User-agent: *
 Allow: /
-Allow: /learn
-Allow: /learn/
-Allow: /research
-Allow: /research/
-Allow: /companies/
-Allow: /og-image.png
-Allow: /llms.txt
-Allow: /sitemap.xml
+Disallow: /api/
+Allow: /api/public/card.png
 Disallow: /explore
-Disallow: /explore/
 Disallow: /settings
-Disallow: /settings/
-Disallow: /macro
-Disallow: /macro/
 Disallow: /subscribe
 
+# These read pages to answer people's questions, so they get the same access as search engines.
 User-agent: GPTBot
-Allow: /
-
+User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-
+User-agent: Claude-SearchBot
+User-agent: Claude-User
 User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
 Allow: /
+Disallow: /api/
+Allow: /api/public/card.png
+Disallow: /explore
+Disallow: /settings
+Disallow: /subscribe
 
 Sitemap: https://mercerline.com/sitemap.xml

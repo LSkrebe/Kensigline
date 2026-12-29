@@ -120,7 +120,7 @@ export function parseHousePtrPdfText(pdfText: string, pdfUrl: string): ParsedHou
 
   // Modern electronic rows: ... (TICKER) [ST] P 07/24/2026 07/24/2026 $1,001 - $15,000
   const modernPattern =
-    /\[([A-Z]{2,4})\]\s*([PSE])\s*(?:\(\s*partial\s*\))?\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s+(\$[\d,]+(?:\.\d{2})?\s*-\s*\$?[\d,]+(?:\.\d{2})?)/g;
+    /\[([A-Z]{2,4})\]\s*([PSE])\s*(\(\s*partial\s*\))?\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s+(\$[\d,]+(?:\.\d{2})?\s*-\s*\$?[\d,]+(?:\.\d{2})?)/g;
   let previousEnd = 0;
   for (const match of flat.matchAll(modernPattern)) {
     const start = match.index ?? 0;
@@ -144,10 +144,11 @@ export function parseHousePtrPdfText(pdfText: string, pdfUrl: string): ParsedHou
       ticker,
       asset_type: assetType,
       transaction_type: match[2]!,
-      transaction_date: parseUsDateToIso(match[3]!),
-      notification_date: parseUsDateToIso(match[4]!),
-      amount_range: normalizeAmountRange(match[5]!),
-      description,
+      transaction_date: parseUsDateToIso(match[4]!),
+      notification_date: parseUsDateToIso(match[5]!),
+      amount_range: normalizeAmountRange(match[6]!),
+      // Same wording as Senate reports. Without it a trimmed position looks like a full sale.
+      description: match[3] ? ["Sale (Partial)", description].filter(Boolean).join(": ") : description,
     });
     previousEnd = end;
   }

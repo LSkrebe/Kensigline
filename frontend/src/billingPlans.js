@@ -44,7 +44,9 @@ export function pricingFromApi(data) {
   const monthlyUsd = Number(data?.monthly_usd)
   const yearlyUsd = Number(data?.yearly_usd)
   const tier = Number(data?.tier)
+  const trialDays = Number(data?.trial_days)
   return buildPricing({
+    trialDays: Number.isInteger(trialDays) && trialDays > 0 ? trialDays : 0,
     waitlist,
     tier: tier === 1 || tier === 2 || tier === 3 || tier === 4 ? tier : 1,
     country: typeof data?.country === 'string' ? data.country : null,
@@ -64,6 +66,7 @@ export function buildPricing({
   yearlyUsd,
   monthlyListUsd,
   yearlyListUsd,
+  trialDays = 0,
 } = {}) {
   const monthly = monthlyUsd ?? STANDARD_MONTHLY_USD
   const yearly = yearlyUsd ?? STANDARD_YEARLY_USD
@@ -103,6 +106,8 @@ export function buildPricing({
     monthlyListUsd: monthlyList,
     yearlyListUsd: yearlyList,
     yearlySaveUsd: yearlySave,
+    /** 0 unless trial plans are set up on the server. */
+    trialDays,
     plans,
   }
 }

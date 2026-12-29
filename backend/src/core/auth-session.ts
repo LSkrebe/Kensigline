@@ -10,6 +10,14 @@ export type AuthUser = { sub: string; email: string | null; billingExempt: boole
 const ISSUER = "mercerline";
 const AUDIENCE = "authenticated";
 
+type SessionCheck = (userId: string, issuedAtSeconds: number) => Promise<boolean>;
+let sessionCheck: SessionCheck | null = null;
+
+/** Lets the user store reject sessions issued before a password change. Kept as a hook so this file stays free of the database. */
+export function registerSessionCheck(check: SessionCheck | null): void {
+  sessionCheck = check;
+}
+
 export function authSecret(): string {
   return String(process.env.AUTH_SECRET ?? "").trim();
 }
@@ -87,6 +95,7 @@ export async function verifyAccessToken(token: string): Promise<AuthUser | null>
     });
     const sub = String(payload.sub ?? "");
     if (!sub) return null;
+    if (sessionCheck && !(await sessionCheck(sub, Number(payload.iat ?? 0)))) return null;
     const email = payload.email != null ? String(payload.email) : null;
     const meta = payload.app_metadata;
     let billingExempt = false;

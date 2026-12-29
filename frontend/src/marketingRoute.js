@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { matchPublicPage } from './public-pages/routes.js'
 
 export function normalizeMarketingPath(pathname = '/') {
   const raw = String(pathname || '/').replace(/\/$/, '')
@@ -27,6 +28,11 @@ export function navigateMarketing(path) {
   if (typeof window === 'undefined') return
   const next = path.startsWith('/') ? path : `/${path}`
   const url = new URL(next, window.location.origin)
+  // Investor, stock, learn and similar pages are plain HTML from the server, not part of this app.
+  if (matchPublicPage(url.pathname)) {
+    window.location.assign(url.href)
+    return
+  }
   const samePath = normalizeMarketingPath(window.location.pathname) === normalizeMarketingPath(url.pathname)
   const sameHash = window.location.hash === url.hash
   if (samePath && sameHash) return

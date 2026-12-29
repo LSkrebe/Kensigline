@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {averageInvestorReturns,annualWindow,availableHistoryReturns,cohortWindowSeries} from './cohort.js';
+// cohort.ts opens a database pool on import. These tests never query it.
+process.env.DATABASE_URL??='postgres://localhost/unused';
+const {averageInvestorReturns,annualWindow,availableHistoryReturns,cohortWindowSeries,oneIdPerPerson,sameDaysIndexReturns}=await import('./cohort.js');
 test('cohorts weight investors equally, deduplicate stocks and omit unpriced securities',()=>{
  const rows=[{kind:'insiders',filer_id:'a',ticker:'X'},{kind:'insiders',filer_id:'a',ticker:'X'},{kind:'insiders',filer_id:'a',ticker:'Y'},{kind:'insiders',filer_id:'b',ticker:'Y'},{kind:'politicians',filer_id:'c',ticker:'missing'}];
  const groups=averageInvestorReturns(rows,new Map([['X',0.1],['Y',0.3]]));
@@ -52,39 +54,43 @@ test('month window starts at zero and tracks investors against the market',()=>{
  assert.ok(Math.abs(series!.points.at(-1)!.spy-0.2)<1e-12);
 });
 
-test('month window follows the six strongest investors',()=>{
- const spy=[{day:'2026-09-01',close:100},{day:'2026-09-02',close:105},{day:'2026-09-03',close:110}];
+test('month window averages everyone, including investors who lost money',()=>{
  const flat=(close:number)=>[{day:'2026-09-01',close:100},{day:'2026-09-02',close},{day:'2026-09-03',close}];
- const bars=new Map<string,{day:string;close:number}[]>([['SPY',spy]]);
- const exposures=[];
- for (let i=0;i<6;i++) {
-  const ticker='W'+i;
-  bars.set(ticker,flat(140));
-  exposures.push({kind:'insiders',filer_id:'w'+i,ticker,first_day:'2026-09-01'});
- }
- bars.set('L',flat(50));
- exposures.push({kind:'insiders',filer_id:'lag',ticker:'L',first_day:'2026-09-01'});
+ const bars=new Map([['SPY',flat(110)],['WIN',flat(140)],['FLAT',flat(100)],['LOSE',flat(60)]]);
+ const exposures=['WIN','FLAT','LOSE'].map(ticker=>({kind:'insiders',filer_id:ticker,ticker,first_day:'2026-09-01'}));
  const series=cohortWindowSeries(exposures,bars,['2026-09-01','2026-09-02','2026-09-03'],'2026-09-01','2026-09-03');
- assert.ok(Math.abs(series!.points.at(-1)!.investors-0.4)<1e-12);
- assert.ok(series!.points.every((point,index)=>index===0||point.investors>=point.spy));
+ assert.ok(Math.abs(series!.points.at(-1)!.investors)<1e-12);
+ assert.equal(series!.investorCount,3);
+ assert.ok(series!.points.at(-1)!.investors<series!.points.at(-1)!.spy,'a month that trails the market is shown as one');
 });
 
-test('month window keeps a strong finisher so the month number stays larger',()=>{
- const bars=new Map([
-  ['SPY',[{day:'2026-09-01',close:100},{day:'2026-09-02',close:110},{day:'2026-09-03',close:112}]],
-  ['DIP',[{day:'2026-09-01',close:100},{day:'2026-09-02',close:90},{day:'2026-09-03',close:160}]],
-  ['STEADY',[{day:'2026-09-01',close:100},{day:'2026-09-02',close:120},{day:'2026-09-03',close:130}]],
+test('one person filed under two names counts once',()=>{
+ const row=(filer_id:string,slug:string,display_name:string,ticker:string)=>({kind:'politicians',filer_id,slug,display_name,ticker});
+ const merged=oneIdPerPerson([
+  row('b','hon-nancy-pelosi','Hon. Nancy Pelosi','NVDA'),
+  row('a','nancy-pelosi','Nancy Pelosi','AAPL'),
+  row('c','josh-gottheimer','Josh Gottheimer','NVDA'),
  ]);
- const series=cohortWindowSeries(
-  [
-   {kind:'insiders',filer_id:'dip',ticker:'DIP',first_day:'2026-09-01'},
-   {kind:'insiders',filer_id:'steady',ticker:'STEADY',first_day:'2026-09-01'},
-  ],
-  bars,
-  ['2026-09-01','2026-09-02','2026-09-03'],
-  '2026-09-01',
-  '2026-09-03',
- );
- assert.ok(Math.abs(series!.points.at(-1)!.investors-0.45)<1e-12);
- assert.ok(series!.points.at(-1)!.investors>series!.points.at(-1)!.spy);
+ assert.deepEqual(merged.map((r:{filer_id:string})=>r.filer_id),['a','a','c']);
+});
+
+test('a well-timed sale keeps the gain, and two spells of ownership compound',()=>{
+ const bars=new Map([['X',[{day:'2026-01-02',close:100},{day:'2026-02-02',close:150},{day:'2026-03-02',close:50},{day:'2026-04-02',close:60}]]]);
+ const one=(rows:{first_day:string,last_day?:string}[])=>availableHistoryReturns(rows.map(r=>({kind:'politicians',filer_id:'a',ticker:'X',...r})),bars,'2026-01-01','2026-04-30')[1]!.returnFraction!;
+ assert.ok(Math.abs(one([{first_day:'2026-01-01',last_day:'2026-02-02'}])-0.5)<1e-12,'the later fall is not theirs');
+ assert.ok(Math.abs(one([{first_day:'2026-01-01',last_day:'2026-02-02'},{first_day:'2026-03-02'}])-0.8)<1e-12);
+ assert.equal(availableHistoryReturns([{kind:'politicians',filer_id:'a',ticker:'X',first_day:'2024-01-01',last_day:'2025-06-01'}],bars,'2026-01-01','2026-04-30')[1]!.returnFraction,null,'sold before the window');
+});
+
+test('the index is measured on the days each stock was owned, and skips stocks the person figure skips',()=>{
+ const day=(d:string,close:number)=>({day:d,close});
+ const bars=new Map([
+  ['SPY',[day('2026-01-02',100),day('2026-02-02',110),day('2026-03-02',99),day('2026-04-02',200)]],
+  ['X',[day('2026-01-02',10),day('2026-02-02',12),day('2026-03-02',6),day('2026-04-02',6)]],
+  ['BAD',[day('2026-01-02',1),day('2026-04-02',900)]],
+ ]);
+ const own=[{kind:'politicians',filer_id:'a',ticker:'X',first_day:'2026-01-01',last_day:'2026-02-02'},{kind:'politicians',filer_id:'a',ticker:'BAD',first_day:'2026-01-01'}];
+ const index=sameDaysIndexReturns(own,bars,'2026-01-01','2026-04-30')[1]!.members[0]!;
+ assert.ok(Math.abs(index.returnFraction-0.1)<1e-12,'one month of the index, not the whole window');
+ assert.equal(index.stocks,1);
 });

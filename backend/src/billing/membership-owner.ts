@@ -1,4 +1,7 @@
-/** A receipt identifier is not proof of account ownership. */
+/**
+ * A receipt identifier is not proof of account ownership.
+ * Pass `email` only when the mailbox was verified: anyone can sign up with someone else's address.
+ */
 export function membershipBelongsToUser(
   membership: { metadata?: Record<string, unknown> | null; user?: { email?: string | null } | null },
   user: { sub: string; email: string | null },

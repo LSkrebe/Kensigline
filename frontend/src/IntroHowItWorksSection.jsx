@@ -31,6 +31,7 @@ export function IntroHowItWorksSection() {
             </li>
           ))}
         </ol>
+        <p className="lpShotNote">Example screens with sample numbers</p>
         {narrow ? (
           <IntroCarouselNav
             count={steps.length}

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { fetchExplorePerformance } from './exploreApi.js'
-import { ORIGIN_STORY } from './marketingContent.js'
 import { formatSignedPct, IntroStoryDiagram, IntroStoryLegend } from './IntroStoryChart.jsx'
 import { IntroReveal } from './IntroReveal.jsx'
 
@@ -12,7 +11,9 @@ function loadWindow() {
   windowPromise = fetchExplorePerformance(true)
     .then((data) => {
       const points = data?.window?.points
-      windowCache = Array.isArray(points) && points.length >= 2 ? points : null
+      const investorCount = Number(data?.window?.investorCount)
+      // An older snapshot averaged three winners picked afterwards. Never show that as everyone's result.
+      windowCache = Array.isArray(points) && points.length >= 2 && investorCount > 3 ? { points, investorCount } : null
       return windowCache
     })
     .catch(() => {
@@ -22,34 +23,40 @@ function loadWindow() {
   return windowPromise
 }
 
-/** Past-month investors vs the S&P. Same cohort snapshot the leaderboard reads. */
+/** The past month for every tracked investor on average, next to the S&P 500, whichever is ahead. */
 export function IntroStorySection() {
-  const [points, setPoints] = useState(windowCache)
+  const [data, setData] = useState(windowCache)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     if (windowCache) {
-      setPoints(windowCache)
+      setData(windowCache)
       return undefined
     }
     void loadWindow().then((next) => {
-      if (!cancelled) setPoints(next)
+      if (cancelled) return
+      setData(next)
+      setFailed(!next)
     })
     return () => {
       cancelled = true
     }
   }, [])
 
+  if (failed) return null
+
+  const points = data?.points
   const last = points?.[points.length - 1]
   const move = formatSignedPct(last?.investors)
   const market = formatSignedPct(last?.spy)
-  const title = move ? `${move} this past month` : null
+  const title = move && market ? `${move} against ${market}` : null
 
   return (
-    <section id="story" className="lpStory" aria-labelledby={title ? 'lp-story-title' : undefined} aria-label={title ? undefined : ORIGIN_STORY.kicker}>
+    <section id="story" className="lpStory" aria-labelledby={title ? 'lp-story-title' : undefined} aria-label={title ? undefined : 'The past month'}>
       <IntroReveal revealKey="story-head" className="lpSectionHead lpSectionHead--center">
-        <p className="lpEyebrow">{ORIGIN_STORY.kicker}</p>
-        <h2 id="lp-story-title" className={title ? 'lpSectionTitle lpSectionTitle--up' : 'lpSectionTitle'}>
+        <p className="lpEyebrow">The past month</p>
+        <h2 id="lp-story-title" className={last?.investors > 0 ? 'lpSectionTitle lpSectionTitle--up' : 'lpSectionTitle'}>
           {title ?? <span className="lpStoryPlaceholderBar lpStoryPlaceholderBar--title" aria-hidden="true" />}
         </h2>
         {move && market ? (
@@ -64,6 +71,12 @@ export function IntroStorySection() {
 
       <IntroReveal revealKey="story-chart" delay={80}>
         <IntroStoryDiagram points={points} />
+        {data ? (
+          <p className="lpFinePrint">
+            Average of all {data.investorCount} tracked investors with a priced stock, including those who lost to the market. Not
+            anyone’s real account. <a href="/methodology">How we measure this</a>
+          </p>
+        ) : null}
       </IntroReveal>
     </section>
   )
