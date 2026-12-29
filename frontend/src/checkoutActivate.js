@@ -12,16 +12,15 @@ const WAIT_MS = 1500
  * @returns {Promise<{ ok: boolean, session?: object, next?: 'sign_in' | 'check_email', emailHint?: string, error?: string }>}
  */
 async function activateCheckoutSession(receiptId) {
-  const id = String(receiptId ?? '').trim()
-  if (!id) return { ok: false, error: 'missing_receipt' }
+  const receipt = receiptId ? { receiptId } : {}
   const session = readStoredSession()
   const claimToken = peekCheckoutClaim()
   if (!session && !claimToken) return { ok: true, next: 'sign_in' }
 
   for (let attempt = 0; attempt < TRIES; attempt++) {
     const res = session
-      ? await fetchJsonSafe('/api/billing/activate', { method: 'POST', body: { receiptId: id }, timeoutMs: 25000 })
-      : await fetchJsonSafe('/api/billing/claim', { method: 'POST', body: { claimToken, receiptId: id }, timeoutMs: 25000 })
+      ? await fetchJsonSafe('/api/billing/activate', { method: 'POST', body: receipt, timeoutMs: 25000 })
+      : await fetchJsonSafe('/api/billing/claim', { method: 'POST', body: { claimToken, ...receipt }, timeoutMs: 25000 })
     if (res.ok && res.data?.active) {
       if (session) {
         clearBillingCache(session.user.id)

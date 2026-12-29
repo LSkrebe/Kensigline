@@ -2,6 +2,7 @@ import { db } from "../core/db.js";
 import { ensureUserForPurchase, findUserById } from "../core/auth-users.js";
 import { sendAuthLink } from "../core/auth-links.js";
 import { recordBillingEvent, transitionKind } from "../lifecycle/billing-events.js";
+import { identifyBuyer } from "./buyer.js";
 import { isActiveStatus, planFromWhopPlanId } from "./config.js";
 import { ensureAlertPreferences } from "../alerts/store.js";
 
@@ -76,6 +77,11 @@ export async function getBillingByWhopMembershipId(membershipId: string): Promis
   return db.oneApi<BillingRow>(`${BILLING_SELECT} WHERE whop_membership_id = $1`, [membershipId], 4_000);
 }
 
+/** The purchase made from the browser that holds this secret, once Whop has told us about it. */
+export async function getBillingByClaimHash(claimHash: string): Promise<BillingRow | null> {
+  return db.oneApi<BillingRow>(`${BILLING_SELECT} WHERE purchase_claim_hash = $1`, [claimHash], 4_000);
+}
+
 function unixToIso(value: unknown): string | null {
   if (value == null) return null;
   const n = Number(value);
@@ -97,6 +103,7 @@ export type WhopMembershipLike = {
   id?: string | null;
   status?: string | null;
   metadata?: Record<string, unknown> | null;
+  checkout_id?: string | null;
   manage_url?: string | null;
   renewal_period_end?: string | null;
   plan?: { id?: string | null } | null;
@@ -105,24 +112,22 @@ export type WhopMembershipLike = {
 
 /** Returns the account the membership belongs to. */
 export async function syncFromWhopMembership(
-  membership: WhopMembershipLike,
+  raw: WhopMembershipLike,
   userIdHint?: string | null,
 ): Promise<string | null> {
-  const membershipId = String(membership?.id ?? "").trim();
+  const membershipId = String(raw?.id ?? "").trim();
   if (!membershipId) {
     console.warn("[billing] sync membership: missing id");
     return null;
   }
 
-  if (!planFromWhopPlanId(membership.plan?.id)) {
+  if (!planFromWhopPlanId(raw.plan?.id)) {
     throw new Error('unrecognized_membership_plan');
   }
+  const knownUserId = userIdHint || (await getBillingByWhopMembershipId(membershipId))?.user_id || null;
+  const membership = knownUserId ? raw : await identifyBuyer(raw);
   const meta = membership.metadata ?? null;
-  let userId =
-    userIdHint ||
-    metaString(meta, "supabase_user_id") ||
-    (await getBillingByWhopMembershipId(membershipId))?.user_id ||
-    null;
+  let userId = userIdHint || metaString(meta, "supabase_user_id") || knownUserId;
 
   const email = membership.user?.email?.trim().toLowerCase() ?? null;
   if (!userId && email) {
@@ -162,9 +167,9 @@ export async function syncFromWhopMembership(
     `
     INSERT INTO billing_accounts (
       user_id, email, whop_membership_id, whop_user_id, referral_ref, manage_url,
-      status, plan, price_id, current_period_end, updated_at
+      status, plan, price_id, current_period_end, purchase_claim_hash, updated_at
     )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::timestamptz, now())
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::timestamptz, $11, now())
     ON CONFLICT (user_id) DO UPDATE SET
       email = COALESCE(EXCLUDED.email, billing_accounts.email),
       whop_membership_id = EXCLUDED.whop_membership_id,
@@ -175,9 +180,13 @@ export async function syncFromWhopMembership(
       plan = COALESCE(EXCLUDED.plan, billing_accounts.plan),
       price_id = EXCLUDED.price_id,
       current_period_end = COALESCE(EXCLUDED.current_period_end, billing_accounts.current_period_end),
+      purchase_claim_hash = COALESCE(EXCLUDED.purchase_claim_hash, billing_accounts.purchase_claim_hash),
       updated_at = now()
     `,
-    [userId, email, membershipId, whopUserId, referralRef, manageUrl, status, plan, planId, periodEnd],
+    [
+      userId, email, membershipId, whopUserId, referralRef, manageUrl, status, plan, planId, periodEnd,
+      metaString(meta, "purchase_token"),
+    ],
   );
   invalidateBillingAccessCache(userId);
 

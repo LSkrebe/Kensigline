@@ -91,6 +91,45 @@ test("a new buyer gets straight in, then sets a password", opts, async () => {
   assert.equal((await api.call("POST", "/login", { email, password: "correct horse" })).status, 200);
 });
 
+test("a free trial opens the account without a receipt, even when Whop leaves out who bought it", opts, async () => {
+  const email = fresh("trial");
+  const res = await api.call("POST", "/checkout", { plan: "monthly" });
+  const { claimToken, sessionId, url } = res.data;
+  assert.equal(url, `https://whop.com/checkout/${sessionId}/`);
+  const early = await api.call("POST", "/claim", { claimToken });
+  assert.equal(early.status, 202, "still waiting for Whop");
+
+  // No payment, no email and none of our data: only the buyer's Whop id and the checkout it came from.
+  const id = `mem_trial_${++n}`;
+  stubs.members.push({ id: "mber_1", email, user: { id: `user_${id}` } });
+  const { normalizeMembership } = await import("../billing/membership-shape.js");
+  await sync(
+    normalizeMembership({ id, status: "trialing", plan_id: "plan_month", user_id: `user_${id}`, metadata: {}, checkout_configuration_id: sessionId })!,
+  );
+
+  assert.equal((await api.call("POST", "/claim", { claimToken: "guess" })).status, 202, "a wrong secret finds nothing");
+  const claim = await api.call("POST", "/claim", { claimToken });
+  assert.equal(claim.status, 200, claim.text);
+  assert.equal(claim.data.user.email, email);
+  assert.equal((await api.call("GET", "/status", undefined, claim.data.access_token)).data.active, true);
+  assert.equal((await api.call("POST", "/claim", { claimToken })).data.access_token, undefined, "works once");
+});
+
+test("a signed-in trial lands on that account, whatever email they paid with", opts, async () => {
+  const signup = await api.call("POST", "/signup", { email: fresh("signedin"), password: "some password" });
+  const token = signup.data.access_token;
+  const { sessionId } = (await api.call("POST", "/checkout", { plan: "monthly" }, token)).data;
+  assert.equal((await api.call("POST", "/activate", {}, token)).data.active, false);
+  await sync({
+    id: `mem_signed_${++n}`,
+    status: "trialing",
+    plan: { id: "plan_month" },
+    user: { id: "u", email: "other@example.com" },
+    checkout_id: sessionId,
+  });
+  assert.equal((await api.call("GET", "/status", undefined, token)).data.active, true);
+});
+
 test("a receipt without this browser's secret opens nothing", opts, async () => {
   const { metadata } = await checkout();
   const { receiptId } = pay(fresh("victim"), metadata);

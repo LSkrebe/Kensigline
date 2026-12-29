@@ -1,39 +1,41 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { WhopCheckoutEmbed } from '@whop/checkout/react'
 import { fetchJsonSafe, getBackendBase } from './api.js'
-import { finishCheckout } from './checkoutActivate.js'
-import { saveCheckoutClaim, saveCheckoutReceiptId } from './checkoutReceipt.js'
+import { saveCheckoutClaim } from './checkoutReceipt.js'
 import { peekReferralRef, peekVisitorId } from './referralRef.js'
-import { SkeletonStatus } from './AppSkeleton.jsx'
 
-const WHOP_ENV = import.meta.env.VITE_WHOP_ENV === 'sandbox' ? 'sandbox' : 'production'
-
+/**
+ * Sends the buyer to Whop's own payment page, in this tab. They come back to /?checkout=success.
+ * Whop stopped serving the embedded form this used to show, for every plan.
+ */
 export function WhopCheckoutPanel({
   selectedPlan,
-  userEmail = null,
   onError = null,
   onBusyChange = null,
   startLabel = 'Continue to payment',
   autoStart = false,
 }) {
-  const [sessionId, setSessionId] = useState(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const [paid, setPaid] = useState(false)
-  const autoStartedRef = useRef(false)
+  const startedRef = useRef(false)
 
   useEffect(() => {
     onBusyChange?.(busy)
   }, [busy, onBusyChange])
 
   useEffect(() => {
-    autoStartedRef.current = false
-    setSessionId(null)
-    setErr('')
-  }, [selectedPlan])
+    // Coming back with the browser's back button restores this page as it was left: still busy.
+    const onPageShow = (event) => {
+      if (!event.persisted) return
+      startedRef.current = false
+      setBusy(false)
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [])
 
   const startCheckout = useCallback(async () => {
-    if (!selectedPlan || busy || sessionId) return
+    if (!selectedPlan || startedRef.current) return
+    startedRef.current = true
     setBusy(true)
     setErr('')
     const ref = peekReferralRef()
@@ -54,102 +56,53 @@ export function WhopCheckoutPanel({
       },
       timeoutMs: 20000,
     })
-    setBusy(false)
-    if (res.ok && res.data?.sessionId) {
+    if (res.ok && res.data?.url) {
       saveCheckoutClaim(res.data.claimToken)
-      setSessionId(res.data.sessionId)
+      window.location.assign(res.data.url)
       return
     }
+    startedRef.current = false
+    setBusy(false)
     const code = res.data?.error
-    let msg = `Could not start checkout (HTTP ${res.status}${code ? `: ${code}` : ''}).`
+    let msg = 'Could not open the payment page. Please try again.'
     if (res.status === 0 || code === 'network_error') {
-      msg = `Cannot reach the API (${getBackendBase() || 'same origin'}/api).`
-    } else if (code === 'whop_not_configured' || code === 'whop_company_not_configured') {
-      msg = 'Billing is not configured yet.'
+      msg = import.meta.env.DEV
+        ? `Cannot reach the API (${getBackendBase() || 'same origin'}/api).`
+        : 'Could not connect. Check your internet and try again.'
     } else if (code === 'waitlist_mode') {
       msg = 'Access is waitlist-only right now.'
-    } else if (code === 'auth_not_configured' || code === 'supabase_admin_not_configured') {
-      msg = 'Checkout is not fully configured yet.'
-    } else if (res.status === 401) {
-      msg = 'Could not start checkout — try again.'
-    } else if (code === 'checkout_failed' && res.data?.message) {
-      msg = `Checkout failed: ${res.data.message}`
     }
-    setErr(msg)
-    onError?.(msg)
-  }, [selectedPlan, busy, sessionId, onError])
+    if (onError) onError(msg)
+    else setErr(msg)
+  }, [selectedPlan, onError])
 
   useEffect(() => {
-    if (!autoStart || !selectedPlan || autoStartedRef.current) return
-    autoStartedRef.current = true
-    void startCheckout()
-  }, [autoStart, selectedPlan, startCheckout])
+    if (autoStart) void startCheckout()
+  }, [autoStart, startCheckout])
 
-  const handleComplete = useCallback((_planId, receiptId) => {
-    setPaid(true)
-    if (!receiptId) {
-      setErr('Payment received. We emailed a link to open your account.')
-      return
-    }
-    saveCheckoutReceiptId(receiptId)
-    void finishCheckout(receiptId).then((problem) => {
-      if (problem) setErr(problem)
-    })
-  }, [])
-
-  if (!sessionId) {
-    if (autoStart) {
-      return err ? (
-        <p className="subError" role="alert">
-          {err}
-        </p>
-      ) : null
-    }
-
-    return (
-      <div className="whopCheckoutStart">
-        <button
-          type="button"
-          className="lpBtn lpBtn--primary"
-          disabled={!selectedPlan || busy}
-          onClick={() => void startCheckout()}
-        >
-          {busy ? 'Preparing checkout…' : startLabel}
-        </button>
-        {err ? (
-          <p className="subError" role="alert">
-            {err}
-          </p>
-        ) : null}
-      </div>
-    )
-  }
-
-  if (paid) {
-    return (
-      <p className="lpSectionLead" role="status">
-        {err || 'Payment received. Opening your account…'}
+  if (autoStart) {
+    return busy ? (
+      <p className="lpFinePrint" role="status">
+        Opening secure checkout with Whop…
       </p>
-    )
+    ) : null
   }
 
   return (
-    <div className="whopCheckoutEmbed">
-      <WhopCheckoutEmbed
-        sessionId={sessionId}
-        environment={WHOP_ENV}
-        theme="dark"
-        returnUrl={`${window.location.origin}/?checkout=success`}
-        skipRedirect
-        prefill={userEmail ? { email: userEmail } : undefined}
-        onComplete={handleComplete}
-        fallback={
-          <SkeletonStatus label="Loading checkout" className="appSkelEvent">
-            <span className="appSkel appSkel--title" />
-            <span className="appSkel appSkel--chart" />
-          </SkeletonStatus>
-        }
-      />
+    <div className="whopCheckoutStart">
+      <button
+        type="button"
+        className="lpBtn lpBtn--primary"
+        disabled={!selectedPlan || busy}
+        onClick={() => void startCheckout()}
+      >
+        {busy ? 'Opening checkout…' : startLabel}
+      </button>
+      {err ? (
+        <p className="subError" role="alert">
+          {err}
+        </p>
+      ) : null}
     </div>
   )
 }

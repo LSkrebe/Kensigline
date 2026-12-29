@@ -70,7 +70,7 @@ export function JoinPage() {
 
           {signedIn ? (
             <div className="joinCheckoutBlock">
-              <WhopCheckoutPanel selectedPlan="yearly" userEmail={user?.email ?? null} />
+              <WhopCheckoutPanel selectedPlan="yearly" />
             </div>
           ) : null}
         </section>

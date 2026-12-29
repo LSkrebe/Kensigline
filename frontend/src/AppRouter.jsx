@@ -1,5 +1,4 @@
 import { Suspense, useEffect, useState } from 'react'
-import { fetchJsonSafe } from './api.js'
 import { useAuth } from './AuthContext.jsx'
 import { AuthPageShell } from './AuthPageShell.jsx'
 import { AuthSignIn } from './AuthSignIn.jsx'
@@ -12,7 +11,7 @@ import { SignInPage } from './SignInPage.jsx'
 import { WelcomePage } from './WelcomePage.jsx'
 import { readMarketingPath, navigateMarketing } from './marketingRoute.js'
 import { finishCheckout } from './checkoutActivate.js'
-import { peekCheckoutReceiptId } from './checkoutReceipt.js'
+import { peekCheckoutClaim, peekCheckoutReceiptId } from './checkoutReceipt.js'
 import { captureReferralRef } from './referralRef.js'
 import { markAppReady } from './marketingShell.js'
 import { useSubscription } from './useSubscription.js'
@@ -35,8 +34,9 @@ export default function AppRouter() {
   const waitlistMode = WAITLIST_BUILD || pricing.waitlist === true
   const [path, setPath] = useState(readMarketingPath)
   const [checkoutNotice, setCheckoutNotice] = useState(null)
+  const [openingAccount, setOpeningAccount] = useState(false)
   const showMarketing = !LOCAL_PREVIEW && !captureMode && (waitlistMode || !configured || !user)
-  const { loading: subLoading, active, refresh, gateReady } = useSubscription(
+  const { loading: subLoading, active, gateReady } = useSubscription(
     signedIn && BILLING_GATE_ENABLED && !waitlistMode,
     userId,
   )
@@ -78,10 +78,11 @@ export default function AppRouter() {
   }, [waitlistMode, captureMode, path, signedIn, active])
 
   useEffect(() => {
-    if (waitlistMode) return
+    if (waitlistMode || loading) return
     const params = new URLSearchParams(window.location.search)
     const checkout = params.get('checkout')
     if (checkout !== 'success' && checkout !== 'cancel') return
+    const paid = checkout === 'success' && !['failed', 'canceled'].includes(params.get('status'))
 
     const cleanUrl = () => {
       if (window.history?.replaceState) {
@@ -90,28 +91,20 @@ export default function AppRouter() {
       setPath(readMarketingPath())
     }
 
-    if (checkout === 'success') {
-      const receiptId = peekCheckoutReceiptId()
-      void (async () => {
-        if (receiptId) {
-          const problem = await finishCheckout(receiptId)
-          if (problem) setCheckoutNotice(problem)
-          return
-        }
-        if (user) {
-          await fetchJsonSafe('/api/billing/refresh', {
-            method: 'POST',
-            body: {},
-            timeoutMs: 20000,
-          })
-          await refresh()
-        }
-        cleanUrl()
-      })()
-    } else {
+    const receiptId = peekCheckoutReceiptId()
+    if (paid && (user || receiptId || peekCheckoutClaim())) {
       cleanUrl()
+      setOpeningAccount(true)
+      void finishCheckout(receiptId).then((problem) => {
+        if (!problem) return
+        setOpeningAccount(false)
+        setCheckoutNotice(problem)
+      })
+      return
     }
-  }, [waitlistMode, refresh, user])
+    cleanUrl()
+    if (!paid) navigateMarketing('/#pricing')
+  }, [waitlistMode, loading, user])
 
   useEffect(() => {
     if (!signedIn || waitlistMode || captureMode) return
@@ -146,6 +139,13 @@ export default function AppRouter() {
     }
   }, [signedIn, waitlistMode, captureMode, gateReady, subLoading, active])
 
+  if (openingAccount) {
+    return (
+      <AuthPageShell title="Payment received" lead="Opening your account. This can take up to a minute.">
+        <div className="terminalBootBar" aria-hidden="true" />
+      </AuthPageShell>
+    )
+  }
   if (checkoutNotice) {
     return (
       <AuthPageShell title="Payment received" lead={checkoutNotice.replace(/^Payment received[.,] */, '')}>

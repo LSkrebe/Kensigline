@@ -64,7 +64,6 @@ export function IntroPage() {
   const pageRef = useRef(null)
   const dockRef = useRef(null)
   const spacerRef = useRef(null)
-  const checkoutRef = useRef(null)
   const { user, signOut } = useAuth()
   const pricing = useBillingPricing()
   const hero = heroCopy(pricing)
@@ -164,29 +163,6 @@ export function IntroPage() {
       /* ignore */
     }
   }, [])
-
-  useEffect(() => {
-    if (!checkoutPlan) return undefined
-    let cancelled = false
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (cancelled) return
-        const scroller = pageRef.current
-        const target = checkoutRef.current
-        if (!scroller || !target) return
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        const top =
-          target.getBoundingClientRect().top -
-          scroller.getBoundingClientRect().top +
-          scroller.scrollTop -
-          NAV_OFFSET
-        scroller.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'instant' : 'smooth' })
-      })
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [checkoutPlan, checkoutAttempt])
 
   const onSignOut = useCallback(async () => {
     const { error } = await signOut()
@@ -490,13 +466,12 @@ export function IntroPage() {
                 ) : null}
               </IntroReveal>
 
-              <div ref={checkoutRef} id="intro-checkout">
+              <div id="intro-checkout">
                 {checkoutPlan ? (
                   <WhopCheckoutPanel
                     key={`${checkoutPlan}-${checkoutAttempt}`}
                     autoStart
                     selectedPlan={checkoutPlan}
-                    userEmail={user?.email ?? null}
                     onBusyChange={setCheckoutBusy}
                     onError={setCheckoutMsg}
                   />
@@ -510,7 +485,7 @@ export function IntroPage() {
               <p className={pricing.founders ? 'lpFinePrint subFoundersFine' : 'lpFinePrint'}>
                 {pricing.founders
                   ? `Founders pricing, yearly saves ${formatUsd(pricing.yearlySaveUsd)} vs monthly. Ends when early access closes.`
-                  : `Save ${formatUsd(pricing.yearlySaveUsd)} on yearly vs paying monthly. Cancel anytime.`}
+                  : `Save ${formatUsd(pricing.yearlySaveUsd)} on yearly vs paying monthly. Cancel anytime. VAT or sales tax is added at checkout where it applies.`}
               </p>
             </section>
           ) : null}

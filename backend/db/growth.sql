@@ -99,6 +99,11 @@ CREATE TABLE IF NOT EXISTS follow_alert_log (
 
 ALTER TABLE alert_preferences ADD COLUMN IF NOT EXISTS follow_alerts boolean NOT NULL DEFAULT true;
 
+-- Links a purchase to the browser that opened its checkout, so the buyer gets straight in.
+ALTER TABLE billing_accounts ADD COLUMN IF NOT EXISTS purchase_claim_hash text;
+CREATE INDEX IF NOT EXISTS billing_accounts_claim_idx ON billing_accounts (purchase_claim_hash)
+  WHERE purchase_claim_hash IS NOT NULL;
+
 -- These hold emails and payment state. Without row security, Supabase's public REST roles may read them.
 -- The API is not affected: it connects as the table owner, and owners bypass row security. Postgres only
 -- lets an owner run these lines, so if this file succeeds with the API's DATABASE_URL, that holds.

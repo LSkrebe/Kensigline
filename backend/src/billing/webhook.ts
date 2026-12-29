@@ -63,6 +63,8 @@ function metaUserId(data: Record<string, unknown> | undefined): string | null {
 async function dispatchWhopEvent(event: WhopWebhookEvent) {
   const type = String(event.type ?? "").trim();
   const data = event.data;
+  // Field names only. Whop's payloads differ by API version, and this is how we find out which one we get.
+  console.info("[billing] webhook", type, Object.keys(data ?? {}).join(","));
 
   switch (type) {
     case "payment.succeeded": {

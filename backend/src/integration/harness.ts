@@ -33,6 +33,7 @@ export async function startStubs() {
   const checkouts: any[] = [];
   const payments = new Map<string, any>();
   const memberships = new Map<string, any>();
+  const members: any[] = [];
   const control = { emailStatus: 200 };
   const reply = (res: http.ServerResponse, status: number, data: unknown) => {
     res.writeHead(status, { "content-type": "application/json" });
@@ -49,9 +50,12 @@ export async function startStubs() {
     if (req.method === "POST" && path.includes("checkout_configurations")) {
       const data = await body(req);
       checkouts.push(data);
-      return reply(res, 200, { id: `ch_${checkouts.length}`, ...data });
+      const id = `ch_${checkouts.length}`;
+      return reply(res, 200, { id, purchase_url: `https://whop.com/checkout/${id}/`, ...data });
     }
     const id = path.split("/").pop()!;
+    if (id === "members") return reply(res, 200, { data: members, page_info: { has_next_page: false } });
+    if (path.includes("checkout_configurations")) return reply(res, 200, { id, ...checkouts[Number(id.slice(3)) - 1] });
     const found = path.includes("/payments/") ? payments.get(id) : memberships.get(id);
     reply(res, found ? 200 : 404, found ?? { error: { message: "not found" } });
   });
@@ -60,6 +64,7 @@ export async function startStubs() {
     checkouts,
     payments,
     memberships,
+    members,
     control,
     resendUrl: resend.url,
     whopUrl: whop.url,

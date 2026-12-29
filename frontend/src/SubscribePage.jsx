@@ -148,7 +148,6 @@ export function SubscribePage() {
               key={`${checkoutPlan}-${checkoutAttempt}`}
               autoStart
               selectedPlan={checkoutPlan}
-              userEmail={user?.email ?? null}
               onBusyChange={setCheckoutBusy}
               onError={setCheckoutMsg}
             />
@@ -161,7 +160,7 @@ export function SubscribePage() {
           <p className={pricing.founders ? 'lpFinePrint subFoundersFine' : 'lpFinePrint'}>
             {pricing.founders
               ? 'This limited-time offer ends when early access closes'
-              : `Save ${formatUsd(pricing.yearlySaveUsd)} on yearly. Cancel anytime.`}
+              : `Save ${formatUsd(pricing.yearlySaveUsd)} on yearly. Cancel anytime. VAT or sales tax is added at checkout where it applies.`}
           </p>
         </section>
 

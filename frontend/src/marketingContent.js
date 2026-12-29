@@ -365,7 +365,7 @@ export function introConversionFaq(pricing = DEFAULT_PRICING) {
       ? [
           {
             q: 'How does the free trial work?',
-            a: `You enter a card and pay nothing for ${pricing.trialDays} days. After that your plan starts at the price shown. Cancel in Settings before then and you are not charged.`,
+            a: `You enter a card and pay nothing for ${pricing.trialDays} days. After that your plan starts at the price shown, plus VAT or sales tax where it applies. Cancel in Settings before then and you are not charged.`,
           },
         ]
       : []),

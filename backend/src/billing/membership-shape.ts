@@ -23,6 +23,7 @@ export function normalizeMembership(raw: unknown, paymentRaw?: unknown): WhopMem
     id,
     status: str(membership.status),
     metadata,
+    checkout_id: str(membership.checkout_configuration_id) ?? str(payment?.checkout_configuration_id),
     manage_url: str(membership.manage_url),
     renewal_period_end: str(membership.renewal_period_end) ?? str(membership.current_period_end),
     plan: { id: str(obj(membership.plan)?.id) ?? str(membership.plan_id) ?? str(obj(payment?.plan)?.id) },

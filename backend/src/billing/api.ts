@@ -23,6 +23,7 @@ import {
 } from "./config.js";
 import {
   billingStatusPayload,
+  getBillingByClaimHash,
   getBillingByUserId,
   peekBillingAccessCache,
   rememberBillingAccess,
@@ -227,6 +228,7 @@ export async function handleBillingCheckout(req: http.IncomingMessage, res: http
     sendJson(res, 200, {
       ok: true,
       sessionId: checkout.id,
+      url: checkout.purchase_url || `https://whop.com/checkout/${checkout.id}/`,
       claimToken,
       trialDays,
       planId,
@@ -314,8 +316,8 @@ function maskEmail(email: string | null | undefined): string | null {
 
 /**
  * Open the product straight after paying, without a login.
- * A receipt alone never does this. The caller must hold the secret this server gave the browser that
- * opened the checkout, and it only opens an account that the same purchase created.
+ * The caller must hold the secret this server gave the browser that opened the checkout, and it only
+ * opens an account that the same purchase created. A receipt is optional: free trials have none.
  */
 export async function handleBillingClaim(req: http.IncomingMessage, res: http.ServerResponse) {
   if (overClaimLimit(clientIp(req))) {
@@ -329,34 +331,28 @@ export async function handleBillingClaim(req: http.IncomingMessage, res: http.Se
   const body = ((await json(req)) ?? {}) as { claimToken?: unknown; receiptId?: unknown };
   const claimToken = String(body.claimToken ?? "").trim();
   const receiptId = String(body.receiptId ?? "").trim();
-  if (!claimToken || claimToken.length > 100 || !receiptId || receiptId.length > 100) {
+  if (!claimToken || claimToken.length > 100 || receiptId.length > 100) {
     sendJson(res, 400, { ok: false, error: "invalid_claim" });
     return;
   }
 
   try {
-    const client = getWhop();
-    const payment = await client.payments.retrieve({ id: receiptId });
-    const membershipId = payment.membership?.id ?? null;
-    const membership = membershipId
-      ? normalizeMembership(await client.memberships.retrieve({ id: membershipId }), payment)
-      : null;
-    if (!membership || !isActiveStatus(membership.status)) {
-      sendJson(res, 202, { ok: true, active: false, pending: true });
-      return;
-    }
     const claimHash = hashClaimToken(claimToken);
-    if (whopMetaString(membership.metadata, "purchase_token") !== claimHash) {
+    if (receiptId && !(await syncFromReceipt(receiptId, claimHash))) {
       sendJson(res, 403, { ok: false, error: "claim_not_accepted" });
       return;
     }
-    const userId = await syncFromWhopMembership(membership);
-    const session = userId ? await redeemPurchaseClaim(userId, claimHash) : null;
+    const purchase = await getBillingByClaimHash(claimHash);
+    if (!purchase || !isActiveStatus(purchase.status)) {
+      sendJson(res, 202, { ok: true, active: false, pending: true });
+      return;
+    }
+    const session = await redeemPurchaseClaim(purchase.user_id, claimHash);
     if (session) {
       sendJson(res, 200, { ok: true, active: true, access_token: session.access_token, user: session.user });
       return;
     }
-    const account = userId ? await findUserById(userId) : null;
+    const account = await findUserById(purchase.user_id);
     sendJson(res, 200, {
       ok: true,
       active: true,
@@ -367,6 +363,26 @@ export async function handleBillingClaim(req: http.IncomingMessage, res: http.Se
     console.warn("[billing] claim_failed", err instanceof Error ? err.message : err);
     sendJson(res, 503, { ok: false, error: "billing_temporarily_unavailable" });
   }
+}
+
+/**
+ * Whop's webhook records the purchase, usually within seconds. A receipt lets us ask sooner.
+ * Returns false only when the receipt belongs to a different checkout.
+ */
+async function syncFromReceipt(receiptId: string, claimHash: string): Promise<boolean> {
+  try {
+    const client = getWhop();
+    const payment = await client.payments.retrieve({ id: receiptId });
+    const membershipId = payment.membership?.id ?? null;
+    if (!membershipId) return true;
+    const membership = normalizeMembership(await client.memberships.retrieve({ id: membershipId }), payment);
+    if (!membership || !isActiveStatus(membership.status)) return true;
+    if (whopMetaString(membership.metadata, "purchase_token") !== claimHash) return false;
+    await syncFromWhopMembership(membership);
+  } catch (err) {
+    console.warn("[billing] receipt_lookup_failed", err instanceof Error ? err.message : err);
+  }
+  return true;
 }
 
 /** For people who are signed in. Receipts never mint login tokens; see handleBillingClaim. */

@@ -1,4 +1,3 @@
-const RECEIPT_KEY = 'ml.checkout.receipt'
 const CLAIM_KEY = 'ml.checkout.claim'
 
 function read(key) {
@@ -18,17 +17,14 @@ function write(key, value) {
   }
 }
 
-/** Some payment methods leave the page and come back with the receipt in the address. */
+/** Whop may add the payment to the address it returns to. Free trials have none. */
 export function peekCheckoutReceiptId() {
-  return new URLSearchParams(window.location.search).get('receipt_id') || read(RECEIPT_KEY)
+  const params = new URLSearchParams(window.location.search)
+  return params.get('receipt_id') || params.get('payment_id') || params.get('payment')
 }
-export const saveCheckoutReceiptId = (id) => write(RECEIPT_KEY, id)
 
 /** Proves that this browser opened the checkout. The server only keeps its hash. */
 export const peekCheckoutClaim = () => read(CLAIM_KEY)
 export const saveCheckoutClaim = (token) => write(CLAIM_KEY, token)
 
-export function clearCheckout() {
-  write(RECEIPT_KEY, null)
-  write(CLAIM_KEY, null)
-}
+export const clearCheckout = () => write(CLAIM_KEY, null)
