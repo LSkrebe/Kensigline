@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { useAuth } from './AuthContext.jsx'
 import { AuthPageShell } from './AuthPageShell.jsx'
 import { AuthSignIn } from './AuthSignIn.jsx'
@@ -35,6 +35,7 @@ export default function AppRouter() {
   const [path, setPath] = useState(readMarketingPath)
   const [checkoutNotice, setCheckoutNotice] = useState(null)
   const [openingAccount, setOpeningAccount] = useState(false)
+  const finishingRef = useRef(false)
   const showMarketing = !LOCAL_PREVIEW && !captureMode && (waitlistMode || !configured || !user)
   const { loading: subLoading, active, gateReady } = useSubscription(
     signedIn && BILLING_GATE_ENABLED && !waitlistMode,
@@ -93,7 +94,9 @@ export default function AppRouter() {
 
     const receiptId = peekCheckoutReceiptId()
     if (paid && (user || receiptId || peekCheckoutClaim())) {
-      cleanUrl()
+      if (finishingRef.current) return
+      finishingRef.current = true
+      // The address stays as it is, so reloading the page tries again.
       setOpeningAccount(true)
       void finishCheckout(receiptId).then((problem) => {
         if (!problem) return
