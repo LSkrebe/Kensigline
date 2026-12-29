@@ -280,6 +280,7 @@ export async function loadPriorFilerHoldingsBatch(
     JOIN issuers i ON i.id = t.issuer_id
     WHERE t.filer_id = $1::uuid
       AND UPPER(i.ticker) = ANY($2::text[])
+      AND t.data_quality_version >= 1
       AND ($3::timestamptz IS NULL OR t.transaction_at < $3::timestamptz)
     ORDER BY UPPER(i.ticker), t.transaction_at DESC NULLS LAST
     `,
@@ -317,7 +318,6 @@ export async function loadPriorFilerHolding(args: {
 export function activityFromShareDelta(args: {
   shares: number | null;
   priorShares: number | null;
-  priorActivity: string | null;
   /** Filer's first 13F in DB — report holdings as baseline, not new trades. */
   baselineIngest?: boolean;
 }): { activity: InstitutionActivity; unchanged: boolean } {
@@ -337,11 +337,8 @@ export function activityFromShareDelta(args: {
   if (shares > prior) return { activity: "Increased stake", unchanged: false };
   if (shares < prior) return { activity: "Reduced stake", unchanged: false };
 
-  const prev = String(args.priorActivity ?? "").trim();
-  if (prev === "Increased stake" || prev === "New position" || prev === "Reduced stake" || prev === "Held") {
-    return { activity: prev as InstitutionActivity, unchanged: true };
-  }
-  return { activity: "New position", unchanged: true };
+  // Nothing changed this quarter. Repeating last quarter's label would report a trade that never happened.
+  return { activity: "Held", unchanged: true };
 }
 
 export function institutionsLlmFallbackEnabled(): boolean {

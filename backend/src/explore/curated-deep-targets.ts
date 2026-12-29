@@ -26,7 +26,7 @@ export const CURATED_INSIDER_ISSUER_TICKERS: Record<string, string[]> = {
  */
 export const CURATED_INSTITUTION_CIKS: Record<string, string[]> = {
   "berkshire-hathaway": ["0001067983"],
-  "pershing-square": ["0001336528"],
+  "pershing-square": ["0001336528", "0002026053"], // files as Pershing Square Inc. since 2026
   "duquesne-family-office": ["0001536411"],
   "appaloosa": ["0001656456"],
   "elliott-management": ["0001791786", "0001048445"],

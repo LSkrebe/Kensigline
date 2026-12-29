@@ -58,10 +58,19 @@ test("a stock missing from a fund's next quarter was sold, but a short amendment
     ...q("2026-03-31", ["A", "B", "C"]),
   ]);
   assert.deepEqual(spells(rows).sort(), [
-    ["A", "2025-12-31", null],
-    ["B", "2025-12-31", null],
-    ["C", "2025-12-31", null],
+    ["A", "2025-12-31", "2026-08-15"],
+    ["B", "2025-12-31", "2026-08-15"],
+    ["C", "2025-12-31", "2026-08-15"],
     ["D", "2025-12-31", "2026-03-31"],
+  ]);
+});
+
+test("a fund whose next filing never reached us stops counting when that filing was due", () => {
+  const q = (day: string, tickers: string[]) => tickers.map((t) => row(t, day, true, day, "institutions"));
+  assert.deepEqual(spells(withFundExits([...q("2025-09-30", ["A", "B"]), ...q("2026-09-30", ["A"])])).sort(), [
+    ["A", "2025-09-30", "2026-02-14"],
+    ["A", "2026-09-30", "2027-02-14"],
+    ["B", "2025-09-30", "2026-02-14"],
   ]);
 });
 

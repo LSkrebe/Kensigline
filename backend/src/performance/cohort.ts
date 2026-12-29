@@ -521,13 +521,9 @@ async function build() {
       bySlug.set(m.slug, m);
       continue;
     }
-    bySlug.set(m.slug, {
-      ...prev,
-      stocks: Math.max(prev.stocks, m.stocks),
-      returnFraction: m.stocks > prev.stocks ? m.returnFraction : prev.returnFraction,
-      returns: m.stocks > prev.stocks ? m.returns : prev.returns,
-      investedUsd: mergeInvestedUsd(prev.investedUsd, m.investedUsd),
-    });
+    // Take the whole record: a fund that also files as an insider has two ids, and every figure must be from one.
+    const main = m.stocks > prev.stocks ? m : prev;
+    bySlug.set(m.slug, { ...main, investedUsd: mergeInvestedUsd(prev.investedUsd, m.investedUsd) });
   }
   const members = [...bySlug.values()].sort(
     (a, b) =>

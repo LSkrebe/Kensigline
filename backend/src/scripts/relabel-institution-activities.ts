@@ -20,13 +20,9 @@ function relabelActivityCte(filerIdParam = "$1::uuid"): string {
         LAG(t.shares) OVER (
           PARTITION BY t.issuer_id
           ORDER BY t.transaction_at ASC, t.id ASC
-        ) AS prior_shares,
-        LAG(t.activity) OVER (
-          PARTITION BY t.issuer_id
-          ORDER BY t.transaction_at ASC, t.id ASC
-        ) AS prior_activity
+        ) AS prior_shares
       FROM institution_transactions t
-      WHERE t.filer_id = ${filerIdParam}
+      WHERE t.filer_id = ${filerIdParam} AND t.data_quality_version >= 1
     ),
     next_activity AS (
       SELECT
@@ -38,8 +34,7 @@ function relabelActivityCte(filerIdParam = "$1::uuid"): string {
           WHEN shares IS NULL OR NOT (shares > 0) THEN 'New position'
           WHEN shares > prior_shares THEN 'Increased stake'
           WHEN shares < prior_shares THEN 'Reduced stake'
-          WHEN prior_activity IN ('Increased stake', 'New position', 'Reduced stake', 'Held') THEN prior_activity
-          ELSE 'New position'
+          ELSE 'Held'
         END AS computed
       FROM ranked
     )

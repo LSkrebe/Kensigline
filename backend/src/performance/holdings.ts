@@ -18,11 +18,17 @@ export type OwnershipRow = {
 /** Owned from `first_day` until `last_day`, or still owned when there is no `last_day`. */
 export type Holding = { kind: string; filer_id: string; ticker: string; first_day: string; last_day?: string };
 
-const addDay = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+const addDays = (day: string, days: number) =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+const addDay = (day: string) => addDays(day, 1);
+
+/** A quarter end is reported again at most one quarter and 45 days later. After that, we no longer know. */
+const FUND_PROOF_DAYS = 92 + 45;
 
 /**
  * Each 13F lists everything the fund held at quarter end, so a stock missing from the next one was sold.
  * A filing with under half the usual lines is an amendment or a partial read, and proves nothing.
+ * If the next filing never reached us, ownership stops counting when it was due.
  */
 export function withFundExits(rows: OwnershipRow[]): OwnershipRow[] {
   const byFund = new Map<string, Map<string, OwnershipRow[]>>();
@@ -37,13 +43,21 @@ export function withFundExits(rows: OwnershipRow[]): OwnershipRow[] {
   const exits: OwnershipRow[] = [];
   for (const quarters of byFund.values()) {
     let held: OwnershipRow[] = [];
+    let provenUntil = "";
+    const lapse = () => held.forEach((r) => exits.push({ ...r, day: provenUntil, filed: provenUntil, owns: false }));
     for (const [day, now] of [...quarters].sort(([a], [b]) => a.localeCompare(b))) {
       if (now.length * 2 < held.length) continue;
+      if (held.length && day > provenUntil) {
+        lapse();
+        held = [];
+      }
       const tickers = new Set(now.map((r) => r.ticker));
       const filed = now.map((r) => r.filed).find(Boolean) ?? null;
       for (const r of held) if (!tickers.has(r.ticker)) exits.push({ ...r, day, filed, owns: false });
       held = now;
+      provenUntil = addDays(day, FUND_PROOF_DAYS);
     }
+    lapse();
   }
   return rows.concat(exits);
 }

@@ -349,7 +349,6 @@ async function attachActivities(
     const { activity, unchanged } = activityFromShareDelta({
       shares: h.shares,
       priorShares: prior?.shares ?? null,
-      priorActivity: prior?.activity ?? null,
       baselineIngest,
     });
     if (unchanged) unchanged_holdings += 1;
