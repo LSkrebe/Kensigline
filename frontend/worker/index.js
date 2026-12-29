@@ -121,20 +121,17 @@ export default {
       if (page) return pageResponse(page, request)
     }
 
-    const response = await env.ASSETS.fetch(request)
-    // The asset server answers unknown addresses with the app and a 200. Those must be real 404s.
-    if ((response.headers.get('content-type') ?? '').includes('text/html') && !isAppPath(url.pathname)) {
-      return pageResponse(renderNotFound(cleanUrlPath(url.pathname)), request)
-    }
-    const contentType = response.headers.get('content-type') ?? ''
-    if (contentType.includes('text/html')) {
-      const headers = new Headers(response.headers)
+    if (isAppPath(url.pathname)) {
+      const app = await env.ASSETS.fetch(new Request(new URL('/', url.origin), request))
+      const headers = new Headers(app.headers)
       headers.set('Cache-Control', 'no-cache, must-revalidate')
       headers.set('CDN-Cache-Control', 'no-cache')
       headers.set('X-Robots-Tag', 'noindex, follow')
-      return new Response(response.body, { status: response.status, headers })
+      return new Response(app.body, { status: app.status, headers })
     }
 
+    const response = await env.ASSETS.fetch(request)
+    if (response.status === 404) return pageResponse(renderNotFound(cleanUrlPath(url.pathname)), request)
     return response
   },
 }
