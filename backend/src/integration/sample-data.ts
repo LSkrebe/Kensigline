@@ -78,7 +78,7 @@ export async function loadSampleData(): Promise<void> {
 }
 
 /** A filing that has just been stored, for alert tests. */
-export async function addFreshFiling(filerSlug: string, ticker: string, storedMinutesAgo = 1): Promise<void> {
+export async function addFreshFiling(filerSlug: string, ticker: string, storedMinutesAgo = 1, filedDaysAgo?: number): Promise<void> {
   const filer = await db.oneApi<{ id: string; kind: Row["filer"] }>(
     `SELECT id::text, filer_type::text AS kind FROM filers WHERE slug = $1`,
     [filerSlug],
@@ -86,7 +86,7 @@ export async function addFreshFiling(filerSlug: string, ticker: string, storedMi
   const issuer = await db.oneApi<{ id: string }>(`SELECT id::text FROM issuers WHERE ticker = $1`, [ticker]);
   const stored = storedMinutesAgo / 1440;
   await insertFiling(
-    { filer: filerSlug, ticker, type: "P", traded: 9, filed: stored, stored, range: "$15,001 - $50,000", amount: 30_000, asset: `${ticker} [ST]` },
+    { filer: filerSlug, ticker, type: "P", traded: 9, filed: filedDaysAgo ?? stored, stored, range: "$15,001 - $50,000", amount: 30_000, asset: `${ticker} [ST]` },
     filer as any,
     issuer!.id,
     new Map(),

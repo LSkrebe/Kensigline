@@ -126,6 +126,9 @@ export function cleanTickers(raw: unknown, max = 50): string[] {
   return [...new Set(parts.slice(0, 500).flatMap((t) => cleanTicker(String(t ?? "").replace(/^\$/, "")) ?? []))].slice(0, max);
 }
 
+/** Free pages wait `$2` hours after we store a filing. One filed over a week ago is old news, however late we got it. */
+export const OPEN_TO_ALL = `(d.parsed_at <= now() - make_interval(secs => $2::float8 * 3600) OR d.filed_at < now() - interval '7 days')`;
+
 type FilingQuery = {
   investorId?: string;
   kind?: InvestorKind;
@@ -219,7 +222,7 @@ export async function listFilings(q: FilingQuery): Promise<PublicFiling[]> {
     const filters = [
       "t.filer_id = ANY($1::uuid[])",
       "d.show_on_ticker",
-      "d.parsed_at <= now() - make_interval(secs => $2::float8 * 3600)",
+      OPEN_TO_ALL,
       "length(trim(i.ticker)) BETWEEN 1 AND 10",
       "t.transaction_at <= now()",
     ];

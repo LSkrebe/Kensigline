@@ -12,6 +12,7 @@ import {
   curatedFilers,
   listFilings,
   PUBLIC_INVESTORS,
+  OPEN_TO_ALL,
   publicDelayHours,
   publicInvestor,
   type InvestorKind,
@@ -180,7 +181,7 @@ export async function publicSitemap() {
      )
      SELECT i.ticker, max(i.name) AS company, count(*)::int AS filings, max(coalesce(d.filed_at, d.parsed_at))::date::text AS last_filed
      FROM tx JOIN issuers i ON i.id = tx.issuer_id JOIN filings d ON d.id = tx.filing_id
-     WHERE d.show_on_ticker AND d.parsed_at <= now() - make_interval(secs => $2::float8 * 3600)
+     WHERE d.show_on_ticker AND ${OPEN_TO_ALL}
      GROUP BY i.ticker HAVING count(*) >= 2
      ORDER BY count(*) DESC, i.ticker LIMIT 3000`,
     [filers, publicDelayHours()],

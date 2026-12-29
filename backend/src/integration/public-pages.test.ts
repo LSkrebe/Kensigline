@@ -178,3 +178,12 @@ test("search engines are told only about pages that changed, and only when switc
   const file = new URL(`../../../frontend/public/${INDEX_NOW_KEY}.txt`, import.meta.url);
   assert.equal(readFileSync(file, "utf8").trim(), INDEX_NOW_KEY);
 });
+
+test("a filing over a week old is open to everyone, even when it reached us just now", opts, async () => {
+  const { listFilings } = await import("../public/filings.js");
+  const stocks = async () => (await listFilings({ investorId: "nancy-pelosi", limit: 50 })).map((f) => f.ticker);
+  await sample.addFreshFiling("nancy-pelosi", "AAPL");
+  assert.ok(!(await stocks()).includes("AAPL"), "today's filing waits a day");
+  await sample.addFreshFiling("nancy-pelosi", "AAPL", 1, 8);
+  assert.ok((await stocks()).includes("AAPL"));
+});
