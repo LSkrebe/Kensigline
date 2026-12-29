@@ -1,5 +1,6 @@
 /** Marketing copy - landing / auth / checkout (not in-app chrome). */
 
+import { GAP_NOTE } from './dataStatus.js'
 import { DEFAULT_PRICING, formatUsd, SEO_PRICING } from './billingPlans.js'
 
 export const PRODUCT_NAME = 'Mercerline'
@@ -331,7 +332,7 @@ export const SOURCES = {
 }
 
 export const PLAN_FEATURES = [
-  'New filings the day they arrive',
+  'New filings the day they reach us',
   'Email soon after someone you follow files',
   'Every trade on record for each investor',
   'One-year returns, best to worst',
@@ -371,11 +372,11 @@ export function introConversionFaq(pricing = DEFAULT_PRICING) {
       : []),
     {
       q: 'What can I see for free?',
-      a: 'Recent filings for every investor we track, one day behind members, and a weekly email.',
+      a: 'Recent filings for every investor we track, one day behind members. You can also join the list for a free weekly email.',
     },
     {
       q: 'How fresh are the filings?',
-      a: 'We show them as soon as we process them. The law gives politicians up to 45 days to report a trade, insiders two business days, and funds 45 days after each quarter.',
+      a: `We show them as soon as we process them. ${GAP_NOTE} The law gives politicians up to 45 days to report a trade, insiders two business days, and funds 45 days after each quarter.`.replace('  ', ' '),
     },
     {
       q: 'Do you cover all of Congress?',
@@ -496,7 +497,7 @@ export function subscribeCopy(pricing = DEFAULT_PRICING) {
     headline: 'Choose your plan',
     lead: pricing.trialDays
       ? `Free for ${pricing.trialDays} days, then the price below. Cancel before then and you pay nothing.`
-      : 'New filings the day they arrive, emails for the people you follow, full history and returns.',
+      : 'New filings the day they reach us, emails for the people you follow, full history and returns.',
     reassurance: 'Secure Whop checkout. Cancel anytime.',
     planCta: pricing.trialDays
       ? { monthly: `Start ${pricing.trialDays} days free`, yearly: `Start ${pricing.trialDays} days free` }

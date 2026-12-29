@@ -1,6 +1,7 @@
 /** Pages built on our own figures, the portfolio check, and one page for each thing people come to track. */
 import { ANSWERS, CHECKED_ON, COMPARE_ROWS, COMPARISONS, TRACKS } from './content.js'
 import { emailForm, esc, link, longDate, memberCta } from './html.js'
+import { GAP_NAMES, GAP_NOTE } from '../dataStatus.js'
 import { delayNote, filingTable, hero, linkCards, plural, portrait, section, sourceList } from './pages.js'
 
 const signed = (fraction) => {
@@ -48,6 +49,7 @@ ${section({
     `Best and worst can rest on very few stocks. ${best.investor.name} is first with ${plural(best.stocks, 'stock')}, ${worst.investor.name} is last with ${plural(worst.stocks, 'stock')}.`,
     'Every stock counts the same, because reports give ranges or leave sizes out. A real portfolio does not work like that.',
     'Prices leave out dividends, taxes and trading costs, for them and for the index. Options are not included.',
+    ...(GAP_NOTE ? [`${GAP_NOTE} This affects ${GAP_NAMES.join(', ')}.`] : []),
     'This is a list we chose, not a sample of all politicians or funds. Past results say nothing certain about the future.',
   ],
 })}</article>

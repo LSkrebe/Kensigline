@@ -1,4 +1,5 @@
 /** Builds each public page from data. No DOM and no network, so it runs in the worker, Vite and tests. */
+import { CONFIRMED_NOTE, GAP_NOTE, investorGap } from '../dataStatus.js'
 import { EXPLORE_WATCHLIST_CATALOG, watchlistPersonSlugs } from '../exploreWatchlistCatalog.js'
 import { LEARN_LESSONS } from '../learn/learnContent.js'
 import { ANSWERS, CHECKED_ON, COMPARE_ROWS, COMPARISONS, COVERAGE_LINE, METHODOLOGY, TRACKS } from './content.js'
@@ -71,9 +72,11 @@ export function filingTable(filings, { showInvestor = true, showStock = true } =
 }
 
 export const delayNote = (hours) =>
-  hours > 0
-    ? `Free pages run ${hours % 24 === 0 ? plural(hours / 24, 'day') : plural(hours, 'hour')} behind members.`
-    : 'Updated as filings arrive.'
+  `${
+    hours > 0
+      ? `Free pages run ${hours % 24 === 0 ? plural(hours / 24, 'day') : plural(hours, 'hour')} behind members.`
+      : 'Updated as filings arrive.'
+  } ${GAP_NOTE}`.trim()
 
 function latestSentence(f) {
   const when =
@@ -96,6 +99,7 @@ export function investorsPage(latest) {
     description: `See the latest disclosed stock trades of ${COVERAGE_LINE}. Free, with the trade date and filing date for each.`,
     trail: [['/', 'Home'], [null, 'Investors']],
     body: `${hero('Investors', 'Everyone we track', `The latest disclosed trades of ${COVERAGE_LINE}. Pick a name.`)}
+${GAP_NOTE ? `<p class="fine">${esc(GAP_NOTE)}</p>` : ''}
 ${KINDS.map(
   ([mode, label]) =>
     `<section><h2>${label}</h2><ul class="people">${EXPLORE_WATCHLIST_CATALOG.filter((p) => p.mode === mode)
@@ -110,6 +114,7 @@ ${emailForm({ source: 'investors', title: 'The week’s biggest disclosed trades
 export function investorPage(data) {
   const { investor, recent, lastYear, topStocks } = data
   const name = investor.name
+  const gap = investorGap(investor.id)
   const isFund = investor.kind === 'institution'
   const noun = isFund ? 'holding change' : 'trade'
   const first = recent[0]
@@ -123,7 +128,7 @@ export function investorPage(data) {
   const faq = first
     ? [
         { q: `What was ${possessive(name)} latest disclosed ${noun}?`, a: `${latestSentence(first)}.` },
-        { q: `How quickly do ${possessive(name)} filings appear?`, a: DELAYS[investor.kind] },
+        { q: `How quickly do ${possessive(name)} filings appear?`, a: gap ? `${gap} ${DELAYS[investor.kind]}` : DELAYS[investor.kind] },
         ...(topStocks.length > 1
           ? [
               {
@@ -147,11 +152,12 @@ export function investorPage(data) {
       `${name} ${isFund ? 'holdings changes' : 'stock trades'}`,
       facts,
     )}</div>
+${gap ? `<section class="card"><h2>Newer filings are missing</h2><p>${esc(gap)}</p></section>` : ''}
 ${first ? `<section><h2>Latest filings</h2>${filingTable(recent, { showInvestor: false })}<p class="fine">${esc(delayNote(data.delayHours))} ${esc(DELAYS[investor.kind])} ${link('/methodology', 'How we collect this')}. ${link(`/scoreboard#${investor.id}`, 'How their stocks did against the S&P 500')}.</p></section>` : ''}
 ${topStocks.length ? `<section><h2>Stocks that come up most</h2>${linkCards(topStocks.map((s) => [`/stock/${s.ticker}`, `${s.company} (${s.ticker})`, plural(s.filings, 'filing')]))}</section>` : ''}
-${emailForm({ source: `investor:${investor.id}`, investors: [investor.id], title: `Hear when ${name} files`, body: `A free weekly email. ${name} comes first, then the week’s largest trades.` })}
+${gap ? '' : emailForm({ source: `investor:${investor.id}`, investors: [investor.id], title: `Hear when ${name} files`, body: `A free weekly email. ${name} comes first, then the week’s largest trades.` })}
 ${faq.length ? faqBlock(faq) : ''}
-${memberCta(`Members get an email soon after ${name} files, plus the full history and returns.`)}`,
+${gap ? '' : memberCta(`Members get an email soon after ${name} files, plus the full history and returns.`)}`,
   }
 }
 
@@ -333,7 +339,7 @@ export function confirmEmailPage() {
     title: 'Confirm your email | Mercerline',
     description: 'Confirm your free weekly email.',
     noindex: true,
-    body: `<div data-confirm-email>${hero('Weekly email', 'Confirm your email', 'Press the button to start your free weekly email.')}
+    body: `<div data-confirm-email data-done="${esc(CONFIRMED_NOTE)}">${hero('Weekly email', 'Confirm your email', 'Press the button to start your free weekly email.')}
 <button class="btn" type="button" data-action>Confirm my email</button><p class="fine" role="status" data-status></p>
 <div data-after hidden>${memberCta('Members get an email soon after the people they follow file, plus the full history and returns.')}
 <p class="fine">Or keep reading for free: <a href="/investors">everyone we track</a>, <a href="/research">filings by day</a>.</p></div></div>`,

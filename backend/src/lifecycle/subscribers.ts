@@ -4,7 +4,7 @@ import { sendResendEmail } from "../alerts/resend.js";
 import { ensureAlertPreferences } from "../alerts/store.js";
 import { normalizeEmail } from "../core/auth-session.js";
 import { signPurposeToken, verifyPurposeToken } from "../core/signed-token.js";
-import { renderEmail } from "../email/layout.js";
+import { postalAddress, renderEmail } from "../email/layout.js";
 import { cleanTickers, publicInvestor } from "../public/filings.js";
 import { ensureSendTables } from "./sends.js";
 
@@ -109,7 +109,8 @@ export async function subscribe(input: SubscribeInput): Promise<boolean> {
     title: row ? "One click and you are in" : "Update your list",
     paragraphs: [
       row
-        ? "Confirm this address to get a free weekly email with the biggest trades disclosed by the politicians, executives and funds we track."
+        ? "Confirm this address to get a free weekly email with the biggest trades disclosed by the politicians, executives and funds we track." +
+          (postalAddress() ? "" : " It has not started yet. You will get the first one.")
         : "You already get our weekly email. Confirm to change what comes first in it.",
       ...(names.length ? [`You will see these first: ${names.slice(0, 6).join(", ")}${names.length > 6 ? " and more" : ""}.`] : []),
       ...(tickers.length ? [`Trades in your stocks come first: ${tickers.slice(0, 8).join(", ")}${tickers.length > 8 ? " and more" : ""}.`] : []),

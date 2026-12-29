@@ -3,6 +3,7 @@
  * Positioning: own the narrow category (US equity disclosure intelligence), not generic finance.
  */
 
+import { GAP_NOTE } from './dataStatus.js'
 import { formatUsd, SEO_PRICING } from './billingPlans.js'
 import { introConversionFaq } from './marketingContent.js'
 import { LEARN_LESSONS } from './learn/learnContent.js'
@@ -130,7 +131,7 @@ export function renderSeoBootHtml(pricing = SEO_PRICING) {
         </section>
         <section>
           <h2>Pricing</h2>
-          <p>Recent filings and a weekly email are free. Membership is ${formatUsd(pricing.monthlyUsd)} a month or ${formatUsd(pricing.yearlyUsd)} a year in the US. Members see filings the day they arrive, get emails for the people and stocks they follow, and have full history and returns.</p>
+          <p>Recent filings are free. ${GAP_NOTE} Membership is ${formatUsd(pricing.monthlyUsd)} a month or ${formatUsd(pricing.yearlyUsd)} a year in the US. Members see filings the day they arrive, get emails for the people and stocks they follow, and have full history and returns.</p>
         </section>
         <section>
           <h2>Common questions</h2>
@@ -160,7 +161,8 @@ export function renderLlmsTxt(pricing = SEO_PRICING) {
 
 > ${SITE_DESCRIPTION}
 
-- Free: recent filings for every tracked investor, one day behind members, and a weekly email.
+- Free: recent filings for every tracked investor, one day behind members.
+- ${GAP_NOTE}
 - Membership: ${formatUsd(pricing.monthlyUsd)} a month or ${formatUsd(pricing.yearlyUsd)} a year in the US. Lower in some countries.
 - It does not cover all of Congress, options flow or live prices, and it is not investment advice.
 

@@ -1,9 +1,10 @@
 import { useId, useState } from 'react'
 import { fetchJsonSafe } from './api.js'
+import { WEEKLY_NOTE } from './dataStatus.js'
 import { peekReferralRef, peekVisitorId } from './referralRef.js'
 
 /** Free weekly email. Needs a click in the confirmation email before anything else is sent. */
-export function EmailSignupForm({ source, note = 'Free, once a week. One click to leave.' }) {
+export function EmailSignupForm({ source, note = WEEKLY_NOTE }) {
   const id = useId()
   const [email, setEmail] = useState('')
   const [state, setState] = useState('idle')

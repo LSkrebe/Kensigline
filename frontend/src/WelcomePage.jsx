@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { GAP_NAMES, GAP_NOTE } from './dataStatus.js'
 import { fetchJsonSafe } from './api.js'
 import { useAuth } from './AuthContext.jsx'
 import { AuthPageShell } from './AuthPageShell.jsx'
@@ -9,7 +10,7 @@ import { StockListField } from './StockListField.jsx'
 import { stocksToText, textToStocks } from './stockList.js'
 
 /** Names most people know, for anyone who does not want to choose. */
-const STARTER = ['nancy-pelosi', 'donald-trump', 'elon-musk', 'jensen-huang', 'berkshire-hathaway']
+const STARTER = ['nancy-pelosi', 'marjorie-taylor-greene', 'elon-musk', 'jensen-huang', 'berkshire-hathaway']
 
 const HEARD_FROM = [
   ['ai', 'ChatGPT or another AI'],
@@ -95,6 +96,7 @@ export function WelcomePage() {
           </p>
         )}
         <InvestorPicker value={picks} onChange={setPicks} disabled={loading || busy} />
+        {GAP_NOTE ? <p className="welcomeStarter">{`${GAP_NOTE} We cannot send alerts for ${GAP_NAMES.join(', ')} until they return.`}</p> : null}
         <div className="welcomeStep">
           <h2>Add your stocks</h2>
           <StockListField value={stocks} onChange={setStocks} disabled={loading || busy} />

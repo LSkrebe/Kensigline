@@ -2,7 +2,8 @@
 
 > Mercerline shows the stock trades disclosed by 20 politicians, 12 company insiders and 8 funds. Every filing has its trade date, filing date and source. Recent filings are free.
 
-- Free: recent filings for every tracked investor, one day behind members, and a weekly email.
+- Free: recent filings for every tracked investor, one day behind members.
+- Not arriving right now: White House filings since August 13, 2026, and Senate filings since October 1, 2026.
 - Membership: $48.40 a month or $484 a year in the US. Lower in some countries.
 - It does not cover all of Congress, options flow or live prices, and it is not investment advice.
 

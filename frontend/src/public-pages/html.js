@@ -1,5 +1,6 @@
 /** Page shell and small building blocks. Everything returns a string; every value goes through esc(). */
 
+import { WEEKLY_NOTE } from '../dataStatus.js'
 import { PRICE_LINE } from './content.js'
 
 export const SITE = 'https://mercerline.com'
@@ -84,7 +85,7 @@ export function emailForm({ source, investors = [], title, body }) {
     <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button type="submit">Get the free email</button>
   </form>
-  <p class="fine" data-signup-status role="status">Once a week. One click to leave.</p>
+  <p class="fine" data-signup-status role="status">${esc(WEEKLY_NOTE)}</p>
 </section>`
 }
 

@@ -122,5 +122,5 @@ function linkPage(selector, path, doneTitle, doneText) {
   })
 }
 
-linkPage('[data-confirm-email]', '/api/public/subscribe/confirm', 'You are in', 'Your first email arrives within a week.')
+linkPage('[data-confirm-email]', '/api/public/subscribe/confirm', 'You are in', document.querySelector('[data-confirm-email]')?.dataset.done)
 linkPage('[data-unsubscribe]', '/api/public/unsubscribe', 'You are unsubscribed', 'You will not get these emails again.')
