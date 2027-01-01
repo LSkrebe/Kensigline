@@ -60,6 +60,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url)
 
+    // One address per page. Search engines counted http and https as two copies, and sign-in must never run over http.
+    if (url.protocol === 'http:' && url.hostname === 'mercerline.com') {
+      url.protocol = 'https:'
+      return Response.redirect(url, request.method === 'GET' || request.method === 'HEAD' ? 301 : 308)
+    }
+
     if (url.pathname.startsWith('/api/') || url.pathname === '/health' || url.pathname.startsWith('/health/')) {
       const headers = new Headers(request.headers)
       headers.delete('host')
