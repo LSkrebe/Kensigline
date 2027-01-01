@@ -54,10 +54,10 @@ export async function renderPublicPage(pathname, { api, clientSrc }) {
     page ? { status: 200, html: renderShell({ ...page, clientSrc }) } : renderNotFound(pathname, { clientSrc })
 
   if (match.page === 'home') {
-    const [latest, board, waits, pricing] = await Promise.all(
-      ['/api/public/latest', '/api/public/scoreboard', '/api/public/waits', '/api/billing/pricing'].map((path) => read(api, path)),
+    const [latest, board, waits, pricing, overlap] = await Promise.all(
+      ['/api/public/latest', '/api/public/scoreboard', '/api/public/waits', '/api/billing/pricing', '/api/public/overlap'].map((path) => read(api, path)),
     )
-    return done(homePage({ latest: latest.data, board: board.data, waits: waits.data, pricing: pricing.data }))
+    return done(homePage({ latest: latest.data, board: board.data, waits: waits.data, pricing: pricing.data, overlap: overlap.data }))
   }
   if (STATIC[match.page]) return done(STATIC[match.page](match.id))
   if (match.page === 'investors') return done(pages.investorsPage((await read(api, '/api/public/latest')).data))

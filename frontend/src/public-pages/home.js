@@ -6,6 +6,7 @@ import { introConversionFaq } from '../marketingContent.js'
 import { buildMarketingJsonLd, introPageMeta } from '../marketingSeo.js'
 import { COVERAGE_LINE } from './content.js'
 import { emailForm, esc, link } from './html.js'
+import { hasOverlap, matrixFigure, networkFigure } from './overlap.js'
 import { ACTIONS, isDown, waitDays, waitText } from './filingText.js'
 import { checkForm, portrait, signed } from './pages.js'
 
@@ -31,8 +32,8 @@ function waitBoard(latest, waits) {
   const at = (ms) => `${(((ms - start) / (end - start)) * 100).toFixed(2)}%`
   const usual = waits?.groups?.find((g) => g.kind === 'politician')?.median
   const ticks = [0.02, 0.5, 0.98].map((p) => start + (end - start) * p)
-  return `<figure class="board" id="latest">
-<figcaption><h2>How long they waited to tell you</h2>
+  return `<figure class="board block" id="latest">
+<figcaption><div><h2>How long they waited to tell you</h2><p class="lead">The newest trades, from the day they were made to the day the public could know.</p></div>
 <p class="key"><span class="keyTraded">Traded</span><span class="keyFiled">Made public</span></p></figcaption>
 <ol>${rows
     .map((f, i) => {
@@ -85,32 +86,45 @@ const planButton = (p, plan, className = '') =>
   `<button class="btn ${className}" type="button" data-plan="${plan}">${esc(start(p))}</button>`
 
 const PLAN_ROWS = [
+  ['Overlap matrix and network', 'The part on this page', 'Every investor and stock, with filters'],
+  ['Compare any two investors', 'No', 'Yes'],
   ['New filings', 'One day later', 'The day they reach us'],
   ['Email when someone you follow files', 'No', 'Yes'],
   ['Email when anyone trades a stock you own', 'No', 'Yes'],
-  ['Trades you can see for each person', 'The latest 10', 'All we have on record'],
+  ['Holdings and trades for each person', 'The latest 10 trades', 'All we have on record'],
 ]
 
 function pricingBlock(p) {
   const then = (usd, every) => (p.trialDays ? `Then ${formatUsd(usd)} a ${every}` : `Billed every ${every}`)
   return `<section id="pricing" class="block">
-<h2>Read for free. Join to hear first.</h2>
+<h2>${formatUsd(p.monthlyUsd)} a month. One plan, everything in it.</h2>
+<p class="lead">The same price in every country. Pay for a year and save ${p.yearlySavePercent}%.</p>
 <div class="plans">
 <table class="offer"><thead><tr><th scope="col"><span class="sr">What you get</span></th><th scope="col">Free</th><th scope="col">Member</th></tr></thead><tbody>${PLAN_ROWS.map(
     ([what, free, member]) => `<tr><th scope="row">${esc(what)}</th><td>${esc(free)}</td><td>${esc(member)}</td></tr>`,
   ).join('')}</tbody></table>
 <div class="buy">
-<div class="plan"><h3>Yearly</h3><p class="amount">${formatUsd(p.yearlyUsd / 12)}<small> a month</small></p><p>${then(p.yearlyUsd, 'year')}. Saves ${formatUsd(p.yearlySaveUsd)}.</p>${planButton(p, 'yearly')}</div>
-<div class="plan"><h3>Monthly</h3><p class="amount">${formatUsd(p.monthlyUsd)}<small> a month</small></p><p>${then(p.monthlyUsd, 'month')}.</p>${planButton(p, 'monthly', 'quiet')}</div>
+<div class="plan"><h3>Monthly</h3><p class="amount">${formatUsd(p.monthlyUsd)}<small> a month</small></p><p>${then(p.monthlyUsd, 'month')}.</p>${planButton(p, 'monthly')}</div>
+<div class="plan"><h3>Yearly <em>save ${p.yearlySavePercent}%</em></h3><p class="amount">${formatUsd(p.yearlyUsd)}<small> a year</small></p><p>${then(p.yearlyUsd, 'year')}. Works out at ${formatUsd(p.yearlyUsd / 12)} a month.</p>${planButton(p, 'yearly', 'quiet')}</div>
 <p class="fine" data-plan-status role="status">${p.trialDays ? `Card needed. Cancel within ${p.trialDays} days and you pay nothing. ` : 'Cancel anytime. '}VAT or sales tax is added where it applies. You pay on Whop, our payment provider.</p>
 </div></div>
 </section>`
 }
 
-/** @param {{ latest?: object, board?: object, waits?: object, pricing?: object }} data Any part may be missing. */
-export function homePage({ latest, board, waits, pricing }) {
+/** The matrix, with what the squares mean and what is left out of this small version. */
+const matrixBlock = (o) => `<section id="overlap" class="block">
+<h2>Who owns what, side by side</h2>
+<p class="lead">Investors down, stocks across. A bigger square is a bigger disclosed stake. Green means bought lately, red means sold some.</p>
+${matrixFigure(o)}
+<div class="matrixFoot"><p class="key2"><span><i class="sq sq1"></i>under $1M</span><span><i class="sq sq2"></i>under $100M</span><span><i class="sq sq4"></i>over $1B</span><span><i class="sq sqOpen"></i>value not disclosed</span></p>
+<p class="fine">A part of the real thing: members see all ${o.totals.investors} investors with holdings on record, compare any two, and open any square for its history and the filing behind it. Politicians report trades and not holdings, so theirs are stocks they reported buying and have not reported selling.</p></div>
+</section>`
+
+/** @param {{ latest?: object, board?: object, waits?: object, pricing?: object, overlap?: object }} data Any part may be missing. */
+export function homePage({ latest, board, waits, pricing, overlap }) {
   const p = pricing ? pricingFromApi(pricing) : DEFAULT_PRICING
   const meta = introPageMeta()
+  const shared = hasOverlap(overlap)
   return {
     path: '/',
     title: meta.title,
@@ -118,14 +132,16 @@ export function homePage({ latest, board, waits, pricing }) {
     image: meta.ogImage,
     home: true,
     schema: [buildMarketingJsonLd()],
-    body: `<section class="opening"><div class="pitch">
-<h1>See the trades politicians, CEOs and funds must report</h1>
-<p class="lead">We follow ${EXPLORE_WATCHLIST_CATALOG.length} of them. Every trade shows the day they made it and the day they told the public.</p>
+    body: `<section class="opening${shared ? '' : ' plain'}"><div class="pitch">
+<h1>See which stocks politicians, CEOs and funds share</h1>
+<p class="lead">Mercerline reads the filings of ${EXPLORE_WATCHLIST_CATALOG.length} well-known investors and maps what they own, what they just bought or sold, and where their portfolios meet.</p>
 <div class="actions" data-hero-cta>${planButton(p, 'monthly')}${link('/research', 'Read the latest filings free')}</div>
 <p class="fine" data-plan-status role="status">${
       p.trialDays ? `Then ${formatUsd(p.monthlyUsd)} a month. Cancel within ${p.trialDays} days and you pay nothing.` : `${formatUsd(p.monthlyUsd)} a month. Cancel anytime.`
     }</p>
-</div>${waitBoard(latest, waits)}</section>
+</div>${shared ? networkFigure(overlap) : ''}</section>
+${shared ? matrixBlock(overlap) : ''}
+${waitBoard(latest, waits)}
 <section id="check" class="block"><div class="split"><div><h2>Do they trade your stocks?</h2><p class="lead">Type the symbols you own. We show who reported trades in them in the last year.</p></div>${checkForm()}</div></section>
 ${market(board)}
 ${faces()}

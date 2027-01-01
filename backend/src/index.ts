@@ -50,6 +50,7 @@ import { handleTracker } from "./tracker/api.js";
 import { findUserById } from "./core/auth-users.js";
 import { handlePortfolioCheck, handlePublicReads } from "./public/api.js";
 import { handleShareCard } from "./public/share-card.js";
+import { handleOverlap } from "./overlap/api.js";
 import {
   handleConfirmEmail,
   handleFollows,
@@ -350,6 +351,10 @@ const server = http.createServer(async (req, res) => {
       await handleMemberFeed(req, res, url);
       return;
     }
+    if (req.method === "GET" && url.pathname.startsWith("/api/overlap/")) {
+      await handleOverlap(res, url);
+      return;
+    }
     if (url.pathname.startsWith("/api/tracker/")) {
       await handleTracker(req, res, url);
       return;
@@ -385,7 +390,7 @@ server.listen(port, process.env.HOST || "0.0.0.0", () => {
     `[marketing] Waitlist mode: ${isWaitlistModeEnabled() ? "on" : "off"}`,
   );
   if (whopConfigured()) {
-    console.log("[billing] Whop configured (PPP tiers via CF-IPCountry)");
+    console.log("[billing] Whop configured");
   }
 });
 

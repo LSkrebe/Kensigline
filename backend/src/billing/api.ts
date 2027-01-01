@@ -10,13 +10,12 @@ import {
   frontendOrigin,
   getWhop,
   isActiveStatus,
+  isPlan,
   isWaitlistModeEnabled,
-  planIdForTierPlan,
-  trialDaysForTier,
-  trialPlanId,
+  planId,
   publicPricingPayload,
-  resolveConfiguredTier,
-  resolveVisitorPricing,
+  trialDays,
+  trialPlanId,
   whopCompanyId,
   whopConfigured,
   whopPortalUrl,
@@ -41,9 +40,9 @@ function whopMetaString(meta: Record<string, unknown> | null | undefined, key: s
   return typeof v === "string" && v.trim() ? v.trim() : null;
 }
 
-/** Public pricing for marketing pages (geo + waitlist aware). */
-export function handleBillingPricing(req: http.IncomingMessage, res: http.ServerResponse) {
-  sendJson(res, 200, publicPricingPayload(req));
+/** Public pricing for marketing pages. */
+export function handleBillingPricing(_req: http.IncomingMessage, res: http.ServerResponse) {
+  sendJson(res, 200, publicPricingPayload());
 }
 
 async function requireUser(req: http.IncomingMessage): Promise<AuthUser | null> {
@@ -163,17 +162,14 @@ export async function handleBillingCheckout(req: http.IncomingMessage, res: http
   }
 
   const plan = String(body.plan ?? "").trim();
-  if (plan !== "monthly" && plan !== "yearly") {
+  if (!isPlan(plan)) {
     sendJson(res, 400, { ok: false, error: "invalid_plan" });
     return;
   }
 
-  // Server geo only — ignore any client-sent tier/country/price.
-  const detected = resolveVisitorPricing(req.headers);
-  const tier = resolveConfiguredTier(detected.tier);
-  const trialDays = trialDaysForTier(tier);
-  const planId = (trialDays ? trialPlanId(tier, plan) : null) ?? planIdForTierPlan(tier, plan);
-  if (!planId) {
+  const days = trialDays();
+  const whopPlan = (days ? trialPlanId(plan) : null) ?? planId(plan);
+  if (!whopPlan) {
     sendJson(res, 503, { ok: false, error: "whop_plan_not_configured" });
     return;
   }
@@ -205,12 +201,12 @@ export async function handleBillingCheckout(req: http.IncomingMessage, res: http
   try {
     const client = getWhop();
     const idempotencyKey = user
-      ? `checkout-${user.sub}-${plan}-t${tier}-${Date.now() >> 16}`
+      ? `checkout-${user.sub}-${whopPlan}-${Date.now() >> 16}`
       : `checkout-public-${claimHash}`;
     const checkout = await client.checkoutConfigurations.create(
       {
         account_id: companyId,
-        plan_id: planId,
+        plan_id: whopPlan,
         mode: "payment",
         redirect_url: `${origin}/?checkout=success`,
         metadata: {
@@ -218,8 +214,6 @@ export async function handleBillingCheckout(req: http.IncomingMessage, res: http
           ...(ref ? { ref } : {}),
           ...(visitorId ? { visitor_id: visitorId } : {}),
           ...(sessionId ? { session_id: sessionId } : {}),
-          pricing_tier: String(tier),
-          ...(detected.country ? { billing_country: detected.country } : {}),
         },
       },
       { headers: { "Idempotency-Key": idempotencyKey } },
@@ -230,11 +224,9 @@ export async function handleBillingCheckout(req: http.IncomingMessage, res: http
       sessionId: checkout.id,
       url: checkout.purchase_url || `https://whop.com/checkout/${checkout.id}/`,
       claimToken,
-      trialDays,
-      planId,
+      trialDays: days,
+      planId: whopPlan,
       plan,
-      tier,
-      country: detected.country,
     });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);

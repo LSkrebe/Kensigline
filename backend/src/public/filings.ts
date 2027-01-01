@@ -10,6 +10,7 @@ import {
   normalizeTrackedName,
   type ExploreWatchlistCatalogEntry,
 } from "../explore/watchlist-catalog.js";
+import { fundScales } from "./fund-units.js";
 import { readableSource } from "../tracker/data.js";
 
 export type InvestorKind = "politician" | "insider" | "institution";
@@ -139,6 +140,10 @@ type FilingQuery = {
   delayHours?: number;
   /** Only filings stored after this moment. Used by instant alerts. */
   storedAfter?: Date;
+  actions?: PublicFiling["action"][];
+  /** Filing days, both included. */
+  filedFrom?: string;
+  filedTo?: string;
 };
 
 const DATES = `
@@ -177,6 +182,16 @@ const SELECTS: Record<InvestorKind, string> = {
       AND t.activity ~* '(new|increase|reduce)' AND {filters}
     GROUP BY t.filing_id, t.issuer_id, t.filer_id, lower(t.activity), (CASE WHEN t.activity ILIKE '%new%' THEN 'new_position' WHEN t.activity ILIKE '%increase%' THEN 'increased' ELSE 'reduced' END), i.ticker, i.name, d.filed_at, d.parsed_at`,
 };
+/** The same tests the SELECTs use to name an action, for filtering before the rows are grouped. */
+const ACTION_FILTERS: Record<InvestorKind, Partial<Record<PublicFiling["action"], string>>> = {
+  insider: { buy: "t.transaction_code = 'P'", sell: "t.transaction_code = 'S'" },
+  politician: { buy: "t.transaction_type ~* '^(p|b)'", sell: "t.transaction_type !~* '^(p|b)'" },
+  institution: {
+    new_position: "t.activity ILIKE '%new%'",
+    increased: "(t.activity ILIKE '%increase%' AND t.activity NOT ILIKE '%new%')",
+    reduced: "(t.activity ILIKE '%reduce%' AND t.activity NOT ILIKE '%new%' AND t.activity NOT ILIKE '%increase%')",
+  },
+};
 const FORMS: Record<InvestorKind, PublicFiling["form"]> = { insider: "Form 4", politician: "PTR", institution: "13F" };
 
 export function toPublicFiling(row: RawRow, investor: PublicInvestor, company: string): PublicFiling {
@@ -208,6 +223,8 @@ export function toPublicFiling(row: RawRow, investor: PublicInvestor, company: s
   };
 }
 
+const curatedIds = (filers: Map<string, PublicInvestor>, kind: InvestorKind) => [...filers].filter(([, i]) => i.kind === kind).map(([id]) => id);
+
 export async function listFilings(q: FilingQuery): Promise<PublicFiling[]> {
   const filers = await curatedFilers();
   const titles = await getSecTickerTitleMap();
@@ -231,15 +248,24 @@ export async function listFilings(q: FilingQuery): Promise<PublicFiling[]> {
       filters.push(`coalesce(d.filed_at, d.parsed_at) >= now() - make_interval(days => $${params.push(q.filedWithinDays)}::int)`);
     }
     if (q.storedAfter) filters.push(`d.parsed_at > $${params.push(q.storedAfter.toISOString())}::timestamptz`);
+    if (q.filedFrom) filters.push(`coalesce(d.filed_at, d.parsed_at) >= $${params.push(q.filedFrom)}::date`);
+    if (q.filedTo) filters.push(`coalesce(d.filed_at, d.parsed_at) < $${params.push(q.filedTo)}::date + 1`);
+    if (q.actions) {
+      const tests = q.actions.flatMap((a) => ACTION_FILTERS[kind][a] ?? []);
+      if (!tests.length) continue;
+      filters.push(`(${tests.join(" OR ")})`);
+    }
     const rows = await db.queryApi<RawRow>(
       `${SELECTS[kind].replace("{filters}", filters.join(" AND "))}
        ORDER BY coalesce(d.filed_at, d.parsed_at) DESC, 8 DESC NULLS LAST, 1 LIMIT $${params.push(q.limit)}`,
       params,
       12_000,
     );
+    const scales = kind === "institution" && rows.length ? await fundScales(curatedIds(filers, kind)) : null;
     for (const row of rows) {
       const investor = filers.get(row.filer_id);
       if (!investor) continue;
+      if (row.amount) row.amount *= scales?.get(row.id.split(":")[0]!) ?? 1;
       out.push(
         toPublicFiling(row, investor, resolveInvestigateFeedCompanyName(row.ticker, row.company, titles.get(row.ticker) ?? null, null)),
       );

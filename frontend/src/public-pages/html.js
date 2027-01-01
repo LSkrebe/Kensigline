@@ -128,7 +128,7 @@ export function renderShell({ path, title, description, body, trail = [], image,
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
-${noindex ? '' : `<link rel="canonical" href="${esc(url)}">\n`}<meta name="theme-color" content="#edf3ec">
+${noindex ? '' : `<link rel="canonical" href="${esc(url)}">\n`}<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">

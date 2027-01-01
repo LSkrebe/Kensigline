@@ -2,6 +2,7 @@
  * Answers and comparisons. Facts about other products were read on their own pages on the date below.
  * Check them again before changing CHECKED_ON.
  */
+import { formatUsd, STANDARD_MONTHLY_USD, STANDARD_YEARLY_USD } from '../billingPlans.js'
 import { EXPLORE_WATCHLIST_CATALOG } from '../exploreWatchlistCatalog.js'
 
 export const CHECKED_ON = '2026-12-29'
@@ -199,7 +200,7 @@ export const ANSWERS = [
   },
 ]
 
-export const PRICE_LINE = '$48.40 a month or $484 a year in the US. Lower in some countries.'
+export const PRICE_LINE = `${formatUsd(STANDARD_MONTHLY_USD)} a month or ${formatUsd(STANDARD_YEARLY_USD)} a year.`
 
 const US = {
   name: 'Mercerline',
@@ -228,9 +229,9 @@ export const COMPARISONS = [
       'Options flow': 'Not stated on the pages we read.',
     },
     short:
-      'Quiver costs less and covers all of Congress. Mercerline follows a short list of well-known investors and puts each one’s filings, stocks and options in one place.',
-    chooseRival: ['You want every member of Congress.', 'You want many other datasets, such as government contracts.', 'You want the lower price.'],
-    chooseUs: ['You care about a few dozen well-known names.', 'You want politicians, executives and funds shown in the same format.'],
+      'Quiver covers all of Congress and many other datasets. Mercerline costs less, follows a short list of well-known investors, and shows which stocks they have in common.',
+    chooseRival: ['You want every member of Congress.', 'You want many other datasets, such as government contracts.'],
+    chooseUs: ['You care about a few dozen well-known names.', 'You want to see which of them own the same stocks.', 'You want the lower price.'],
     sources: [
       { label: 'Quiver Quantitative plans', url: 'https://www.quiverquant.com/' },
       { label: 'Quiver Quantitative Congress trading', url: 'https://www.quiverquant.com/congresstrading/' },
@@ -251,7 +252,7 @@ export const COMPARISONS = [
     short:
       'Unusual Whales is built for active options traders and also covers Congress, insiders and 13F. Mercerline does one job: show what a chosen list of investors disclosed.',
     chooseRival: ['You trade options and want live flow.', 'You want custom alerts across the whole market or an API.', 'You want every member of Congress.'],
-    chooseUs: ['You do not trade options flow and would not use most of the tools.', 'You want a short list of people rather than a market screen.'],
+    chooseUs: ['You do not trade options flow and would not use most of the tools.', 'You want a short list of people rather than a market screen.', 'You want to see which of them own the same stocks.', 'You want the lower price.'],
     sources: [
       { label: 'Unusual Whales pricing', url: 'https://unusualwhales.com/pricing' },
       { label: 'Unusual Whales politics', url: 'https://unusualwhales.com/politics' },
@@ -272,7 +273,7 @@ export const COMPARISONS = [
     short:
       'If you only want Congress trades, start with Capitol Trades: it is free and covers both chambers. Mercerline adds executives and funds, and emails members when someone they follow files.',
     chooseRival: ['You only care about Congress.', 'You want every member, at no cost.'],
-    chooseUs: ['You also want executives such as Jensen Huang and funds such as Berkshire Hathaway.', 'You want an email when a person you follow files.'],
+    chooseUs: ['You also want executives such as Jensen Huang and funds such as Berkshire Hathaway.', 'You want an email when a person you follow files.', 'You want to see which of them own the same stocks.'],
     note: 'We could not read Capitol Trades’ own site when we checked, so its column relies on two announcements by its owner. Check the site for current features.',
     sources: [
       {

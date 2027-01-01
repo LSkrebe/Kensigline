@@ -1,11 +1,11 @@
 {
   "name": "Mercerline",
   "short_name": "Mercerline",
-  "description": "See who filed before the timeline moves. Track US equity disclosures.",
+  "description": "See which stocks politicians, CEOs and funds own in common.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080809",
-  "theme_color": "#080809",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/favicon-48.png",

@@ -48,6 +48,32 @@ test('the homepage and sitemap survive an outage', async () => {
   assert.match(await renderSitemap(down), /<loc>https:\/\/mercerline\.com\/methodology<\/loc>/)
 })
 
+test('the homepage draws the real overlap, and escapes what is in it', async () => {
+  const ids = ['nancy-pelosi', 'tim-cook', 'berkshire-hathaway', 'donald-trump']
+  const tickers = ['NVDA', 'AAPL', 'KO', 'MSFT']
+  const overlap = {
+    ok: true, totals: { investors: 33, companies: 43 },
+    investors: ids.map((id) => ({ id, name: id === 'tim-cook' ? EVIL : id, kind: 'politician', count: 4 })),
+    companies: tickers.map((ticker) => ({ ticker, company: EVIL, holders: 4 })),
+    positions: ids.flatMap((investor, i) => tickers.map((ticker) => ({ investor, ticker, value: i ? 2e9 : null, basis: '13F', change: i === 2 ? 'reduced' : null }))),
+  }
+  const { html } = await renderPublicPage('/', { api: answers({ '/api/public/overlap': { status: 200, data: overlap } }) })
+  assert.equal(html.match(/<line /g).length, 16)
+  assert.equal(html.match(/<i class="sq sqOpen /g).length, 4)
+  assert.ok(html.includes('all 33 investors') && !html.includes('<img src=x') && !/undefined|NaN/.test(html))
+  // With nothing to draw, the pictures are left out.
+  assert.ok(!(await renderPublicPage('/', { api: down })).html.includes('data-net'))
+})
+
+test('one price, the same everywhere', async () => {
+  for (const path of ['/', '/compare']) {
+    const { html } = await renderPublicPage(path, { api: down })
+    assert.match(html, /\$10/)
+    assert.match(html, /\$96/)
+    assert.ok(!/48\.40|some countries/.test(html), path)
+  }
+})
+
 const person = (id, name, traded, filed) => ({ investor: { id, name, kind: 'politician' }, stocks: 3, traded, index: 0.07, filed, filedIndex: filed && 0.05 })
 const data = {
   '/api/public/scoreboard': {

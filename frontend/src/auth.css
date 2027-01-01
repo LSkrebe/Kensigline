@@ -1,8 +1,6 @@
-/* Sign in, set password, welcome and waitlist: the public pages' daylight ledger. Fields are also used in Settings, at night. */
-.authPage{
-  --field:#f8fbf7;--fieldInk:#12211a;--fieldRule:#43564a;--quiet:#43564a;--rule:#b9cabb;--bar:#dfeade;--strong:#12211a;--onStrong:#f8fbf7;--focus:#0b6440;
-  color-scheme:light;min-height:100%;background:#edf3ec;color:#12211a;font-size:16px;line-height:1.5;
-}
+/* Sign in, set password, welcome and waitlist, plus the fields Settings shares with them. */
+:root{--field:#fff;--fieldInk:var(--ink);--fieldRule:#8f8f96;--quiet:var(--muted);--bar:var(--wash);--strong:var(--ink);--onStrong:#fff}
+.authPage{min-height:100vh;background:#fff;color:var(--ink);font-size:16px;line-height:1.5}
 .authTop{border-bottom:1px solid var(--rule)}
 .authTop a{display:flex;align-items:center;gap:6px;width:max-content;min-height:64px;margin:0 clamp(16px,4vw,40px);color:inherit;text-decoration:none}
 .authTop img{object-fit:contain;filter:brightness(0);margin-left:-8px}
@@ -17,9 +15,9 @@
 .authNoticeLabel{font-weight:700}
 .authNoticeActions{display:flex;flex-wrap:wrap;gap:12px}
 .authFootnote{margin:28px 0 0;font-size:15px;color:var(--quiet)}
-.authFootnote a{color:#0b6440;text-underline-offset:3px}
+.authFootnote a{color:var(--ink);text-underline-offset:3px}
 .authWait{height:6px;overflow:hidden;border-radius:3px;background:var(--bar)}
-.authWait::after{content:'';display:block;width:35%;height:100%;border-radius:3px;background:#0b6440;animation:authWait 1.6s ease-in-out infinite alternate}
+.authWait::after{content:'';display:block;width:35%;height:100%;border-radius:3px;background:var(--ink);animation:authWait 1.6s ease-in-out infinite alternate}
 @keyframes authWait{to{transform:translateX(186%)}}
 @media (prefers-reduced-motion:reduce){.authWait::after{width:100%;animation:none}}
 
@@ -29,9 +27,9 @@
 .authSignInInput{box-sizing:border-box;width:100%;height:50px;padding:0 14px;border:1px solid var(--fieldRule);border-radius:6px;background:var(--field);color:var(--fieldInk);font:16px/1.3 Archivo,'Helvetica Neue',Arial,sans-serif}
 .authSignInInput::placeholder{color:var(--quiet)}
 .authSignInActions{display:grid;gap:10px}
-.authSignInBtn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;padding:0 24px;border:2px solid var(--strong);border-radius:6px;background:none;color:var(--strong);font:650 16px/1.1 Archivo,'Helvetica Neue',Arial,sans-serif;text-decoration:none;cursor:pointer}
+.authSignInBtn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;padding:0 24px;border:1px solid var(--strong);border-radius:6px;background:none;color:var(--strong);font:650 16px/1.1 Archivo,'Helvetica Neue',Arial,sans-serif;text-decoration:none;cursor:pointer}
 .authSignInBtn--primary,.authSignInBtn:hover{background:var(--strong);color:var(--onStrong)}
-.authPage .authSignInBtn--primary:hover{background:#0b6440;border-color:#0b6440}
+.authPage .authSignInBtn--primary:hover{background:#333338;border-color:#333338}
 .authSignInBtn:disabled{opacity:.6;cursor:default}
 .authSignInBtn--full{width:100%}
 .authSignInLink{padding:8px 0;border:0;background:none;color:inherit;font:inherit;font-size:15px;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
@@ -42,7 +40,7 @@
 .investorPicker legend{padding:0;margin-bottom:10px;font-weight:700}
 .investorPickerGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .investorPick{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 12px 6px 6px;border:1px solid var(--rule);border-radius:6px;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}
-.investorPick img{border-radius:4px;object-fit:cover;flex-shrink:0;width:40px;height:40px;background:var(--bar)}
+.investorPick img{filter:grayscale(1);border-radius:4px;object-fit:cover;flex-shrink:0;width:40px;height:40px;background:var(--bar)}
 .investorPick:hover{border-color:var(--strong)}
 .investorPick.isPicked{border-color:var(--strong);background:var(--strong);color:var(--onStrong)}
 .investorPick.isPicked::after{content:'✓';margin-left:auto}
@@ -51,20 +49,15 @@
 .stockListField p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--quiet)}
 
 .welcomeStarter{margin:0 0 20px;color:var(--quiet)}
-.welcomeStarter .authSignInLink{color:#0b6440;font-size:16px}
+.welcomeStarter .authSignInLink{color:var(--ink);font-size:16px}
 .investorPicker+.welcomeStarter{margin:20px 0 0;font-size:14px}
-.welcomeStep{margin-top:36px;padding-top:22px;border-top:2px solid var(--strong);max-width:480px}
+.welcomeStep{margin-top:36px;padding-top:22px;border-top:1px solid var(--strong);max-width:480px}
 .welcomeStep h2{margin:0 0 10px;font-size:22px;font-weight:700;font-stretch:92%;letter-spacing:-.01em}
 .welcomeStep>p{margin:0 0 14px;color:var(--quiet)}
-.welcomeActions{position:sticky;bottom:0;z-index:2;margin-top:28px;padding:14px 0;border-top:1px solid var(--rule);background:#edf3ec}
+.welcomeActions{position:sticky;bottom:0;z-index:2;margin-top:28px;padding:14px 0;border-top:1px solid var(--rule);background:#fff}
 @media (max-width:480px){
   .investorPickerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .investorPick{font-size:15px;padding-right:8px;overflow-wrap:anywhere}
   .investorPick.isPicked::after{content:none}
   .welcomeActions .authSignInBtn,.authNoticeActions .authSignInBtn{width:100%}
 }
-
-.stgCardAction--follow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
-.stgCard .investorPicker,.stgCard .stockListField{width:100%;margin:14px 0}
-.stgCard .stockListField{max-width:480px}
-.stgFollowSwitch{display:inline-flex;align-items:center;gap:10px;font-size:15px}

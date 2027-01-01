@@ -1,29 +1,8 @@
-import type http from "node:http";
 import { WhopClient } from "@whop/sdk";
 
 import type { AuthUser } from "../core/auth-session.js";
 import type { BillingRow } from "./store.js";
-import {
-  DEFAULT_PRICING_TIER,
-  pricesForTier,
-  resolveVisitorPricing,
-  type PricingTier,
-  type TierPrices,
-} from "./ppp.js";
-
-export type { PricingTier, TierPrices };
-export {
-  DEFAULT_PRICING_TIER,
-  TIER_PRICES,
-  countryFromRequestHeaders,
-  pricesForTier,
-  resolveVisitorPricing,
-  tierForCountry,
-} from "./ppp.js";
-
-/** Tier 1 display defaults (also SEO / offline fallback). */
-export const STANDARD_MONTHLY_USD = pricesForTier(1).monthlyUsd;
-export const STANDARD_YEARLY_USD = pricesForTier(1).yearlyUsd;
+import { MONTHLY_USD, YEARLY_USD } from "./prices.js";
 
 export function whopConfigured(): boolean {
   return Boolean(String(process.env.WHOP_API_KEY ?? "").trim());
@@ -63,127 +42,56 @@ function envPlan(name: string): string {
   return String(process.env[name] ?? "").trim();
 }
 
-/** Env var names for monthly/yearly Whop plans per PPP tier. */
-export function planEnvNamesForTier(tier: PricingTier): { monthly: string; yearly: string } {
-  if (tier === 1) {
-    return { monthly: "WHOP_PLAN_ID_MONTHLY", yearly: "WHOP_PLAN_ID_YEARLY" };
-  }
-  return {
-    monthly: `WHOP_PLAN_ID_T${tier}_MONTHLY`,
-    yearly: `WHOP_PLAN_ID_T${tier}_YEARLY`,
-  };
+export type Plan = "monthly" | "yearly";
+export const isPlan = (plan: string): plan is Plan => plan === "monthly" || plan === "yearly";
+
+/**
+ * The plans on sale. These have their own names: the older variables still hold plans at the old prices, and
+ * selling one of those while the site says $10 would overcharge people.
+ */
+const SOLD: Record<Plan, string> = { monthly: "WHOP_PLAN_ID_MEMBER_MONTHLY", yearly: "WHOP_PLAN_ID_MEMBER_YEARLY" };
+
+/** Plans no longer sold. Members who bought one keep it, so their payments must still be recognised. */
+const RETIRED = ["", "_T2", "_T3", "_T4"].flatMap((tier) => ["", "_TRIAL"].map((trial) => [tier, trial] as const));
+
+export function planId(plan: Plan): string | null {
+  return envPlan(SOLD[plan]) || null;
 }
 
-export function planIdForTierPlan(tier: PricingTier, plan: string): string | null {
-  if (plan !== "monthly" && plan !== "yearly") return null;
-  const names = planEnvNamesForTier(tier);
-  const id = envPlan(plan === "monthly" ? names.monthly : names.yearly);
-  return id || null;
-}
-
-/** Free-trial versions of a plan are separate Whop plans, so the trial only shows once their IDs are set. */
-export function trialPlanId(tier: PricingTier, plan: string): string | null {
-  if (plan !== "monthly" && plan !== "yearly") return null;
-  const names = planEnvNamesForTier(tier);
-  return envPlan(`${plan === "monthly" ? names.monthly : names.yearly}_TRIAL`) || null;
+/** Free-trial versions of a plan are separate Whop plans, so the trial only shows once both IDs are set. */
+export function trialPlanId(plan: Plan): string | null {
+  return envPlan(`${SOLD[plan]}_TRIAL`) || null;
 }
 
 /** Days promised on the site. Must match the trial length set on the Whop plans. */
-export function trialDaysForTier(tier: PricingTier): number {
-  if (!trialPlanId(tier, "monthly") || !trialPlanId(tier, "yearly")) return 0;
+export function trialDays(): number {
+  if (!trialPlanId("monthly") || !trialPlanId("yearly")) return 0;
   const days = Math.floor(Number(process.env.WHOP_TRIAL_DAYS ?? 7));
   return Number.isFinite(days) && days > 0 ? days : 7;
 }
 
-/**
- * Resolve a checkout tier: use requested tier when both plan IDs exist,
- * otherwise fall back to Tier 1 so display and charge stay aligned.
- */
-export function resolveConfiguredTier(tier: PricingTier): PricingTier {
-  if (tier === 1) return 1;
-  const monthly = planIdForTierPlan(tier, "monthly");
-  const yearly = planIdForTierPlan(tier, "yearly");
-  if (monthly && yearly) return tier;
-  return DEFAULT_PRICING_TIER;
-}
-
-/** @deprecated Prefer planIdForTierPlan — kept for call sites that already resolved a tier. */
-export function planIdForPlan(plan: string, tier: PricingTier = DEFAULT_PRICING_TIER): string | null {
-  const effective = resolveConfiguredTier(tier);
-  return planIdForTierPlan(effective, plan);
-}
-
-/**
- * Map a Whop plan id → monthly/yearly interval.
- * Includes legacy founders + all PPP tier plan IDs so existing memberships keep syncing.
- */
-export function planFromWhopPlanId(planId: string | null | undefined): string | null {
-  if (!planId) return null;
-  const tiers: PricingTier[] = [1, 2, 3, 4];
-  if (tiers.some((tier) => trialPlanId(tier, "monthly") === planId)) return "monthly";
-  if (tiers.some((tier) => trialPlanId(tier, "yearly") === planId)) return "yearly";
-  const monthly = new Set(
-    [
-      envPlan("WHOP_PLAN_ID_MONTHLY"),
-      envPlan("WHOP_PLAN_ID_T2_MONTHLY"),
-      envPlan("WHOP_PLAN_ID_T3_MONTHLY"),
-      envPlan("WHOP_PLAN_ID_T4_MONTHLY"),
-      // Legacy — keep so existing memberships still sync
-      envPlan("WHOP_PLAN_ID_MONTHLY_FOUNDERS"),
-    ].filter(Boolean),
-  );
-  const yearly = new Set(
-    [
-      envPlan("WHOP_PLAN_ID_YEARLY"),
-      envPlan("WHOP_PLAN_ID_T2_YEARLY"),
-      envPlan("WHOP_PLAN_ID_T3_YEARLY"),
-      envPlan("WHOP_PLAN_ID_T4_YEARLY"),
-      envPlan("WHOP_PLAN_ID_YEARLY_FOUNDERS"),
-    ].filter(Boolean),
-  );
-  if (monthly.has(planId)) return "monthly";
-  if (yearly.has(planId)) return "yearly";
+/** Whop plan id to billing period, for plans on sale and every plan sold before. */
+export function planFromWhopPlanId(id: string | null | undefined): Plan | null {
+  if (!id) return null;
+  for (const plan of ["monthly", "yearly"] as const) {
+    const name = plan.toUpperCase();
+    const old = RETIRED.map(([tier, trial]) => envPlan(`WHOP_PLAN_ID${tier}_${name}${trial}`));
+    if ([planId(plan), trialPlanId(plan), ...old, envPlan(`WHOP_PLAN_ID_${name}_FOUNDERS`)].includes(id)) return plan;
+  }
   return null;
 }
 
-export type PublicPricingPayload = {
-  ok: true;
-  waitlist: boolean;
-  founders: false;
-  currency: "usd";
-  tier: PricingTier;
-  country: string | null;
-  monthly_usd: number;
-  yearly_usd: number;
-  monthly_list_usd: null;
-  yearly_list_usd: number;
-  whop_configured: boolean;
-  trial_days: number;
-};
-
-function moneyCents(n: number): number {
-  return Math.round(Number(n) * 100) / 100;
-}
-
-/** Public display pricing for intro / subscribe (geo + waitlist aware). */
-export function publicPricingPayload(req?: http.IncomingMessage | null): PublicPricingPayload {
-  const waitlist = isWaitlistModeEnabled();
-  const detected = resolveVisitorPricing(req?.headers);
-  const tier = resolveConfiguredTier(detected.tier);
-  const prices = pricesForTier(tier);
+/** What the site shows. */
+export function publicPricingPayload() {
   return {
-    ok: true,
-    waitlist,
-    founders: false,
-    currency: "usd",
-    tier,
-    country: detected.country,
-    monthly_usd: prices.monthlyUsd,
-    yearly_usd: prices.yearlyUsd,
-    monthly_list_usd: null,
-    yearly_list_usd: moneyCents(prices.monthlyUsd * 12),
+    ok: true as const,
+    waitlist: isWaitlistModeEnabled(),
+    currency: "usd" as const,
+    monthly_usd: MONTHLY_USD,
+    yearly_usd: YEARLY_USD,
+    yearly_list_usd: MONTHLY_USD * 12,
     whop_configured: whopConfigured(),
-    trial_days: trialDaysForTier(tier),
+    trial_days: trialDays(),
   };
 }
 

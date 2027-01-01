@@ -360,7 +360,11 @@ export function introConversionFaq(pricing = DEFAULT_PRICING) {
   return [
     {
       q: 'What happens after I pay?',
-      a: 'You go straight in. Pick who to follow, and we email you soon after they file.',
+      a: 'You go straight in. The full overlap matrix and network are open from the start. Pick who to follow, and we email you soon after they file.',
+    },
+    {
+      q: 'How do you know what a politician owns?',
+      a: 'We do not, exactly. They report trades, not holdings, so we show stocks they reported buying and have not reported selling in full. Funds list their holdings every quarter, and insiders report the shares they have left after a trade.',
     },
     ...(pricing.trialDays
       ? [
@@ -392,9 +396,7 @@ export function introConversionFaq(pricing = DEFAULT_PRICING) {
     },
     {
       q: 'Why choose yearly?',
-      a: pricing.founders
-        ? `Lock in founders pricing and save ${formatUsd(pricing.yearlySaveUsd)} vs paying monthly for twelve months.`
-        : `${formatUsd(pricing.yearlySaveUsd)} less than paying monthly for twelve months.`,
+      a: `It costs ${formatUsd(pricing.yearlyUsd)} instead of ${formatUsd(pricing.monthlyUsd * 12)} for twelve months, so you save ${pricing.yearlySavePercent}%.`,
     },
     {
       q: 'Can I switch monthly and yearly later?',
@@ -549,9 +551,7 @@ export function subscribeFaq(pricing = DEFAULT_PRICING) {
     },
     {
       q: 'Why choose yearly?',
-      a: pricing.founders
-        ? `Lock in founders pricing and save ${formatUsd(pricing.yearlySaveUsd)} vs paying monthly for twelve months.`
-        : `${formatUsd(pricing.yearlySaveUsd)} less than paying monthly for twelve months.`,
+      a: `It costs ${formatUsd(pricing.yearlyUsd)} instead of ${formatUsd(pricing.monthlyUsd * 12)} for twelve months, so you save ${pricing.yearlySavePercent}%.`,
     },
   ]
 }

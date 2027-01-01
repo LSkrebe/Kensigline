@@ -21,6 +21,7 @@ import {
 import { cachedPublic } from "./cache.js";
 import { forPage } from "./format.js";
 import { scoreboardPage, waitsPage } from "./insights.js";
+import { overlapPreview } from "../overlap/api.js";
 import { buildPublicResearchEvent, buildPublicResearchIndex } from "./research.js";
 
 const FREE_ROWS = 10;
@@ -216,6 +217,7 @@ export async function handlePublicReads(
       return known ? cachedPublic(`latest:${known}`, () => latestPage(20, known)) : null;
     },
     "/api/public/scoreboard": () => cachedPublic("scoreboard", scoreboardPage),
+    "/api/public/overlap": () => cachedPublic("overlap", overlapPreview),
     "/api/public/waits": () => cachedPublic("waits", waitsPage),
     "/api/public/sitemap": () => cachedPublic("sitemap", publicSitemap),
     "/api/public/research": async () => {

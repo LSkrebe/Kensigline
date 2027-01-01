@@ -32,6 +32,26 @@ window.addEventListener('pageshow', (event) => {
 })
 document.querySelector('[data-login]')?.addEventListener('click', () => trackLandingEvent('login_clicked', { location: 'nav' }))
 
+/** Pointing at someone in the network leaves only their own lines. */
+const net = document.querySelector('[data-net] svg')
+if (net) {
+  const focus = (id) => {
+    net.classList.toggle('focused', Boolean(id))
+    const near = new Set(id ? [id] : [])
+    for (const line of net.querySelectorAll('line')) {
+      const on = Boolean(id) && (line.dataset.from === id || line.dataset.to === id)
+      line.classList.toggle('on', on)
+      if (on) near.add(line.dataset.from).add(line.dataset.to)
+    }
+    for (const node of net.querySelectorAll('[data-node]')) node.classList.toggle('on', near.has(node.dataset.node))
+  }
+  const nodeOf = (event) => event.target.closest?.('[data-node]')?.dataset.node
+  net.addEventListener('pointerover', (event) => focus(nodeOf(event)))
+  net.addEventListener('pointerleave', () => focus(null))
+  net.addEventListener('focusin', (event) => focus(nodeOf(event)))
+  net.addEventListener('focusout', () => focus(null))
+}
+
 /** On phones the buy button stays in reach, except where one is already on screen. */
 const dock = document.querySelector('[data-dock]')
 if (dock && 'IntersectionObserver' in window) {

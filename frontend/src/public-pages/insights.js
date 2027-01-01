@@ -149,7 +149,7 @@ export function compareIndexPage() {
     title: 'Best congressional and insider trade trackers compared: price, coverage, alerts | Mercerline',
     description: 'Mercerline, Quiver Quantitative, Unusual Whales and Capitol Trades side by side: price, free access, coverage and alerts, and who each one suits.',
     trail: [['/', 'Home'], [null, 'Compare']],
-    body: `<article>${hero('Compare', 'Which trade tracker should you use?', 'We make one of these, so check our facts. Capitol Trades is the free choice for Congress alone. Quiver costs less and has many other datasets. Unusual Whales suits options traders. Mercerline suits people who follow a few well-known politicians, executives and funds.')}
+    body: `<article>${hero('Compare', 'Which trade tracker should you use?', 'We make one of these, so check our facts. Capitol Trades is the free choice for Congress alone. Quiver covers all of Congress and has many other datasets. Unusual Whales suits options traders. Mercerline suits people who follow a few well-known politicians, executives and funds.')}
 <section><h2>Side by side</h2><div class="tableWrap"><table class="compare wide"><thead><tr><th scope="col"><span class="sr">Feature</span></th>${all
       .map((p) => `<th scope="col">${p.slug ? link(`/compare/${p.slug}`, p.name) : esc(p.name)}</th>`)
       .join('')}</tr></thead><tbody>${COMPARE_ROWS.map(
@@ -157,7 +157,7 @@ export function compareIndexPage() {
     ).join('')}</tbody></table></div>
 <p class="fine">Checked ${esc(longDate(CHECKED_ON))}. Prices change, so confirm on each site. We could not read Capitol Trades’ own site, so its column relies on two announcements by its owner.</p></section>
 ${COMPARISONS.map((c) => section({ heading: `When is ${c.rival.name} the better choice?`, bullets: c.chooseRival })).join('')}
-${section({ heading: 'When is Mercerline the better choice?', bullets: ['You follow a few dozen well-known names, not all of Congress.', 'You want politicians, executives and funds in one format, with the trade date next to the filing date.', 'You want an email when a person you follow, or anyone we track in a stock you own, files.'] })}</article>
+${section({ heading: 'When is Mercerline the better choice?', bullets: ['You follow a few dozen well-known names, not all of Congress.', 'You want to see which of them own the same stocks, as a matrix or a network.', 'You want politicians, executives and funds in one format, with the trade date next to the filing date.', 'You want an email when a person you follow, or anyone we track in a stock you own, files.'] })}</article>
 <section><h2>One to one</h2>${linkCards(COMPARISONS.map((c) => [`/compare/${c.slug}`, `Mercerline or ${c.rival.name}`, c.short]))}</section>
 <section><h2>Before you choose</h2>${linkCards([
       ['/scoreboard', 'Do famous investors beat the S&P 500?', 'Our figures for everyone we track'],

@@ -1,10 +1,8 @@
 import React, { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import './appMotion.css'
 import AppRouter from './AppRouter.jsx'
 import { AuthProvider } from './AuthContext.jsx'
-import { UserWatchlistProvider } from './UserWatchlistContext.jsx'
 import { installWhopPixel } from './whopPixel.js'
 
 installWhopPixel()
@@ -66,9 +64,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
       <AuthProvider>
-        <UserWatchlistProvider>
-          <AppRouter />
-        </UserWatchlistProvider>
+        <AppRouter />
       </AuthProvider>
     </ErrorBoundary>
   </StrictMode>,

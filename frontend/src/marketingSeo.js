@@ -93,6 +93,7 @@ export function buildMarketingJsonLd(pricing = SEO_PRICING) {
         featureList: [
           'Form 4, politician transaction report and 13F filings in one format',
           'Trade date and filing date on every record',
+          'Overlap matrix and network: which investors own the same stocks',
           'Email soon after an investor you follow files',
           'Free pages for every tracked investor',
         ].join(', '),
@@ -113,9 +114,10 @@ export function renderLlmsTxt(pricing = SEO_PRICING) {
 
 > ${SITE_DESCRIPTION}
 
+- Overlap: members see which tracked investors own the same stocks, as a matrix or a network. The homepage shows part of it free.
 - Free: recent filings for every tracked investor, one day behind members.
 - ${GAP_NOTE}
-- Membership: ${formatUsd(pricing.monthlyUsd)} a month or ${formatUsd(pricing.yearlyUsd)} a year in the US. Lower in some countries.
+- Membership: ${formatUsd(pricing.monthlyUsd)} a month or ${formatUsd(pricing.yearlyUsd)} a year, the same in every country.
 - It does not cover all of Congress, options flow or live prices, and it is not investment advice.
 
 ## Main pages

@@ -1,8 +1,8 @@
 /** Display amounts + checkout plan ids. Live amounts come from GET /api/billing/pricing. */
 
-/** Tier 1 defaults until /api/billing/pricing responds. */
-export const STANDARD_MONTHLY_USD = 48.4
-export const STANDARD_YEARLY_USD = 484
+/** One price for everyone, used until /api/billing/pricing responds. Keep equal to backend/src/billing/prices.ts. */
+export const STANDARD_MONTHLY_USD = 10
+export const STANDARD_YEARLY_USD = 96
 
 /**
  * Defaults until /api/billing/pricing responds (match WAITLIST_MODE on API).
@@ -43,13 +43,10 @@ export function pricingFromApi(data) {
   const waitlist = data?.waitlist === true
   const monthlyUsd = Number(data?.monthly_usd)
   const yearlyUsd = Number(data?.yearly_usd)
-  const tier = Number(data?.tier)
   const trialDays = Number(data?.trial_days)
   return buildPricing({
     trialDays: Number.isInteger(trialDays) && trialDays > 0 ? trialDays : 0,
     waitlist,
-    tier: tier === 1 || tier === 2 || tier === 3 || tier === 4 ? tier : 1,
-    country: typeof data?.country === 'string' ? data.country : null,
     monthlyUsd: Number.isFinite(monthlyUsd) ? monthlyUsd : STANDARD_MONTHLY_USD,
     yearlyUsd: Number.isFinite(yearlyUsd) ? yearlyUsd : STANDARD_YEARLY_USD,
     monthlyListUsd: data?.monthly_list_usd != null ? Number(data.monthly_list_usd) : null,
@@ -60,8 +57,6 @@ export function pricingFromApi(data) {
 
 export function buildPricing({
   waitlist = DEFAULT_WAITLIST,
-  tier = 1,
-  country = null,
   monthlyUsd,
   yearlyUsd,
   monthlyListUsd,
@@ -99,13 +94,12 @@ export function buildPricing({
     waitlist: Boolean(waitlist),
     /** Always false — founders pricing removed; kept for existing UI branches. */
     founders: false,
-    tier,
-    country,
     monthlyUsd: monthly,
     yearlyUsd: yearly,
     monthlyListUsd: monthlyList,
     yearlyListUsd: yearlyList,
     yearlySaveUsd: yearlySave,
+    yearlySavePercent: Math.round((yearlySave / (monthly * 12)) * 100),
     /** 0 unless trial plans are set up on the server. */
     trialDays,
     plans,

@@ -15,7 +15,7 @@ import { captureReferralRef } from './referralRef.js'
 import { useSubscription } from './useSubscription.js'
 import { useBillingPricing } from './useBillingPricing.js'
 
-const TerminalApp = lazyWithRetry(() => import('./App.jsx'))
+const TerminalApp = lazyWithRetry(() => import('./v2/App.jsx'))
 
 /** Set VITE_BILLING_GATE=0 in root `.env` to bypass locally. */
 const BILLING_GATE_ENABLED = import.meta.env.VITE_BILLING_GATE !== '0'
@@ -70,14 +70,6 @@ export default function AppRouter() {
   }, [signedIn, active, gateReady, subLoading])
 
   useEffect(() => {
-    if (waitlistMode || captureMode) return
-    const p = path.replace(/\/$/, '') || '/'
-    if (p.startsWith('/settings')) document.title = 'Settings - Mercerline'
-    else if (p.startsWith('/explore/watchlist')) document.title = 'Explore - Mercerline'
-    else if (p.startsWith('/explore')) document.title = 'Explore - Mercerline'
-  }, [waitlistMode, captureMode, path, signedIn, active])
-
-  useEffect(() => {
     // Someone who paid gets in even while new sign-ups are closed.
     if (loading) return
     const checkout = checkoutResult()
@@ -100,16 +92,7 @@ export default function AppRouter() {
   }, [loading, user])
 
   useEffect(() => {
-    if (!signedIn || waitlistMode || captureMode) return
-    let alive = true
-    void import('./exploreApi.js').then(({ fetchExplorePerformanceMembers }) => alive && fetchExplorePerformanceMembers(true))
-    return () => {
-      alive = false
-    }
-  }, [signedIn, waitlistMode, captureMode])
-
-  useEffect(() => {
-    if (user) void import('./App.jsx')
+    if (user) void import('./v2/App.jsx')
   }, [user])
 
   useEffect(() => {
