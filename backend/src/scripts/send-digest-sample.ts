@@ -191,6 +191,7 @@ async function main() {
   }
 
   const result = await sendResendEmail({
+    sender: "alerts",
     to,
     subject: `[Sample] ${subject}`,
     html: bundle.html,

@@ -76,7 +76,7 @@ export async function runAttributionDailyReport(opts?: {
     });
     const email = reportEmail({ days, paymentsKnown, onTrial: trials[0]?.n ?? 0, hasGraph: graph !== null });
     const attachments = graph ? [{ filename: "graph.png", content: graph.toString("base64"), content_id: GRAPH_ID }] : [];
-    const sent = await sendResendEmail({ to, ...email, attachments });
+    const sent = await sendResendEmail({ sender: "report", to, ...email, attachments });
     if (!sent.ok) {
       await releaseAttributionReportClaim(dayKey);
       return { ok: false, reason: sent.error };

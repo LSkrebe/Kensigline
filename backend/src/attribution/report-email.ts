@@ -1,4 +1,5 @@
 /** The owner's daily email: how many visited, how many paid, how much money. Pure, so it can be tested without a server. */
+import { EMAIL_COLORS, emailPage } from "../email/layout.js";
 import { formatYmdInTimeZone } from "./tz.js";
 
 export type Payment = { paidAt: Date; payer: string; netUsd: number };
@@ -47,9 +48,8 @@ export function buildDays(labels: string[], visited: Map<string, number>, paymen
   });
 }
 
-export const REPORT_COLORS = { ink: "#12211a", muted: "#43564a", rule: "#b9cabb", grid: "#dfeade", visited: "#0b7a4e", paid: "#c77700", page: "#edf3ec", sheet: "#f8fbf7" };
+export const REPORT_COLORS = { ink: EMAIL_COLORS.ink, muted: EMAIL_COLORS.muted, rule: "#c9c9ce", grid: EMAIL_COLORS.rule, visited: EMAIL_COLORS.ink, paid: EMAIL_COLORS.up, sheet: EMAIL_COLORS.bg };
 const C = REPORT_COLORS;
-const FONT = "Archivo,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 /** The graph travels inside the email, so mail apps show it without asking. */
 export const GRAPH_ID = "mercerline-graph";
 
@@ -94,20 +94,17 @@ export function reportEmail(input: { days: DayRow[]; paymentsKnown: boolean; onT
 <img src="cid:${GRAPH_ID}" width="510" alt="Line graph, ${range}: ${sum.visited} visited, ${paid(sum.paid)} paid" style="display:block;width:100%;max-width:510px;height:auto;border:0">`
     : "";
 
-  const html = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:${C.page}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;background:${C.page}"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:${C.sheet};border:1px solid ${C.rule};border-radius:6px"><tr><td style="padding:28px 24px;text-align:left;font-family:${FONT}">
-${row(dayName(last.day, { weekday: "long", day: "numeric", month: "long" }), last.visited, last.paid, last.netUsd, 36)}
+  const html = emailPage({
+    subject,
+    body: `${row(dayName(last.day, { weekday: "long", day: "numeric", month: "long" }), last.visited, last.paid, last.netUsd, 36)}
 <div style="height:24px;line-height:24px">&nbsp;</div>
 ${row(`Last ${days.length} days`, sum.visited, sum.paid, sum.netUsd, 26)}
 ${notes.map((n) => `<div style="padding-top:18px;font-size:15px;line-height:1.45;color:${C.ink}">${n}</div>`).join("")}
-${graph}
-<div style="padding-top:28px;font-size:13px;line-height:1.5;color:${C.muted}">${paymentsKnown ? `${share} of the people who visited in these ${days.length} days paid. ` : ""}“Visited” leaves out robots and anyone who left within 2 seconds. “For you” is after Whop’s fees and refunds. Days are in Lithuanian time.</div>
-</td></tr></table>
-</td></tr></table>
-</body></html>`;
+${graph}`,
+    footer: [
+      `${paymentsKnown ? `${share} of the people who visited in these ${days.length} days paid. ` : ""}“Visited” leaves out robots and anyone who left within 2 seconds. “For you” is after Whop’s fees and refunds. Days are in Lithuanian time.`,
+    ],
+  });
 
   const text = [
     `${dayName(last.day, { weekday: "long", day: "numeric", month: "long" })}: ${last.visited} visited, ${paid(last.paid)} paid, ${money(last.netUsd)} for you`,

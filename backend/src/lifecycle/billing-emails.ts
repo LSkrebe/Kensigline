@@ -18,7 +18,7 @@ export async function sendPaymentFailedEmail(member: Member, paymentId: string):
       title: "We could not charge your card",
       paragraphs: [
         "Your access is still on while the payment is retried.",
-        "Update your card to keep your alerts and dossiers.",
+        "Update your card to keep your membership.",
       ],
       cta: { label: "Update my card", url: billingUrl(member) },
       note: "Questions? Reply to this email.",

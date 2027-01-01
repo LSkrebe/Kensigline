@@ -31,6 +31,7 @@ export type DigestRunResult = {
 async function sendDigestToEmail(email: string, content: DigestContent) {
   const bundle = buildDigestEmail(content);
   const result = await sendResendEmail({
+    sender: "alerts",
     to: email,
     subject: buildDigestSubject(content),
     html: bundle.html,

@@ -76,7 +76,7 @@ export async function sendAuthLink(
   // The token sits after "#", so it never reaches server logs, analytics or a Referer header.
   const content = linkEmail(reason, `${frontendOrigin()}/set-password#t=${token}`);
   const email = renderEmail(content);
-  const result = await sendResendEmail({ to: user.email, subject: content.subject, ...email });
+  const result = await sendResendEmail({ sender: "account", to: user.email, subject: content.subject, ...email });
   if (!result.ok) {
     console.warn("[auth] link_send_failed", { reason, status: result.status, error: result.error });
     await db.queryApi(`DELETE FROM auth_links WHERE token_hash = $1`, [tokenHash]);

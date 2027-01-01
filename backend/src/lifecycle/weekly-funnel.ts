@@ -166,6 +166,6 @@ export function funnelEmail(
 
 export async function sendWeeklyFunnel(to: string): Promise<{ ok: boolean; error?: string }> {
   const content = funnelEmail(await weeklyFunnel(), await monthOneRetention(), await channelFunnel(), await heardFrom());
-  const result = await sendResendEmail({ to, subject: content.subject, ...renderEmail(content) });
+  const result = await sendResendEmail({ sender: "report", to, subject: content.subject, ...renderEmail(content) });
   return result.ok ? { ok: true } : { ok: false, error: result.error };
 }

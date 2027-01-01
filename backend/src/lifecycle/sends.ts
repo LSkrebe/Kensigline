@@ -86,6 +86,7 @@ export async function sendOnce(input: {
   let status = 0;
   try {
     const result = await sendResendEmail({
+      sender: input.marketing ? "news" : input.kind === "follow_alert" ? "alerts" : "account",
       to: email,
       subject: content.subject,
       ...renderEmail(content),

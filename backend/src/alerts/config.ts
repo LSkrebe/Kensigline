@@ -8,11 +8,18 @@ export function resendApiBase(): string {
   return String(process.env.RESEND_API_BASE ?? "").trim().replace(/\/$/, "") || "https://api.resend.com";
 }
 
-export function resendFromAddress(): string {
-  const raw = String(process.env.RESEND_FROM ?? "research@mercerline.com").trim() || "research@mercerline.com";
-  if (raw.includes("<")) return raw;
+/**
+ * Mail apps judge each sender address by what it usually sends. One address per kind of email
+ * keeps newsletters from dragging password links and alerts into the Promotions tab.
+ */
+export type EmailSender = "account" | "alerts" | "report" | "news";
+
+export function resendFromAddress(sender: EmailSender): string {
   const name = String(process.env.RESEND_FROM_NAME ?? "Mercerline").trim() || "Mercerline";
-  return `${name} <${raw}>`;
+  const mailbox = resendMailboxAddress();
+  // Newsletters keep the mailbox readers already know. Replies to all of them go there too.
+  const address = sender === "news" ? mailbox : `${sender}@${mailbox.split("@")[1]}`;
+  return `${sender === "report" ? `${name} report` : name} <${address}>`;
 }
 
 /** Bare mailbox for reply-to headers (no display name). */

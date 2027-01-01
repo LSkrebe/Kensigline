@@ -118,7 +118,7 @@ export async function subscribe(input: SubscribeInput): Promise<boolean> {
     cta: { label: row ? "Confirm my email" : "Update my list", url: `${frontendOrigin()}/confirm-email#t=${token}` },
     note: row ? "If you did not ask for this, ignore it and you will not hear from us again." : "If you did not ask for this, ignore it and nothing changes.",
   };
-  const result = await sendResendEmail({ to: email, subject: content.subject, ...renderEmail(content) });
+  const result = await sendResendEmail({ sender: "account", to: email, subject: content.subject, ...renderEmail(content) });
   if (!result.ok) {
     console.warn("[subscribe] confirm_send_failed", { status: result.status, error: result.error });
     // Let the person try again straight away.

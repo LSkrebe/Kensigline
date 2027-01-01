@@ -62,7 +62,7 @@ export async function runWeeklyEmail(now = new Date()): Promise<JobResult> {
             `${investors} of the investors we track disclosed ${filings.length} trade${filings.length === 1 ? "" : "s"} in the last 7 days.`,
           ],
           items: picks.map((f) => filingItem(f, link(`/investor/${f.investor.id}`, "weekly"))),
-          cta: { label: "Get these the day they are filed", url: `${link("/", "weekly")}#pricing` },
+          cta: { label: "Get these the day they are filed", url: link("/pricing", "weekly") },
         },
       });
     }),
@@ -196,7 +196,7 @@ export async function runWinBack(): Promise<JobResult> {
             title: "What you missed",
             paragraphs: ["Here are the largest trades disclosed since your membership ended."],
             items: pickForReader(filings, person.follows, 5, person.tickers).map((f) => filingItem(f, link(`/investor/${f.investor.id}`, "win_back"))),
-            cta: { label: "Restart my membership", url: `${link("/", "win_back")}#pricing` },
+            cta: { label: "Restart my membership", url: link("/pricing", "win_back") },
             note: "Left because something was missing? Reply and tell us.",
           },
         }),

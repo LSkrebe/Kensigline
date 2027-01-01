@@ -1,4 +1,4 @@
-import { resendApiBase, resendApiKey, resendFromAddress, resendMailboxAddress } from "./config.js";
+import { resendApiBase, resendApiKey, resendFromAddress, resendMailboxAddress, type EmailSender } from "./config.js";
 
 export type ResendAttachment = {
   filename: string;
@@ -8,6 +8,7 @@ export type ResendAttachment = {
 };
 
 export type SendEmailInput = {
+  sender: EmailSender;
   to: string | string[];
   subject: string;
   html: string;
@@ -29,7 +30,7 @@ export async function sendResendEmail(input: SendEmailInput): Promise<SendEmailR
 
   const to = Array.isArray(input.to) ? input.to : [input.to];
   const payload: Record<string, unknown> = {
-    from: resendFromAddress(),
+    from: resendFromAddress(input.sender),
     to,
     subject: input.subject,
     html: input.html,

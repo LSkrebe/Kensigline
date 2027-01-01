@@ -244,7 +244,6 @@ async function loadCohortBySlug(): Promise<
     const snap = (await getCohortPerformance()) as {
       members?: Array<{
         slug?: string;
-        returnFraction?: number | null;
         investedUsd?: number | null;
         returns?: Record<string, number>;
       }>;
@@ -254,7 +253,8 @@ async function loadCohortBySlug(): Promise<
         .trim()
         .toLowerCase();
       if (!slug) continue;
-      const value = m.returns?.["1Y"] ?? m.returnFraction ?? null;
+      // The email calls this number 1Y, so no other period may stand in for it.
+      const value = m.returns?.["1Y"] ?? null;
       const invested =
         typeof m.investedUsd === "number" && Number.isFinite(m.investedUsd) ? m.investedUsd : null;
       map.set(slug, {
