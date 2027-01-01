@@ -41,7 +41,8 @@ for (const plan of PLANS) {
       billing_period: plan.days,
       ...(plan.trial ? { trial_period_days: plan.trial } : {}),
       unlimited_stock: true,
-      visibility: sold.visibility ?? "hidden",
+      // The store page cannot tell who already had a trial, so only the site offers one.
+      visibility: plan.trial ? "hidden" : (sold.visibility ?? "hidden"),
       adaptive_pricing_enabled: false,
       internal_notes: `${plan.env} (${label})`,
     })) as { id: string };
