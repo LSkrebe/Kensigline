@@ -26,13 +26,18 @@ export const link = (href, label) => `<a href="${esc(href)}">${esc(label)}</a>`
 
 const NAV = [
   ['/investors', 'Investors'],
+  ['/overlap', 'Overlap'],
   ['/research', 'Daily filings'],
   ['/scoreboard', 'Scoreboard'],
   ['/portfolio-check', 'Check my stocks'],
+  ['/pricing', 'Pricing'],
 ]
 
 const FOOTER = [
+  ['/about', 'About'],
+  ['/pricing', 'Pricing'],
   ['/investors', 'Investors'],
+  ['/overlap', 'Overlap'],
   ['/stocks', 'Stocks'],
   ['/research', 'Daily filings'],
   ['/scoreboard', 'Scoreboard'],
@@ -90,7 +95,7 @@ export function memberCta(body) {
   <h2>See it the day it is filed</h2>
   <p>${esc(body)}</p>
   <p class="price">${esc(PRICE_LINE)}</p>
-  <a class="btn" href="/#pricing" data-cta="public_page">See plans</a>
+  <a class="btn" href="/pricing" data-cta="public_page">See plans</a>
 </aside>`
 }
 
@@ -114,9 +119,9 @@ export function faqSchema(items) {
 
 /**
  * @param {{ path: string, title: string, description: string, body: string, trail?: [string|null, string][],
- *   image?: string, schema?: object[], noindex?: boolean, home?: boolean, clientSrc?: string }} page
+ *   image?: string, schema?: object[], noindex?: boolean, home?: boolean, wide?: boolean, clientSrc?: string }} page
  */
-export function renderShell({ path, title, description, body, trail = [], image, schema = [], noindex = false, home = false, clientSrc = '/pages.js' }) {
+export function renderShell({ path, title, description, body, trail = [], image, schema = [], noindex = false, home = false, wide = false, clientSrc = '/pages.js' }) {
   const url = `${SITE}${path}`
   const img = image?.startsWith('/') ? `${SITE}${image}` : (image ?? `${SITE}/og-image.png?v=20260908`)
   const data = [...(trail.length ? [breadcrumbSchema(trail, path)] : []), ...schema]
@@ -149,7 +154,7 @@ ${noindex ? '' : `<link rel="canonical" href="${esc(url)}">\n`}<meta name="theme
 <link rel="stylesheet" href="/pages.css">
 ${data.map((item) => `<script type="application/ld+json">${scriptJson(item)}</script>`).join('\n')}
 ${home ? `${MEMBER_REDIRECT}\n` : ''}</head>
-<body${home ? ' class="home"' : ''}>
+<body${home ? ' class="home"' : wide ? ' class="wide"' : ''}>
 <header class="top"><div class="topIn">
   <a class="brand" href="/" aria-label="Mercerline home"><img src="/mercerline_mark.png" alt="" width="44" height="32"><span>MERCERLINE</span></a>
   <nav aria-label="Main">${NAV.map(([href, label]) => link(href, label)).join('')}</nav>

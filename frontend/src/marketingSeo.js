@@ -7,7 +7,7 @@ import { GAP_NOTE } from './dataStatus.js'
 import { formatUsd, SEO_PRICING } from './billingPlans.js'
 import { introConversionFaq } from './marketingContent.js'
 import { LEARN_LESSONS } from './learn/learnContent.js'
-import { ANSWERS, COMPARISONS, COVERAGE_LINE, TRACKS } from './public-pages/content.js'
+import { ALTERNATIVES, ANSWERS, COMPARISONS, COVERAGE_LINE, TRACKS } from './public-pages/content.js'
 import { EXPLORE_WATCHLIST_CATALOG } from './exploreWatchlistCatalog.js'
 
 export const SITE_URL = 'https://mercerline.com'
@@ -48,6 +48,20 @@ function faqJsonLdItems(faqItems) {
   }))
 }
 
+/** Both plans, as search engines read them. */
+export function offersJsonLd(pricing = SEO_PRICING) {
+  const offer = (name, price, unitCode) => ({
+    '@type': 'Offer',
+    name,
+    price: String(price),
+    priceCurrency: 'USD',
+    url: `${SITE_URL}/pricing`,
+    availability: 'https://schema.org/InStock',
+    priceSpecification: { '@type': 'UnitPriceSpecification', price: String(price), priceCurrency: 'USD', unitCode },
+  })
+  return [offer('Monthly', pricing.monthlyUsd, 'MON'), offer('Yearly', pricing.yearlyUsd, 'ANN')]
+}
+
 /** JSON-LD @graph for intro - Organization, WebSite, SoftwareApplication, FAQPage. */
 export function buildMarketingJsonLd(pricing = SEO_PRICING) {
   const faq = introConversionFaq(pricing)
@@ -84,12 +98,7 @@ export function buildMarketingJsonLd(pricing = SEO_PRICING) {
         description: SITE_DESCRIPTION,
         offers: pricing.waitlist
           ? undefined
-          : {
-              '@type': 'Offer',
-              price: String(pricing.monthlyUsd),
-              priceCurrency: 'USD',
-              description: `From ${formatUsd(pricing.monthlyUsd)}/month`,
-            },
+          : offersJsonLd(pricing),
         featureList: [
           'Form 4, politician transaction report and 13F filings in one format',
           'Trade date and filing date on every record',
@@ -114,14 +123,16 @@ export function renderLlmsTxt(pricing = SEO_PRICING) {
 
 > ${SITE_DESCRIPTION}
 
-- Overlap: members see which tracked investors own the same stocks, as a matrix or a network. The homepage shows part of it free.
+- Overlap: shows which tracked investors own the same stocks, as a matrix or a network. The most shared stocks are free; members see all of it.
 - Free: recent filings for every tracked investor, one day behind members.
-- ${GAP_NOTE}
-- Membership: ${formatUsd(pricing.monthlyUsd)} a month or ${formatUsd(pricing.yearlyUsd)} a year, the same in every country.
+${GAP_NOTE ? `- ${GAP_NOTE}\n` : ''}- Membership: ${formatUsd(pricing.monthlyUsd)} a month or ${formatUsd(pricing.yearlyUsd)} a year, the same in every country.
 - It does not cover all of Congress, options flow or live prices, and it is not investment advice.
 
 ## Main pages
 ${links([
+  ['/about', 'What Mercerline is, who it suits and what it leaves out'],
+  ['/pricing', 'Price and what is free'],
+  ['/overlap', 'Which stocks politicians, CEOs and funds own in common'],
   ['/investors', 'Everyone we track'],
   ['/stocks', 'Stocks with the most filings'],
   ['/research', 'Filings by day'],
@@ -139,7 +150,7 @@ ${links(EXPLORE_WATCHLIST_CATALOG.map((p) => [`/investor/${p.slug}`, p.name]))}
 ${links(ANSWERS.map((a) => [`/answers/${a.slug}`, a.question]))}
 
 ## Comparisons
-${links([['/compare', 'All four trackers side by side'], ...COMPARISONS.map((c) => [`/compare/${c.slug}`, `Mercerline or ${c.rival.name}`])])}
+${links([['/compare', 'All four trackers side by side'], ...COMPARISONS.map((c) => [`/compare/${c.slug}`, `Mercerline or ${c.rival.name}`]), ...ALTERNATIVES.map((a) => [`/compare/${a.slug}`, `${a.rival.name} alternatives`])])}
 
 ## Guides
 ${links(LEARN_LESSONS.map((l) => [`/learn/${l.slug}`, l.title]))}

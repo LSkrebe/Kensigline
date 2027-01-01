@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { GAP_NAMES, GAP_NOTE } from './dataStatus.js'
+import { gapNamesIn } from './dataStatus.js'
 import { fetchJsonSafe } from './api.js'
 import { useAuth } from './AuthContext.jsx'
 import { AuthPageShell } from './AuthPageShell.jsx'
@@ -77,6 +77,7 @@ export function WelcomePage() {
     navigateMarketing('/explore')
   }
 
+  const missing = gapNamesIn(picks)
   const count = picks.length + textToStocks(stocks).length
   return (
     <AuthPageShell
@@ -94,7 +95,7 @@ export function WelcomePage() {
           </p>
         )}
         <InvestorPicker value={picks} onChange={setPicks} disabled={loading || busy} />
-        {GAP_NOTE ? <p className="welcomeStarter">{`${GAP_NOTE} We cannot send alerts for ${GAP_NAMES.join(', ')} until they return.`}</p> : null}
+        {missing.length ? <p className="welcomeStarter">{`We cannot send alerts for ${missing.join(', ')} yet. Their filings are not reaching us.`}</p> : null}
         <div className="welcomeStep">
           <h2>Add your stocks</h2>
           <StockListField value={stocks} onChange={setStocks} disabled={loading || busy} />

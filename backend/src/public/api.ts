@@ -168,17 +168,19 @@ export async function handlePortfolioCheck(req: http.IncomingMessage, res: http.
 
 const KINDS: InvestorKind[] = ["politician", "insider", "institution"];
 
-/** Pages worth indexing. A stock needs at least two filings, or the page has nothing to say. */
+/** Pages worth indexing. A stock needs at least two filings its page can show, so the tests here match listFilings. */
 export async function publicSitemap() {
   const filers = [...(await curatedFilers()).keys()];
   const titles = await getSecTickerTitleMap();
   const rows = await db.queryApi<{ ticker: string; company: string; filings: number; last_filed: string }>(
     `WITH tx AS (
        SELECT issuer_id, filing_id FROM insider_transactions
-         WHERE filer_id = ANY($1::uuid[]) AND transaction_code IN ('P','S') AND NOT is_derivative
-       UNION SELECT issuer_id, filing_id FROM politician_transactions WHERE filer_id = ANY($1::uuid[])
+         WHERE filer_id = ANY($1::uuid[]) AND transaction_code IN ('P','S') AND NOT is_derivative AND transaction_at <= now()
+       UNION SELECT issuer_id, filing_id FROM politician_transactions
+         WHERE filer_id = ANY($1::uuid[]) AND transaction_type ~* '^(p|purchase|buy|s|sale|sell)( |$|\\()' AND transaction_at <= now()
        UNION SELECT issuer_id, filing_id FROM institution_transactions
          WHERE filer_id = ANY($1::uuid[]) AND data_quality_version >= 1 AND activity ~* '(new|increase|reduce)'
+         AND coalesce(instrument_type,'shares') = 'shares' AND transaction_at <= now()
      )
      SELECT i.ticker, max(i.name) AS company, count(*)::int AS filings, max(coalesce(d.filed_at, d.parsed_at))::date::text AS last_filed
      FROM tx JOIN issuers i ON i.id = tx.issuer_id JOIN filings d ON d.id = tx.filing_id

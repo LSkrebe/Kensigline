@@ -1,6 +1,5 @@
 /** The homepage. The server sends it finished, with real filings in it, so nothing waits for a script. */
 import { DEFAULT_PRICING, formatUsd, pricingFromApi } from '../billingPlans.js'
-import { GAP_NOTE } from '../dataStatus.js'
 import { EXPLORE_WATCHLIST_CATALOG } from '../exploreWatchlistCatalog.js'
 import { introConversionFaq } from '../marketingContent.js'
 import { buildMarketingJsonLd, introPageMeta } from '../marketingSeo.js'
@@ -86,27 +85,28 @@ const planButton = (p, plan, className = '') =>
   `<button class="btn ${className}" type="button" data-plan="${plan}">${esc(start(p))}</button>`
 
 const PLAN_ROWS = [
-  ['Overlap matrix and network', 'The part on this page', 'Every investor and stock, with filters'],
-  ['Compare any two investors', 'No', 'Yes'],
-  ['New filings', 'One day later', 'The day they reach us'],
-  ['Email when someone you follow files', 'No', 'Yes'],
-  ['Email when anyone trades a stock you own', 'No', 'Yes'],
-  ['Holdings and trades for each person', 'The latest 10 trades', 'All we have on record'],
+  ['New filings', '1 day late', 'Same day'],
+  ['Trade history', 'Latest 10', 'Full'],
+  ['Overlap map', 'Preview', 'Full'],
+  ['Compare two investors', false, true],
+  ['Alerts on people', false, true],
+  ['Alerts on your stocks', false, true],
 ]
+const planCell = (v) =>
+  typeof v === 'string' ? esc(v) : `<span aria-hidden="true">${v ? '✓' : '–'}</span><span class="sr">${v ? 'Yes' : 'No'}</span>`
 
-function pricingBlock(p) {
-  const then = (usd, every) => (p.trialDays ? `Then ${formatUsd(usd)} a ${every}` : `Billed every ${every}`)
+export function pricingBlock(p, { title = 'h2' } = {}) {
   return `<section id="pricing" class="block">
-<h2>${formatUsd(p.monthlyUsd)} a month. One plan, everything in it.</h2>
+<${title}>${formatUsd(p.monthlyUsd)} a month. One plan, everything in it.</${title}>
 <p class="lead">The same price in every country. Pay for a year and save ${p.yearlySavePercent}%.</p>
 <div class="plans">
 <table class="offer"><thead><tr><th scope="col"><span class="sr">What you get</span></th><th scope="col">Free</th><th scope="col">Member</th></tr></thead><tbody>${PLAN_ROWS.map(
-    ([what, free, member]) => `<tr><th scope="row">${esc(what)}</th><td>${esc(free)}</td><td>${esc(member)}</td></tr>`,
+    ([what, free, member]) => `<tr><th scope="row">${esc(what)}</th><td>${planCell(free)}</td><td>${planCell(member)}</td></tr>`,
   ).join('')}</tbody></table>
 <div class="buy">
-<div class="plan"><h3>Monthly</h3><p class="amount">${formatUsd(p.monthlyUsd)}<small> a month</small></p><p>${then(p.monthlyUsd, 'month')}.</p>${planButton(p, 'monthly')}</div>
-<div class="plan"><h3>Yearly <em>save ${p.yearlySavePercent}%</em></h3><p class="amount">${formatUsd(p.yearlyUsd)}<small> a year</small></p><p>${then(p.yearlyUsd, 'year')}. Works out at ${formatUsd(p.yearlyUsd / 12)} a month.</p>${planButton(p, 'yearly', 'quiet')}</div>
-<p class="fine" data-plan-status role="status">${p.trialDays ? `Card needed. Cancel within ${p.trialDays} days and you pay nothing. ` : 'Cancel anytime. '}VAT or sales tax is added where it applies. You pay on Whop, our payment provider.</p>
+<div class="plan"><h3>Monthly</h3><p class="amount">${formatUsd(p.monthlyUsd)}<small> a month</small></p>${planButton(p, 'monthly')}</div>
+<div class="plan"><h3>Yearly <em>save ${p.yearlySavePercent}%</em></h3><p class="amount">${formatUsd(p.yearlyUsd)}<small> a year</small></p><p>${formatUsd(p.yearlyUsd / 12)} a month</p>${planButton(p, 'yearly', 'quiet')}</div>
+<p class="fine" data-plan-status role="status">${p.trialDays ? `Free for ${p.trialDays} days, then your plan renews at the price shown until you cancel. Card needed. ` : 'Renews until you cancel. '}VAT or sales tax is added where it applies. You pay on Whop, our payment provider.</p>
 </div></div>
 </section>`
 }
@@ -116,6 +116,7 @@ const matrixBlock = (o) => `<section id="overlap" class="block">
 <h2>Who owns what, side by side</h2>
 <p class="lead">Investors down, stocks across. A bigger square is a bigger disclosed stake. Green means bought lately, red means sold some.</p>
 ${matrixFigure(o)}
+<p class="fine">${link('/overlap', 'See the most shared stocks and who owns them')}</p>
 <div class="matrixFoot"><p class="key2"><span><i class="sq sq1"></i>under $1M</span><span><i class="sq sq2"></i>under $100M</span><span><i class="sq sq4"></i>over $1B</span><span><i class="sq sqOpen"></i>value not disclosed</span></p>
 <p class="fine">A part of the real thing: members see all ${o.totals.investors} investors with holdings on record, compare any two, and open any square for its history and the filing behind it. Politicians report trades and not holdings, so theirs are stocks they reported buying and have not reported selling.</p></div>
 </section>`
@@ -150,7 +151,6 @@ ${pricingBlock(p)}
       .map((item) => `<details><summary>${esc(item.q)}</summary><p>${esc(item.a)}</p></details>`)
       .join('')}</div></section>
 <div id="cta" class="block">${emailForm({ source: 'home-closing', title: 'Not ready to join?', body: 'Get the week’s largest disclosed trades by email, free.' })}</div>
-${GAP_NOTE ? `<p class="fine">${esc(GAP_NOTE)}</p>` : ''}
 <div class="dock" data-dock hidden>${planButton(p, 'monthly')}<span>${p.trialDays ? `Then ${formatUsd(p.monthlyUsd)} a month` : `${formatUsd(p.monthlyUsd)} a month`}</span></div>`,
   }
 }

@@ -28,7 +28,8 @@ img{background:var(--wash)}
 .topEnd{display:flex;align-items:center;gap:18px;margin-left:auto;font-size:15px;white-space:nowrap}
 
 main{max-width:960px;margin:0 auto;padding:24px var(--pad) 88px}
-.home main{max-width:var(--wide);padding-top:0}
+.home main,.wide main{max-width:var(--wide)}
+.home main{padding-top:0}
 main>section,main>article,main>.cta,main>.list,main>.people,main>.tableWrap,main>.pager{margin-top:48px}
 .trail{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--muted)}
 .trail a{color:var(--muted)}
@@ -90,6 +91,10 @@ table.board th:nth-child(n+2),table.board td:nth-child(n+2){text-align:right}
 .compare thead th{color:var(--ink);font-size:16px}
 .compare.wide{min-width:860px}
 .compare.wide th[scope=row],.compare.wide td{width:20%}
+.compare.alts th[scope=row],.compare.alts td{width:25%}
+.facts th[scope=row],.shared th[scope=row]{width:26%;font-size:15px;color:var(--ink)}
+.shared td:nth-child(2){width:100px}
+.shared td a{font-weight:400}
 .pager{display:flex;justify-content:space-between;gap:16px}
 
 /* The two asks: the free email and the membership. */
@@ -253,6 +258,7 @@ figure.board li img{grid-row:span 2}
 .plans{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,56px);margin-top:28px;align-items:start}
 .offer td:last-child,.offer th:last-child{font-weight:650;color:var(--ink)}
 .offer tbody th{font-size:15px;color:var(--ink)}
+.offer tbody td{white-space:nowrap}
 .plan{padding:20px 0 26px;border-top:1px solid var(--ink)}
 .plan h3{margin:0}
 .plan em{margin-left:8px;font-style:normal;font-weight:500;color:var(--muted)}
@@ -262,14 +268,14 @@ figure.board li img{grid-row:span 2}
 .plan .btn{width:100%;margin-top:16px}
 .buy .fine{margin-top:4px}
 
-.faqs{max-width:760px;margin-top:20px}
+.faqs{margin-top:20px}
 .faqs details{border-bottom:1px solid var(--rule)}
 .faqs details:first-child{border-top:1px solid var(--ink)}
 .faqs summary{padding:16px 36px 16px 0;font-weight:650;font-size:17px;cursor:pointer;list-style:none;position:relative}
 .faqs summary::-webkit-details-marker{display:none}
 .faqs summary::after{content:'+';position:absolute;right:6px;top:12px;font-size:24px;line-height:1.2;font-weight:400}
 .faqs details[open] summary::after{content:'−'}
-.faqs p{margin:0 0 18px;color:var(--muted);max-width:66ch}
+.faqs p{margin:0 36px 18px 0;color:var(--muted)}
 .dock{display:none}
 
 @media (max-width:900px){
@@ -316,6 +322,14 @@ figure.board li img{grid-row:span 2}
   .compare td::before{content:attr(data-label);display:block;font-size:13px;color:var(--muted)}
   .compare.wide{min-width:0}
   .compare.wide th[scope=row],.compare.wide td{width:auto}
+  .compare.alts th[scope=row],.compare.alts td{width:auto}
+  .shared thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .shared,.shared tbody{display:block}
+  .shared tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0}
+  .shared th[scope=row],.shared td,.shared td:nth-child(2){width:auto;padding:0}
+  .shared td:nth-child(2){font-weight:650}
+  .shared td:nth-child(2)::after{content:' investors';font-weight:400;color:var(--muted)}
+  .shared td:last-child{grid-column:1/-1;font-size:14px}
   table.board{font-size:14px}
   table.board th,table.board td{padding:11px 8px 11px 0}
   table.board th:nth-child(2),table.board td:nth-child(2){display:none}

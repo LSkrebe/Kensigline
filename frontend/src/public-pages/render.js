@@ -4,6 +4,7 @@ import { homePage } from './home.js'
 import { renderShell } from './html.js'
 import * as insights from './insights.js'
 import * as pages from './pages.js'
+import { aboutPage, alternativesPage, overlapPage, pricingPage } from './site.js'
 import { matchPublicPage, publicRedirect } from './routes.js'
 
 const STATIC = {
@@ -12,14 +13,16 @@ const STATIC = {
   compare: insights.compareIndexPage,
   'portfolio-check': insights.portfolioCheckPage,
   methodology: pages.methodologyPage,
+  about: aboutPage,
   'confirm-email': pages.confirmEmailPage,
   unsubscribe: pages.unsubscribePage,
   lesson: pages.lessonPage,
   answer: pages.answerPage,
-  comparison: pages.comparisonPage,
+  comparison: (id) => pages.comparisonPage(id) ?? alternativesPage(id),
 }
 
 const DATA = {
+  overlap: () => ['/api/public/overlap', overlapPage],
   scoreboard: () => ['/api/public/scoreboard', insights.scoreboardPage],
   'filing-delays': () => ['/api/public/waits', insights.filingDelaysPage],
   track: (id) => [`/api/public/latest?kind=${TRACKS.find((t) => t.id === id).kind}`, (data) => insights.trackPage(id, data)],
@@ -60,6 +63,8 @@ export async function renderPublicPage(pathname, { api, clientSrc }) {
     return done(homePage({ latest: latest.data, board: board.data, waits: waits.data, pricing: pricing.data, overlap: overlap.data }))
   }
   if (STATIC[match.page]) return done(STATIC[match.page](match.id))
+  // The price page must always answer, so it falls back to the standard price.
+  if (match.page === 'pricing') return done(pricingPage((await read(api, '/api/billing/pricing')).data))
   if (match.page === 'investors') return done(pages.investorsPage((await read(api, '/api/public/latest')).data))
   if (match.page === 'investor') {
     const id = pages.canonicalInvestorId(match.id)

@@ -81,7 +81,6 @@ export default {
       '/account': '/settings',
       '/login': '/sign-in',
       '/signin': '/sign-in',
-      '/pricing': '/#pricing',
       // Social referral short links → ?r= (attribution via referralRef.js)
       '/yt': '/?r=yt',
       '/youtube': '/?r=yt',

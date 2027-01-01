@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { EXPLORE_WATCHLIST_CATALOG } from '../exploreWatchlistCatalog.js'
-import { GAP_NOTE } from '../dataStatus.js'
 import { usePages } from './data.js'
 import { KINDS_PLURAL, TYPE_OPTIONS } from './format.js'
 import { useQuery } from './route.js'
@@ -58,7 +57,6 @@ export function Activity() {
           </button>
         ) : null}
       </div>
-      {GAP_NOTE ? <p className="note">{GAP_NOTE}</p> : null}
       {list.loading || list.failed ? (
         <Waiting state={list} rows={16} />
       ) : list.items.length ? (

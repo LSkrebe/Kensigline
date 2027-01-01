@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { ALTERNATIVES, ANSWERS, COMPARISONS } from './content.js'
 import { renderPublicPage, renderSitemap } from './render.js'
 
 const EVIL = '</script><img src=x onerror=alert(1)>'
@@ -66,7 +67,7 @@ test('the homepage draws the real overlap, and escapes what is in it', async () 
 })
 
 test('one price, the same everywhere', async () => {
-  for (const path of ['/', '/compare']) {
+  for (const path of ['/', '/compare', '/pricing', '/about']) {
     const { html } = await renderPublicPage(path, { api: down })
     assert.match(html, /\$10/)
     assert.match(html, /\$96/)
@@ -110,7 +111,7 @@ test('new pages render, and only known ones exist', async () => {
 })
 
 test('every link on a page we write by hand goes somewhere', async () => {
-  const pages = ['/', '/portfolio-check', '/compare', '/methodology', '/scoreboard', '/filing-delays', '/track/politicians', '/learn', '/answers']
+  const pages = ['/', '/about', '/pricing', '/compare/capitol-trades', ...ALTERNATIVES.map((a) => `/compare/${a.slug}`), ...ANSWERS.map((a) => `/answers/${a.slug}`), '/portfolio-check', '/compare', '/methodology', '/scoreboard', '/filing-delays', '/track/politicians', '/learn', '/answers']
   for (const path of pages) {
     const { html } = await renderPublicPage(path, { api })
     const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))
@@ -132,4 +133,42 @@ test('people whose filings stopped arriving say so, and are not sold as alerts',
   assert.match((await page('tommy-tuberville', 'Tommy Tuberville')).html, /have not received Senate filings/)
   const pelosi = (await page('nancy-pelosi', 'Nancy Pelosi')).html
   assert.ok(!pelosi.includes('Newer filings are missing') && pelosi.includes('data-signup') && pelosi.includes('data-cta="public_page"'))
+})
+
+test('the price page states the live price, offers both plans and survives an outage', async () => {
+  const pricing = { ok: true, monthly_usd: 10, yearly_usd: 96, trial_days: 7 }
+  const { html } = await renderPublicPage('/pricing', { api: answers({ '/api/billing/pricing': { status: 200, data: pricing } }) })
+  assert.match(html, /Mercerline costs \$10 a month or \$96 a year/)
+  assert.match(html, /Free for 7 days, then your plan renews at the price shown/)
+  assert.equal(html.match(/<button[^>]* data-plan=/g).length, 2)
+  const offers = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'Product').offers
+  assert.deepEqual(offers.map((o) => o.price), ['10', '96'])
+  assert.equal((await renderPublicPage('/pricing', { api: down })).status, 200)
+})
+
+test('the shared stocks page names the top stock, and is honest about who is not listed', async () => {
+  const ids = ['nancy-pelosi', 'tim-cook', 'berkshire-hathaway', 'donald-trump']
+  const tickers = ['NVDA', 'AAPL', 'KO', 'MSFT']
+  const overlap = {
+    ok: true, asOf: '2027-01-01', totals: { investors: 33, companies: 43 },
+    investors: ids.map((id) => ({ id, name: id === 'tim-cook' ? EVIL : id, kind: 'politician', count: 4 })),
+    companies: tickers.map((ticker, i) => ({ ticker, company: ticker, holders: 6 - i })),
+    positions: ids.flatMap((investor) => tickers.map((ticker) => ({ investor, ticker, value: null, basis: 'PTR', change: null }))),
+  }
+  const { status, html } = await renderPublicPage('/overlap', { api: answers({ '/api/public/overlap': { status: 200, data: overlap } }) })
+  assert.equal(status, 200)
+  assert.match(html, /NVDA is the most shared stock: 6 of the 33 investors/)
+  assert.match(html, / and 2 more<\/td>/)
+  assert.ok(!html.includes('<img src=x') && !/undefined|NaN/.test(html))
+  assert.equal((await renderPublicPage('/overlap', { api: down })).status, 503)
+})
+
+test('the sitemap lists every page we write, and the missing-filings label is gone', async () => {
+  const map = await renderSitemap(down)
+  const paths = ['/about', '/pricing', '/overlap', ...[...COMPARISONS, ...ALTERNATIVES].map((c) => `/compare/${c.slug}`), ...ANSWERS.map((a) => `/answers/${a.slug}`)]
+  for (const path of paths) assert.ok(map.includes(`<loc>https://mercerline.com${path}</loc>`), path)
+  for (const path of ['/', '/about', '/pricing', '/methodology', ...ANSWERS.map((a) => `/answers/${a.slug}`)]) {
+    const { html } = await renderPublicPage(path, { api: down })
+    assert.ok(!/Not arriving right now|undefined|NaN/.test(html), path)
+  }
 })

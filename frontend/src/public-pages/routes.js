@@ -21,6 +21,9 @@ const INDEX_PAGES = new Set([
   '/compare',
   '/answers',
   '/methodology',
+  '/about',
+  '/pricing',
+  '/overlap',
   '/confirm-email',
   '/unsubscribe',
 ])

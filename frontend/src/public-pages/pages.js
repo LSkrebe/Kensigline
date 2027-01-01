@@ -1,8 +1,8 @@
 /** Builds each public page from data. No DOM and no network, so it runs in the worker, Vite and tests. */
-import { CONFIRMED_NOTE, GAP_NOTE, investorGap } from '../dataStatus.js'
+import { CONFIRMED_NOTE, investorGap } from '../dataStatus.js'
 import { EXPLORE_WATCHLIST_CATALOG, watchlistPersonSlugs } from '../exploreWatchlistCatalog.js'
 import { LEARN_LESSONS } from '../learn/learnContent.js'
-import { ANSWERS, CHECKED_ON, COMPARE_ROWS, COMPARISONS, COVERAGE_LINE, METHODOLOGY, TRACKS } from './content.js'
+import { ALTERNATIVES, ANSWERS, CHECKED_ON, COMPARE_ROWS, COMPARISONS, COVERAGE_LINE, FUND_PEOPLE, METHODOLOGY, TRACKS } from './content.js'
 import { ACTIONS, isDown, plural, waitDays, waitText } from './filingText.js'
 import { SITE, emailForm, esc, faqBlock, faqSchema, link, longDate, memberCta } from './html.js'
 
@@ -92,11 +92,7 @@ export function filingTable(filings, { showInvestor = true, showStock = true } =
 }
 
 export const delayNote = (hours) =>
-  `${
-    hours > 0
-      ? `Free pages run ${hours % 24 === 0 ? plural(hours / 24, 'day') : plural(hours, 'hour')} behind members.`
-      : 'Updated as filings arrive.'
-  } ${GAP_NOTE}`.trim()
+  hours > 0 ? `Free pages run ${hours % 24 === 0 ? plural(hours / 24, 'day') : plural(hours, 'hour')} behind members.` : 'Updated as filings arrive.'
 
 function latestSentence(f) {
   const when =
@@ -119,11 +115,10 @@ export function investorsPage(latest) {
     description: `See the latest disclosed stock trades of ${COVERAGE_LINE}. Free, with the trade date and filing date for each.`,
     trail: [['/', 'Home'], [null, 'Investors']],
     body: `${hero('Investors', 'Everyone we track', `The latest disclosed trades of ${COVERAGE_LINE}. Pick a name.`)}
-${GAP_NOTE ? `<p class="fine">${esc(GAP_NOTE)}</p>` : ''}
 ${KINDS.map(
   ([mode, label]) =>
     `<section><h2>${label}</h2><ul class="people">${EXPLORE_WATCHLIST_CATALOG.filter((p) => p.mode === mode)
-      .map((p) => `<li><a href="/investor/${esc(p.slug)}">${portrait(p.slug)}<span>${esc(p.name)}</span></a></li>`)
+      .map((p) => `<li><a href="/investor/${esc(p.slug)}">${portrait(p.slug)}<span>${esc(p.name)}${FUND_PEOPLE[p.slug] ? `<small>${esc(FUND_PEOPLE[p.slug])}</small>` : ''}</span></a></li>`)
       .join('')}</ul></section>`,
 ).join('')}
 ${latest?.items?.length ? `<section><h2>Latest filings</h2>${filingTable(latest.items)}</section>` : ''}
@@ -136,6 +131,7 @@ export function investorPage(data) {
   const name = investor.name
   const gap = investorGap(investor.id)
   const isFund = investor.kind === 'institution'
+  const person = FUND_PEOPLE[investor.id]
   const noun = isFund ? 'holding change' : 'trade'
   const first = recent[0]
   const facts = first
@@ -147,7 +143,7 @@ export function investorPage(data) {
     : `We have no disclosed ${noun}s for ${name} yet.`
   const faq = first
     ? [
-        { q: `What was ${possessive(name)} latest disclosed ${noun}?`, a: `${latestSentence(first)}.` },
+        { q: person ? `What did ${possessive(person)} ${name} buy or sell recently?` : `What was ${possessive(name)} latest disclosed ${noun}?`, a: `${latestSentence(first)}.` },
         { q: `How quickly do ${possessive(name)} filings appear?`, a: gap ? `${gap} ${DELAYS[investor.kind]}` : DELAYS[investor.kind] },
         ...(topStocks.length > 1
           ? [
@@ -161,14 +157,14 @@ export function investorPage(data) {
     : []
   return {
     path: `/investor/${investor.id}`,
-    title: `${name} ${isFund ? '13F holdings changes' : 'stock trades'}: latest filings | Mercerline`,
+    title: `${name}${person ? ` (${person})` : ''} ${isFund ? '13F holdings changes' : 'stock trades'}: latest filings | Mercerline`,
     description: first ? `${latestSentence(first)}. See recent filings with trade dates, filing dates and sources.` : facts,
     image: `https://api.mercerline.com/api/public/card.png?investor=${investor.id}&v=${first?.filedOn ?? 'none'}`,
     noindex: !first,
     trail: [['/', 'Home'], ['/investors', 'Investors'], [null, name]],
     schema: faq.length ? [faqSchema(faq)] : [],
     body: `<div class="who">${portrait(investor.id, 88)}${hero(
-      { politician: 'Politician', insider: 'Company insider', institution: 'Fund' }[investor.kind],
+      { politician: 'Politician', insider: 'Company insider', institution: person ? `${possessive(person)} fund` : 'Fund' }[investor.kind],
       `${name} ${isFund ? 'holdings changes' : 'stock trades'}`,
       facts,
     )}</div>
@@ -198,8 +194,12 @@ export function stockPage(data) {
   const names = investors.map((i) => i.name)
   const listed = names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(names.length > 2 ? ', ' : ' and ')
   const facts = `${plural(totals.investors, 'investor')} we track ${totals.investors === 1 ? 'has' : 'have'} disclosed ${plural(totals.trades, 'change')} in ${company}: ${listed}. The latest: ${latestSentence(recent[0])}.`
+  const politicians = investors.filter((i) => i.kind === 'politician').map((i) => i.name)
   const faq = [
     { q: `Which politicians, insiders or funds have traded ${company}?`, a: `Among the investors we track: ${names.join(', ')}.` },
+    ...(politicians.length
+      ? [{ q: `Which politicians own ${company} stock?`, a: `Nobody can say exactly, because politicians report trades and not current holdings. Of those we track, ${politicians.join(', ')} reported trades in it.` }]
+      : []),
     { q: `What is the latest disclosed trade in ${ticker}?`, a: `${latestSentence(recent[0])}.` },
   ]
   return {
@@ -332,13 +332,13 @@ export function comparisonPage(slug) {
 <div class="tableWrap"><table class="compare"><thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Mercerline</th><th scope="col">${esc(rival)}</th></tr></thead><tbody>${COMPARE_ROWS.map(
       (row) => `<tr><th scope="row">${esc(row)}</th><td data-label="Mercerline">${esc(c.us[row])}</td><td data-label="${esc(rival)}">${esc(c.rival[row])}</td></tr>`,
     ).join('')}</tbody></table></div>
-<p class="fine">Checked ${esc(longDate(CHECKED_ON))}. Prices change, so confirm on each site. ${esc(c.note ?? '')}</p>
+<p class="fine">We make Mercerline, so check our facts. Read on each site on ${esc(longDate(CHECKED_ON))}. Prices change.</p>
 ${section({ heading: `Choose ${rival} if`, bullets: c.chooseRival })}
 ${section({ heading: 'Choose Mercerline if', bullets: c.chooseUs })}</article>
 ${sourceList(c.sources)}
 ${emailForm({ source: `compare:${slug}`, title: 'Try ours for free', body: 'A weekly email with the largest disclosed trades. No card.' })}
 ${memberCta('Members see filings the day they arrive and get an email for the people and stocks they follow.')}
-${linkCards([['/investors', 'See what is free on Mercerline', 'Recent filings for everyone we track'], ...COMPARISONS.filter((o) => o !== c).map((o) => [`/compare/${o.slug}`, `Mercerline or ${o.rival.name}`])])}`,
+${linkCards([[`/compare/${slug}-alternatives`, `Other ${rival} alternatives`], ['/investors', 'See what is free on Mercerline', 'Recent filings for everyone we track'], ...COMPARISONS.filter((o) => o !== c).map((o) => [`/compare/${o.slug}`, `Mercerline or ${o.rival.name}`])])}`,
   }
 }
 
@@ -409,16 +409,18 @@ export function canonicalInvestorId(slug) {
 }
 
 export function sitemapXml(map, days) {
+  // Dates are only given where we know them. A guessed date teaches search engines to ignore them all.
   const url = (path, lastmod) => `<url><loc>${esc(SITE + path)}</loc>${lastmod ? `<lastmod>${esc(lastmod)}</lastmod>` : ''}</url>`
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${[
-  ...['/', '/investors', '/stocks', '/research', '/scoreboard', '/filing-delays', '/portfolio-check', '/learn', '/answers', '/compare', '/methodology'].map((p) => url(p)),
+  ...['/', '/investors', '/stocks', '/research', '/scoreboard', '/filing-delays', '/portfolio-check', '/learn', '/answers', '/methodology', '/about', '/pricing', '/overlap'].map((p) => url(p)),
+  url('/compare', CHECKED_ON),
   ...TRACKS.map((t) => url(`/track/${t.id}`)),
   ...EXPLORE_WATCHLIST_CATALOG.map((p) => url(`/investor/${p.slug}`)),
   ...LEARN_LESSONS.map((l) => url(`/learn/${l.slug}`)),
-  ...ANSWERS.map((a) => url(`/answers/${a.slug}`)),
-  ...COMPARISONS.map((c) => url(`/compare/${c.slug}`)),
+  ...ANSWERS.map((a) => url(`/answers/${a.slug}`, a.updated)),
+  ...[...COMPARISONS, ...ALTERNATIVES].map((c) => url(`/compare/${c.slug}`, CHECKED_ON)),
   ...(map?.stocks ?? []).map((s) => url(`/stock/${s.ticker}`, s.lastFiledOn)),
   ...(days ?? []).map((d) => url(`/research/${d.day}`, d.day)),
 ].join('\n')}

@@ -6,11 +6,11 @@ const GAPS = {
   senate: { source: 'Senate', since: 'October 1, 2026' },
 }
 
-/** One line for any place that promises fresh filings. Empty when every source works. */
+/** One sentence for the places that explain how fresh the filings are. Empty when every source works. */
 export const GAP_NOTE = Object.keys(GAPS).length
-  ? `Not arriving right now: ${Object.values(GAPS)
+  ? `We have received no ${Object.values(GAPS)
       .map((g) => `${g.source} filings since ${g.since}`)
-      .join(', and ')}.`
+      .join(' and no ')}.`
   : ''
 
 /** What to tell people about this investor, or null when their filings arrive normally. */
@@ -22,7 +22,10 @@ export function investorGap(slug) {
     : null
 }
 
-export const GAP_NAMES = EXPLORE_WATCHLIST_CATALOG.filter((p) => GAPS[p.chamber]).map((p) => p.name)
+const GAP_PEOPLE = EXPLORE_WATCHLIST_CATALOG.filter((p) => GAPS[p.chamber])
+export const GAP_NAMES = GAP_PEOPLE.map((p) => p.name)
+/** The people in this list we cannot send alerts for yet. */
+export const gapNamesIn = (slugs) => GAP_PEOPLE.filter((p) => slugs.includes(p.slug)).map((p) => p.name)
 
 /** The weekly email waits for the postal address that the law requires in it. Set to true once the server has one. */
 const WEEKLY_EMAIL_LIVE = false

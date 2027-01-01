@@ -19,6 +19,7 @@ export async function changedPages(hours = 25, now = Date.now()): Promise<string
       "/",
       "/research",
       "/scoreboard",
+      "/overlap",
       ...fresh.flatMap((f) => [`/investor/${f.investor.id}`, `/stock/${f.ticker}`, `/research/${f.filedOn}`]),
     ]),
   ].slice(0, 10_000);

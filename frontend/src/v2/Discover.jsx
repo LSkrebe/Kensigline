@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { GAP_NOTE } from '../dataStatus.js'
 import { entryKey, newSince } from '../exploreReturns.js'
 import { useApi } from './data.js'
 import { actionWord, day, longDate, percent, plural, usd, yearReturn, nameOf } from './format.js'
@@ -77,7 +76,6 @@ function Feed() {
         <h2>New filings</h2>
         <Segmented label="Whose filings" value={view} onChange={setPicked} options={[['everyone', 'Everyone'], ['mine', 'Your list']]} />
       </div>
-      {GAP_NOTE ? <p className="note">{GAP_NOTE}</p> : null}
       {!data ? (
         <Waiting state={state} rows={10} />
       ) : entries.length ? (

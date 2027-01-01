@@ -2,13 +2,16 @@
 
 > Mercerline shows the stock trades disclosed by 20 politicians, 12 company insiders and 8 funds. Every filing has its trade date, filing date and source. Recent filings are free.
 
-- Overlap: members see which tracked investors own the same stocks, as a matrix or a network. The homepage shows part of it free.
+- Overlap: shows which tracked investors own the same stocks, as a matrix or a network. The most shared stocks are free; members see all of it.
 - Free: recent filings for every tracked investor, one day behind members.
-- Not arriving right now: White House filings since August 13, 2026, and Senate filings since October 1, 2026.
+- We have received no White House filings since August 13, 2026 and no Senate filings since October 1, 2026.
 - Membership: $10 a month or $96 a year, the same in every country.
 - It does not cover all of Congress, options flow or live prices, and it is not investment advice.
 
 ## Main pages
+- [What Mercerline is, who it suits and what it leaves out](https://mercerline.com/about)
+- [Price and what is free](https://mercerline.com/pricing)
+- [Which stocks politicians, CEOs and funds own in common](https://mercerline.com/overlap)
 - [Everyone we track](https://mercerline.com/investors)
 - [Stocks with the most filings](https://mercerline.com/stocks)
 - [Filings by day](https://mercerline.com/research)
@@ -63,6 +66,12 @@
 - [Icahn Capital](https://mercerline.com/investor/icahn-capital)
 
 ## Answers
+- [How do I see which politicians, CEOs and funds own the same stocks?](https://mercerline.com/answers/which-investors-own-the-same-stocks)
+- [Where can I see Donald Trump’s stock trades?](https://mercerline.com/answers/how-to-see-donald-trump-stock-trades)
+- [How do I see which politicians own a stock such as Nvidia?](https://mercerline.com/answers/which-politicians-own-a-stock)
+- [What is the cheapest way to get alerts on politicians’ stock trades?](https://mercerline.com/answers/cheapest-congress-trade-alerts)
+- [How do I get an alert when a CEO buys their own company’s stock?](https://mercerline.com/answers/alert-when-a-ceo-buys-stock)
+- [What does it mean when a CEO sells stock?](https://mercerline.com/answers/what-does-it-mean-when-a-ceo-sells-stock)
 - [How do I track Nancy Pelosi’s stock trades?](https://mercerline.com/answers/how-to-track-nancy-pelosi-stock-trades)
 - [How do I track stock trades by members of Congress?](https://mercerline.com/answers/how-to-track-congress-stock-trades)
 - [How late are congressional stock disclosures?](https://mercerline.com/answers/how-late-are-congress-stock-disclosures)
@@ -75,6 +84,9 @@
 - [Mercerline or Quiver Quantitative](https://mercerline.com/compare/quiver-quantitative)
 - [Mercerline or Unusual Whales](https://mercerline.com/compare/unusual-whales)
 - [Mercerline or Capitol Trades](https://mercerline.com/compare/capitol-trades)
+- [Quiver Quantitative alternatives](https://mercerline.com/compare/quiver-quantitative-alternatives)
+- [Unusual Whales alternatives](https://mercerline.com/compare/unusual-whales-alternatives)
+- [Capitol Trades alternatives](https://mercerline.com/compare/capitol-trades-alternatives)
 
 ## Guides
 - [What is a Form 4?](https://mercerline.com/learn/form-4-insider-filings)
