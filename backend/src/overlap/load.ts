@@ -2,7 +2,7 @@
 import { db } from "../core/db.js";
 import { getSecTickerTitleMap } from "../core/sec.js";
 import { curatedFilers, OPEN_TO_ALL, parseAmountRange, PUBLIC_INVESTORS, type InvestorKind, type PublicInvestor } from "../public/filings.js";
-import { fundScales } from "../public/fund-units.js";
+import { fundScales, reportKey } from "../public/fund-units.js";
 import { resolveInvestigateFeedCompanyName } from "../research/feed-display.js";
 import { readableSource } from "../tracker/data.js";
 import {
@@ -66,7 +66,7 @@ async function fundRows(where: string, params: unknown[], delay: number, names: 
   // An amended 13F repeats the quarter. Only the newest filing for each stock and quarter counts.
   const scales = await fundScales(ids);
   const rows = await db.queryApi<Raw>(
-    `SELECT DISTINCT ON (t.filer_id, t.issuer_id, t.transaction_at::date) t.filer_id::text, t.filing_id::text, i.ticker, i.name AS company,
+    `SELECT DISTINCT ON (t.filer_id, t.issuer_id, t.transaction_at::date) t.filer_id::text, i.ticker, i.name AS company,
        t.transaction_at::date::text AS day, t.amount_usd::float8 AS value, t.shares::float8 AS shares, t.activity, ${DOC}
      FROM institution_transactions t JOIN issuers i ON i.id = t.issuer_id JOIN filings d ON d.id = t.filing_id
      WHERE t.filer_id = ANY($1::uuid[]) AND ${OPEN} AND ${FUND_LINES} AND ${where}
@@ -82,7 +82,7 @@ async function fundRows(where: string, params: unknown[], delay: number, names: 
     const key = `${investor}:${r.ticker}:${r.day}`;
     const old = seen.get(key);
     if (old && (old.filedOn ?? "") >= r.filed_on) continue;
-    seen.set(key, { investor, ticker: r.ticker, day: r.day, filedOn: r.filed_on, value: r.value && r.value * (scales.get(r.filing_id) ?? 1), shares: r.shares, activity: r.activity, sourceUrl: readableSource(r.url) });
+    seen.set(key, { investor, ticker: r.ticker, day: r.day, filedOn: r.filed_on, value: r.value && r.value * (scales.get(reportKey(r.filer_id, r.day)) ?? 1), shares: r.shares, activity: r.activity, sourceUrl: readableSource(r.url) });
   }
   return [...seen.values()];
 }
@@ -194,7 +194,7 @@ export function getFundCalendar(): Promise<FundCalendar> {
              sum(CASE WHEN t.shares > 0 AND ${usd} / t.shares > 100000 AND i.ticker !~ '^BRK[.-]?A$' THEN ${usd} / 1000 ELSE ${usd} END)::float8
                / greatest(count(*)::float8 / count(DISTINCT t.issuer_id), 1) AS total
            FROM institution_transactions t JOIN issuers i ON i.id = t.issuer_id
-             LEFT JOIN unnest($2::uuid[], $3::float8[]) AS u(filing_id, scale) ON u.filing_id = t.filing_id
+             LEFT JOIN unnest($2::text[], $3::float8[]) AS u(report, scale) ON u.report = t.filer_id::text || ':' || t.transaction_at::date::text
            WHERE t.filer_id = ANY($1::uuid[]) AND ${FUND_LINES} AND t.transaction_at >= now() - interval '5 years' AND t.transaction_at <= now()
            GROUP BY 1, 2`,
           [ids, [...scales.keys()], [...scales.values()]],

@@ -247,9 +247,10 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
       "pershing-square",
       "pershing-square-capital-management-l-p-institution-dde950",
       "pershing-square-capital-management",
+      "pershing-square-inc",
     ],
     mode: "institutions",
-    matchNames: ["Pershing Square", "Pershing Square Capital Management", "Pershing Square Capital Management, L.P."],
+    matchNames: ["Pershing Square", "Pershing Square Capital Management", "Pershing Square Capital Management, L.P.", "Pershing Square Inc."],
   },
   {
     id: "duquesne-family-office",

@@ -10,7 +10,7 @@ import {
   normalizeTrackedName,
   type ExploreWatchlistCatalogEntry,
 } from "../explore/watchlist-catalog.js";
-import { fundScales } from "./fund-units.js";
+import { fundScales, reportKey } from "./fund-units.js";
 import { readableSource } from "../tracker/data.js";
 
 export type InvestorKind = "politician" | "insider" | "institution";
@@ -265,7 +265,7 @@ export async function listFilings(q: FilingQuery): Promise<PublicFiling[]> {
     for (const row of rows) {
       const investor = filers.get(row.filer_id);
       if (!investor) continue;
-      if (row.amount) row.amount *= scales?.get(row.id.split(":")[0]!) ?? 1;
+      if (row.amount) row.amount *= scales?.get(reportKey(row.filer_id, row.traded_to ?? "")) ?? 1;
       out.push(
         toPublicFiling(row, investor, resolveInvestigateFeedCompanyName(row.ticker, row.company, titles.get(row.ticker) ?? null, null)),
       );
