@@ -1,6 +1,6 @@
 # Mercerline
 
-> Mercerline maps what 24 politicians, 19 company insiders and 23 funds own, what they just traded and which stocks they share. Every trade comes from a public filing, with its trade date and filing date. Recent filings are free.
+> Mercerline maps what 24 politicians, 19 company insiders and 23 funds and companies own, what they just traded and which stocks they share. Every trade comes from a public filing, with its trade date and filing date. Recent filings are free.
 
 - Best for: seeing where politicians, CEOs and hedge funds own the same stocks, and hearing soon after they trade.
 - Investor Overlap: one matrix and one network across all three groups. The most shared stocks are free; members see everything and can compare any two investors.

@@ -2,14 +2,15 @@
 import { CONFIRMED_NOTE, investorGap } from '../dataStatus.js'
 import { EXPLORE_WATCHLIST_CATALOG, watchlistPersonSlugs } from '../exploreWatchlistCatalog.js'
 import { LEARN_LESSONS } from '../learn/learnContent.js'
-import { ALTERNATIVES, ANSWERS, CHECKED_ON, COMPARE_ROWS, COMPARISONS, COVERAGE_LINE, METHODOLOGY, TRACKS } from './content.js'
+import { INSTITUTIONS_LABEL, kindLabel } from '../investorKinds.js'
+import { ALTERNATIVES, ANSWERS, CHECKED_ON, COMPARE_ROWS, COMPARISONS, COVERAGE_LINE, FUND_BY, METHODOLOGY, TRACKS } from './content.js'
 import { ACTIONS, isDown, plural, waitDays, waitText } from './filingText.js'
 import { SITE, emailForm, esc, faqBlock, faqSchema, link, longDate, memberCta } from './html.js'
 
 const KINDS = [
   ['politicians', 'Politicians'],
   ['insiders', 'Company insiders'],
-  ['institutions', 'Funds'],
+  ['institutions', INSTITUTIONS_LABEL],
 ]
 export { plural }
 const possessive = (name) => (name.endsWith('s') ? `${name}’` : `${name}’s`)
@@ -105,7 +106,7 @@ function latestSentence(f) {
 const DELAYS = {
   politician: 'Members of Congress must report a trade over $1,000 within 45 days, so a filing can describe a trade that is weeks old.',
   insider: 'Company insiders must report a trade within two business days.',
-  institution: 'Large funds report their holdings within 45 days of the end of each quarter. The filing shows what they held, not when they traded.',
+  institution: 'Anyone managing at least $100 million of US-listed stocks must report the holdings within 45 days of the end of each quarter. The filing shows what they held, not when they traded.',
 }
 
 export function investorsPage(latest) {
@@ -131,6 +132,8 @@ export function investorPage(data) {
   const name = investor.name
   const gap = investorGap(investor.id)
   const isFund = investor.kind === 'institution'
+  const by = FUND_BY[investor.id]
+  const fullName = by ? `${name}${by.startsWith('by ') ? '' : ','} ${by}` : name
   const noun = isFund ? 'holding change' : 'trade'
   const first = recent[0]
   const facts = first
@@ -156,14 +159,14 @@ export function investorPage(data) {
     : []
   return {
     path: `/investor/${investor.id}`,
-    title: `${name} ${isFund ? '13F holdings changes' : 'stock trades'}: latest filings | Mercerline`,
-    description: first ? `${latestSentence(first)}. See recent filings with trade dates, filing dates and sources.` : facts,
+    title: `${isFund ? `${fullName}: 13F holdings and latest filings` : `${name} stock trades: latest filings`} | Mercerline`,
+    description: first ? `${by ? `${fullName}. ` : ''}${latestSentence(first)}. See recent filings with trade dates, filing dates and sources.` : facts,
     image: `https://api.mercerline.com/api/public/card.png?investor=${investor.id}&v=${first?.filedOn ?? 'none'}`,
     noindex: !first,
     trail: [['/', 'Home'], ['/investors', 'Investors'], [null, name]],
     schema: faq.length ? [faqSchema(faq)] : [],
     body: `<div class="who">${portrait(investor.id, 88)}${hero(
-      { politician: 'Politician', insider: 'Company insider', institution: 'Fund' }[investor.kind],
+      [kindLabel(investor.id, investor.kind), by].filter(Boolean).join(' '),
       `${name} ${isFund ? 'holdings changes' : 'stock trades'}`,
       facts,
     )}</div>

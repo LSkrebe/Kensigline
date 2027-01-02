@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useApi } from './data.js'
-import { KINDS, KINDS_PLURAL, longDate, plural, quarter, SIZE_LABELS, WEIGHT_LABELS, nameOf } from './format.js'
+import { kindLabel, KINDS_PLURAL, longDate, plural, quarter, SIZE_LABELS, WEIGHT_LABELS, nameOf } from './format.js'
 import { Matrix } from './Matrix.jsx'
 import { Network } from './Network.jsx'
 import { companyPath, investorPath, openStake, useQuery } from './route.js'
@@ -258,7 +258,7 @@ function Partners({ grid, id, toggle }) {
         <h2>
           <Link to={investorPath(id)}>{nameOf(id)}</Link>
           <small>
-            {KINDS[who?.kind]}, {plural(who?.stocks ?? 0, 'stock')}
+            {kindLabel(id, who?.kind)}, {plural(who?.stocks ?? 0, 'stock')}
           </small>
         </h2>
       </div>

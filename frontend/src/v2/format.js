@@ -1,4 +1,5 @@
 /** How records are worded. Nothing here fills a gap with a guess: what was not disclosed says so. */
+import { INSTITUTIONS_LABEL, kindLabel } from '../investorKinds.js'
 import { lookupWatchlistPerson } from '../exploreWatchlistCatalog.js'
 import { longDate, plural } from '../public-pages/filingText.js'
 
@@ -58,8 +59,8 @@ export function sizeText(p) {
 export const sizeNote = (p) =>
   p.basis === '13F' ? `Held on ${longDate(p.asOf)}` : p.basis === 'Form 4' ? 'Shares left after the last reported trade' : 'Reported purchases. Politicians do not disclose what they still hold.'
 
-export const KINDS = { politician: 'Politician', insider: 'Company insider', institution: 'Fund' }
-export const KINDS_PLURAL = { politician: 'Politicians', insider: 'Insiders', institution: 'Funds' }
+export { kindLabel }
+export const KINDS_PLURAL = { politician: 'Politicians', insider: 'Insiders', institution: INSTITUTIONS_LABEL }
 
 /** Funds show what changed between two reports. People report the trades themselves. */
 export function changeWord(p) {

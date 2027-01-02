@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { EXPLORE_WATCHLIST_CATALOG } from '../exploreWatchlistCatalog.js'
 import { useApi } from './data.js'
-import { KINDS, plural } from './format.js'
+import { kindLabel, plural } from './format.js'
 import { companyPath, go, investorPath } from './route.js'
 import { Face } from './ui.jsx'
 
@@ -42,7 +42,7 @@ export function Search() {
   const people = q ? EXPLORE_WATCHLIST_CATALOG.filter((p) => p.name.toLowerCase().split(' ').some((w) => w.startsWith(q)) || p.name.toLowerCase().includes(q)).slice(0, 5) : []
   const companies = q && asked ? (found.data?.items ?? []) : []
   const results = [
-    ...people.map((p) => ({ key: p.slug, to: investorPath(p.slug), face: p.slug, name: p.name, note: KINDS[KIND_OF[p.mode]] })),
+    ...people.map((p) => ({ key: p.slug, to: investorPath(p.slug), face: p.slug, name: p.name, note: kindLabel(p.slug, KIND_OF[p.mode]) })),
     ...companies.map((c) => ({ key: c.ticker, to: companyPath(c.ticker), ticker: c.ticker, name: c.company, note: plural(c.holders, 'investor') })),
   ]
   const shown = open && q !== ''

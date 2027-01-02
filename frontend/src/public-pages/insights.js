@@ -1,4 +1,5 @@
 /** Pages built on our own figures, the portfolio check, and one page for each thing people come to track. */
+import { INSTITUTIONS_LABEL } from '../investorKinds.js'
 import { ALTERNATIVES, ANSWERS, CHECKED_ON, COMPARE_ROWS, COMPARISONS, TRACKS } from './content.js'
 import { emailForm, esc, link, longDate, memberCta } from './html.js'
 import { GAP_NAMES, GAP_NOTE } from '../dataStatus.js'
@@ -62,7 +63,7 @@ ${emailForm({ source: 'scoreboard', title: 'See what they file next', body: 'A f
 const GROUPS = {
   politician: ['Politicians', 'After the trade'],
   insider: ['Company insiders', 'After the trade'],
-  institution: ['Funds', 'After the quarter ends'],
+  institution: [INSTITUTIONS_LABEL, 'After the quarter ends'],
 }
 
 export function filingDelaysPage({ groups, overLimit, politicians }) {

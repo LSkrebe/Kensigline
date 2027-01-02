@@ -14,7 +14,37 @@ export const COVERAGE = {
   insiders: count('insiders'),
   institutions: count('institutions'),
 }
-export const COVERAGE_LINE = `${COVERAGE.politicians} politicians, ${COVERAGE.insiders} company insiders and ${COVERAGE.institutions} funds`
+export const COVERAGE_LINE = `${COVERAGE.politicians} politicians, ${COVERAGE.insiders} company insiders and ${COVERAGE.institutions} funds and companies`
+
+/**
+ * Who people connect with each fund. Shown only on the fund's own page and in its title, for those who search by
+ * person. Lists and headings use the fund's name alone.
+ */
+export const FUND_BY = {
+  'berkshire-hathaway': 'built by Warren Buffett',
+  'pershing-square': 'by Bill Ackman',
+  'duquesne-family-office': 'by Stanley Druckenmiller',
+  appaloosa: 'by David Tepper',
+  'elliott-management': 'by Paul Singer',
+  baupost: 'led by Seth Klarman',
+  'viking-global': 'by Andreas Halvorsen',
+  'icahn-capital': 'by Carl Icahn',
+  'situational-awareness': 'by Leopold Aschenbrenner',
+  'tiger-global': 'by Chase Coleman',
+  'third-point': 'by Dan Loeb',
+  'lone-pine': 'founded by Stephen Mandel',
+  'tci-fund': 'by Chris Hohn',
+  'himalaya-capital': 'by Li Lu',
+  valueact: 'led by Mason Morfit',
+  trian: 'by Nelson Peltz',
+  'starboard-value': 'by Jeff Smith',
+  pabrai: 'by Mohnish Pabrai',
+  'akre-capital': 'founded by Chuck Akre',
+  fundsmith: 'by Terry Smith',
+  'hh-international': 'by Duan Yongping',
+  'gates-foundation': 'created by Bill and Melinda Gates',
+  nvidia: 'led by Jensen Huang',
+}
 
 const HOUSE_RULE = { label: 'House Ethics Committee: financial disclosure', url: 'https://ethics.house.gov/financial-disclosure/' }
 const LATE_FEE = { label: '5 U.S.C. 13106: failure to file or late filing', url: 'https://www.law.cornell.edu/uscode/text/5/13106' }
@@ -404,7 +434,7 @@ const US = {
   'Free access': 'Investor, stock and daily filing pages, one day behind members.',
   Congress: `${COVERAGE.politicians} hand-picked politicians, not every member.`,
   'Company insiders (Form 4)': `${COVERAGE.insiders} of the best-known executives.`,
-  'Fund holdings (13F)': `${COVERAGE.institutions} of the best-known funds.`,
+  'Fund holdings (13F)': `${COVERAGE.institutions} well-known funds and companies.`,
   'Filing alerts': 'Yes. Email soon after an investor you follow files, or a stock you own is traded.',
   'Shared holdings map': 'Yes. Politicians, executives and funds in one matrix and network.',
   'Options flow': 'No. Filings only.',
@@ -628,7 +658,7 @@ export const TRACKS = [
     short: 'Track funds',
     title: 'Track hedge fund holdings: latest 13F changes and email alerts',
     heading: 'Track what big funds bought and sold',
-    lead: `See what ${COVERAGE.institutions} famous funds, including Berkshire Hathaway and Pershing Square, added, cut and opened, straight from their quarterly 13F filings.`,
+    lead: `See what ${COVERAGE.institutions} famous funds and companies, including Berkshire Hathaway and Pershing Square, added, cut and opened, straight from their quarterly 13F filings.`,
     emailTitle: 'Know when the next 13Fs land',
     emailBody: 'Funds file four times a year. The free weekly email also covers politicians and executives in between.',
     member: 'Members get an email soon after a fund they follow files, plus the full history and returns.',

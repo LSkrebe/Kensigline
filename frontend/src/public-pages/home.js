@@ -3,6 +3,7 @@ import { DEFAULT_PRICING, formatUsd, pricingFromApi } from '../billingPlans.js'
 import { EXPLORE_WATCHLIST_CATALOG } from '../exploreWatchlistCatalog.js'
 import { introConversionFaq } from '../marketingContent.js'
 import { buildMarketingJsonLd, introPageMeta } from '../marketingSeo.js'
+import { INSTITUTIONS_LABEL } from '../investorKinds.js'
 import { COVERAGE_LINE } from './content.js'
 import { emailForm, esc, link } from './html.js'
 import { hasOverlap, matrixFigure, networkFigure } from './overlap.js'
@@ -66,7 +67,7 @@ function market(board) {
 const KINDS = [
   ['politicians', 'Politicians'],
   ['insiders', 'Company insiders'],
-  ['institutions', 'Funds'],
+  ['institutions', INSTITUTIONS_LABEL],
 ]
 
 const faces = () => `<section id="coverage" class="block">

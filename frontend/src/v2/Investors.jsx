@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useApi } from './data.js'
-import { day, filedText, KINDS, KINDS_PLURAL, percent, plural, quarter, usd, yearReturn, nameOf } from './format.js'
+import { day, filedText, kindLabel, KINDS_PLURAL, percent, plural, quarter, usd, yearReturn, nameOf } from './format.js'
 import { companyPath, openStake, useQuery } from './route.js'
 import { ActivityTable, Change, CompanyLink, Empty, Facts, FollowButton, GapNote, InvestorLink, Link, PageHead, PositionSize, Quarters, Section, Segmented, Square, Face, Waiting } from './ui.jsx'
 
@@ -36,7 +36,7 @@ export function Investors() {
   const rows = (state.data?.items ?? []).filter((i) => (!kind || i.kind === kind) && i.name.toLowerCase().includes(q)).sort((a, b) => SORTS[sort](a, b) || SORTS.name(a, b))
   return (
     <>
-      <PageHead title="Investors" lead={state.data ? `${state.data.items.length} politicians, company insiders and funds whose filings we read.` : ' '} />
+      <PageHead title="Investors" lead={state.data ? `${state.data.items.length} politicians, company insiders, funds and companies whose filings we read.` : ' '} />
       <div className="filters">
         <input type="search" className="input" placeholder="Find an investor" aria-label="Find an investor" value={params.get('q') ?? ''} onChange={(e) => setParams({ q: e.target.value }, { replace: true })} />
         <Segmented label="Type of investor" value={kind} options={KIND_OPTIONS} onChange={(k) => setParams({ kind: k }, { replace: true })} />
@@ -64,7 +64,7 @@ export function Investors() {
                 return (
                   <tr key={i.id}>
                     <td className="cWho">
-                      <InvestorLink id={i.id} size={36} note={KINDS[i.kind]} />
+                      <InvestorLink id={i.id} size={36} note={kindLabel(i.id, i.kind)} />
                     </td>
                     <td className="num" data-label="Stocks">{i.stocks}</td>
                     <td className="num" data-label="Portfolio">{i.value ? usd(i.value) : <span className="none">Not disclosed</span>}</td>
@@ -187,7 +187,7 @@ export function Moves({ rows, label }) {
 const NOTES = {
   politician: 'Members of Congress and the President report trades in dollar ranges, not what they hold. A stock counts as held when the last report was a purchase, or a sale marked as partial.',
   insider: 'Executives report trades in their own company’s stock, and how many shares are left.',
-  institution: 'Funds list their US-listed stocks once a quarter, up to 45 days late. Cash, bonds, shorts and most foreign stocks are not in the report. Stocks we could not match to a symbol are left out.',
+  institution: 'Funds and large companies list their US-listed stocks once a quarter, up to 45 days late. Cash, bonds, shorts and most foreign stocks are not in the report. Stocks we could not match to a symbol are left out.',
 }
 
 export function InvestorPage({ id }) {
@@ -201,7 +201,7 @@ export function InvestorPage({ id }) {
         <Face id={id} size={72} />
         <div>
           <h1>{nameOf(id)}</h1>
-          <p>{data ? KINDS[data.investor.kind] : ' '}</p>
+          <p>{data ? kindLabel(id, data.investor.kind) : ' '}</p>
         </div>
         <div className="profileActs">
           <Link className="btn" to={`/explore/overlap?view=network&a=${id}`}>
