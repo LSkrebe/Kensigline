@@ -87,3 +87,34 @@ test("a source that was last read four days ago is reported", opts, async () => 
   await db.query(`UPDATE ingest_cursors SET updated_at = now() - interval '4 days' WHERE pipeline = 'source-health' AND cursor_key = 'senate'`);
   assert.deepEqual((await stoppedSources()).map((s) => s.title), ["Filings stopped arriving: Senate"]);
 });
+
+test("a stock sold and bought back is a new position, in new reports and in old ones", opts, async () => {
+  const { ensureIssuer } = await import("../v2/canonical.js");
+  const { loadPriorFilerHoldingsBatch } = await import("../investigate/institutions/resolve-13f-tickers.js");
+  const { relabelInstitutionActivities } = await import("../scripts/relabel-institution-activities.js");
+  const fund = await db.one(`INSERT INTO filers (filer_type, display_name, slug) VALUES ('institution', 'Test Fund', 'test-fund') RETURNING id`);
+  const report = async (day: string, form: string, lines: [string, number][]) => {
+    for (const [ticker, shares] of lines) {
+      const issuer = await ensureIssuer({ ticker, name: ticker, preserveName: true });
+      const filing = await db.one(`INSERT INTO filings (source_type, feed_kind, form, issuer_id, url, source_key, filed_at, parsed_at, content_sha256) VALUES ('sec_13f', 'institutions', $1, $2, $3, $3, $4, now(), $3) RETURNING id`, [form, issuer.id, `https://x/${day}${form}${ticker}`, day]);
+      await db.query(`INSERT INTO institution_transactions (filing_id, filer_id, issuer_id, transaction_at, shares, amount_usd, activity, instrument_type, data_quality_version) VALUES ($1, $2, $3, $4, $5, 1, 'x', 'shares', 1)`, [filing.id, fund.id, issuer.id, day, shares]);
+    }
+  };
+  await report("2026-03-31", "13F", [["NVDA", 10], ["WBD", 10]]);
+  await report("2026-06-30", "13F", [["NVDA", 10]]);
+  await report("2026-09-30", "13F", [["NVDA", 5], ["WBD", 20]]);
+  const priors = await loadPriorFilerHoldingsBatch(fund.id, ["NVDA", "WBD"], "2026-09-30");
+  assert.deepEqual([...priors].map(([ticker, p]) => [ticker, p.shares]), [["NVDA", 10]]);
+  const client = { query: (text: string, params: unknown[] = []) => db.query(text, params).then((rows: any[]) => ({ rows, rowCount: rows.length })), release() {} } as any;
+  await relabelInstitutionActivities({ connect: async () => client } as any, client, { parallelism: 1 });
+  const labels = await db.query(`SELECT t.transaction_at::date::text AS day, i.ticker, t.activity FROM institution_transactions t JOIN issuers i ON i.id = t.issuer_id WHERE t.filer_id = $1 ORDER BY 1, 2`, [fund.id]);
+  assert.deepEqual(labels.map((r: any) => `${r.day} ${r.ticker} ${r.activity}`), ["2026-03-31 NVDA Held", "2026-03-31 WBD Held", "2026-06-30 NVDA Held", "2026-09-30 NVDA Reduced stake", "2026-09-30 WBD New position"]);
+});
+
+test("scans are read one at a time, even when every worker asks at once", opts, async () => {
+  const { parseNextPoliticiansQueueItem } = await import("../investigate/politicians/pipeline.js");
+  await db.query(`DELETE FROM document_queue`);
+  for (const n of [1, 2, 3]) await db.query(`INSERT INTO document_queue (url, source_type, status) VALUES ($1, 'house_ptr', 'ready_to_parse')`, [`https://x/810000${n}.pdf`]);
+  const picked = await Promise.all([1, 2, 3].map(() => parseNextPoliticiansQueueItem().catch(() => ({ reason: "tried" }))));
+  assert.ok(picked.filter((p: any) => p.reason === "no_work").length >= 1, "a second worker finds no free slot");
+});

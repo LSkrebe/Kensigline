@@ -259,7 +259,10 @@ export async function resolveHoldingsToTickers(
   };
 }
 
-/** Prior share counts for filer+ticker (most recent institution tx before optional cutoff). */
+/**
+ * Share counts from the fund's previous full 13F, and any amendment to it. A stock missing there was not held, so buying it
+ * back later is a new position, however large an older stake was.
+ */
 export async function loadPriorFilerHoldingsBatch(
   filerId: string,
   tickers: string[],
@@ -282,6 +285,10 @@ export async function loadPriorFilerHoldingsBatch(
       AND UPPER(i.ticker) = ANY($2::text[])
       AND t.data_quality_version >= 1
       AND ($3::timestamptz IS NULL OR t.transaction_at < $3::timestamptz)
+      AND t.transaction_at >= coalesce((
+        SELECT max(p.transaction_at) FROM institution_transactions p JOIN filings d ON d.id = p.filing_id
+        WHERE p.filer_id = $1::uuid AND p.data_quality_version >= 1 AND d.form = '13F' AND ($3::timestamptz IS NULL OR p.transaction_at < $3::timestamptz)
+      ), '-infinity')
     ORDER BY UPPER(i.ticker), t.transaction_at DESC NULLS LAST
     `,
     [id, uniq, beforeAt ?? null],

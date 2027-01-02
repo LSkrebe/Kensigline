@@ -371,28 +371,38 @@ export async function persistPoliticianFiling(opts: {
 /** White House reports are often scans. House reports on paper have numbers that start with 8. */
 const isScan = (row: string) => `(${row}.source_type = 'oge_278t' OR (${row}.source_type = 'house_ptr' AND ${row}.url ~ '/8[0-9]+[.]pdf$'))`;
 
-export async function parseNextPoliticiansQueueItem(): Promise<ParseNextResult> {
-  const next = await db.one<{ id: string; url: string; source_type: string }>(
-    `
-    UPDATE document_queue
-    SET status = 'parsing', updated_at = now()
-    WHERE id = (
-      SELECT id
-      FROM document_queue
-      WHERE status IN ('ready_to_parse', 'queued', 'failed')
-        AND source_type IN ('house_ptr', 'senate_ptr', 'oge_278t')
-        AND (next_attempt_at IS NULL OR next_attempt_at <= now())
-        -- Scans take minutes: one White House report and one paper House report at a time, and the others go on.
-        AND (NOT ${isScan("document_queue")} OR NOT EXISTS (
-          SELECT 1 FROM document_queue o WHERE o.source_type = document_queue.source_type AND o.status = 'parsing' AND ${isScan("o")}))
-      ORDER BY priority DESC, created_at ASC
-      LIMIT 1
-      FOR UPDATE SKIP LOCKED
-    )
-    RETURNING id, url, source_type
-    `,
-    [],
+/** Workers pick one after the other. Picking at the same instant, two would each see a free slot for a scan. */
+let lastPick: Promise<unknown> = Promise.resolve();
+function pickNext() {
+  const mine = lastPick.then(() =>
+    db.one<{ id: string; url: string; source_type: string }>(
+      `
+      UPDATE document_queue
+      SET status = 'parsing', updated_at = now()
+      WHERE id = (
+        SELECT id
+        FROM document_queue
+        WHERE status IN ('ready_to_parse', 'queued', 'failed')
+          AND source_type IN ('house_ptr', 'senate_ptr', 'oge_278t')
+          AND (next_attempt_at IS NULL OR next_attempt_at <= now())
+          -- Scans take minutes: one White House report and one paper House report at a time, and the others go on.
+          AND (NOT ${isScan("document_queue")} OR NOT EXISTS (
+            SELECT 1 FROM document_queue o WHERE o.source_type = document_queue.source_type AND o.status = 'parsing' AND ${isScan("o")}))
+        ORDER BY priority DESC, created_at ASC
+        LIMIT 1
+        FOR UPDATE SKIP LOCKED
+      )
+      RETURNING id, url, source_type
+      `,
+      [],
+    ),
   );
+  lastPick = mine.catch(() => {});
+  return mine;
+}
+
+export async function parseNextPoliticiansQueueItem(): Promise<ParseNextResult> {
+  const next = await pickNext();
   if (!next) return { processed: false, reason: "no_work" };
 
   const queueId = next.id;

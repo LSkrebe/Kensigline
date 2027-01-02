@@ -8,35 +8,39 @@ export type RelabelOpts = {
   parallelism?: number;
 };
 
+/** The same rule as for a new 13F: compare with the fund's previous full report, and any amendment to it. */
 function relabelActivityCte(filerIdParam = "$1::uuid"): string {
   return `
-    WITH ranked AS (
-      SELECT
-        t.id,
-        t.shares,
-        t.activity,
-        t.transaction_at,
-        MIN(t.transaction_at) OVER (PARTITION BY t.filer_id) AS filer_first_at,
-        LAG(t.shares) OVER (
-          PARTITION BY t.issuer_id
-          ORDER BY t.transaction_at ASC, t.id ASC
-        ) AS prior_shares
-      FROM institution_transactions t
+    WITH mine AS MATERIALIZED (
+      SELECT t.id, t.issuer_id, t.shares, t.activity, t.transaction_at AS day, d.form, coalesce(d.filed_at, d.parsed_at) AS filed
+      FROM institution_transactions t JOIN filings d ON d.id = t.filing_id
       WHERE t.filer_id = ${filerIdParam} AND t.data_quality_version >= 1
+    ),
+    latest AS MATERIALIZED (
+      SELECT DISTINCT ON (issuer_id, day) issuer_id, day, shares FROM mine ORDER BY issuer_id, day, filed DESC
+    ),
+    days AS MATERIALIZED (SELECT day, bool_or(form = '13F') AS complete FROM mine GROUP BY day),
+    quarters AS MATERIALIZED (
+      SELECT q.day, (SELECT max(p.day) FROM days p WHERE p.complete AND p.day < q.day) AS base, q.day = (SELECT min(day) FROM days) AS first
+      FROM days q
     ),
     next_activity AS (
       SELECT
-        id,
+        m.id,
         CASE
-          WHEN prior_shares IS NULL
-            AND date_trunc('day', transaction_at) = date_trunc('day', filer_first_at) THEN 'Held'
-          WHEN prior_shares IS NULL OR NOT (prior_shares > 0) THEN 'New position'
-          WHEN shares IS NULL OR NOT (shares > 0) THEN 'New position'
-          WHEN shares > prior_shares THEN 'Increased stake'
-          WHEN shares < prior_shares THEN 'Reduced stake'
+          WHEN q.first THEN 'Held'
+          -- A quarter is missing in between, so nobody can say what changed.
+          WHEN q.base IS NULL OR q.base < m.day - interval '100 days' THEN m.activity
+          WHEN prior.shares IS NULL OR NOT (prior.shares > 0) THEN 'New position'
+          WHEN m.shares IS NULL OR NOT (m.shares > 0) THEN 'New position'
+          WHEN m.shares > prior.shares THEN 'Increased stake'
+          WHEN m.shares < prior.shares THEN 'Reduced stake'
           ELSE 'Held'
         END AS computed
-      FROM ranked
+      FROM mine m JOIN quarters q ON q.day = m.day
+        LEFT JOIN LATERAL (
+          SELECT l.shares FROM latest l WHERE l.issuer_id = m.issuer_id AND l.day >= q.base AND l.day < m.day ORDER BY l.day DESC LIMIT 1
+        ) prior ON true
     )
   `;
 }
@@ -54,7 +58,7 @@ async function backfillFilerAllIssuers(
       SELECT count(*)::text AS n
       FROM institution_transactions t
       JOIN next_activity n ON n.id = t.id
-      WHERE coalesce(t.activity, '') IS DISTINCT FROM n.computed
+      WHERE t.activity IS DISTINCT FROM n.computed
       `,
       [filerId],
     );
@@ -68,7 +72,7 @@ async function backfillFilerAllIssuers(
     SET activity = n.computed
     FROM next_activity n
     WHERE t.id = n.id
-      AND coalesce(t.activity, '') IS DISTINCT FROM n.computed
+      AND t.activity IS DISTINCT FROM n.computed
     RETURNING t.id
     `,
     [filerId],
