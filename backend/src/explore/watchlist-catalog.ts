@@ -5,6 +5,8 @@ export type ExploreWatchlistCatalogEntry = {
   slugs: string[];
   mode: "politicians" | "institutions" | "insiders";
   matchNames: string[];
+  /** SEC filer ids. Company insiders and funds are recognised by these, never by name. */
+  ciks?: string[];
 };
 
 /** Default tracked universe — politicians, insiders, active managers (no index books). */
@@ -82,7 +84,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
   {
     id: "marjorie-taylor-greene",
     name: "Marjorie Taylor Greene",
-    slugs: ["marjorie-taylor-greene", "hon-marjorie-taylor-greene", "greene-marjorie-taylor"],
+    slugs: ["marjorie-taylor-greene", "hon-marjorie-taylor-greene", "hon-marjorie-taylor-mrs-greene", "mrs-marjorie-taylor-greene", "greene-marjorie-taylor"],
     mode: "politicians",
     matchNames: ["Marjorie Taylor Greene", "Hon. Marjorie Taylor Greene", "Greene, Hon. Marjorie Taylor"],
   },
@@ -155,6 +157,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["jensen-huang", "huang-jen-hsun"],
     mode: "insiders",
     matchNames: ["HUANG JEN HSUN", "Jen-Hsun Huang", "Jensen Huang"],
+    ciks: ["1197649"],
   },
   {
     id: "elon-musk",
@@ -162,6 +165,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["elon-musk", "musk-elon"],
     mode: "insiders",
     matchNames: ["Musk Elon", "Elon Musk"],
+    ciks: ["1494730"],
   },
   {
     id: "tim-cook",
@@ -169,6 +173,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["tim-cook", "cook-timothy-d"],
     mode: "insiders",
     matchNames: ["COOK TIMOTHY D", "Timothy D Cook", "Tim Cook"],
+    ciks: ["1214156"],
   },
   {
     id: "satya-nadella",
@@ -176,6 +181,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["satya-nadella", "nadella-satya"],
     mode: "insiders",
     matchNames: ["Nadella Satya", "Satya Nadella"],
+    ciks: ["1513142"],
   },
   {
     id: "mark-zuckerberg",
@@ -183,6 +189,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["mark-zuckerberg", "zuckerberg-mark"],
     mode: "insiders",
     matchNames: ["Mark Zuckerberg", "Zuckerberg Mark"],
+    ciks: ["1548760"],
   },
   {
     id: "larry-ellison",
@@ -190,6 +197,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["larry-ellison", "ellison-lawrence-joseph"],
     mode: "insiders",
     matchNames: ["Larry Ellison", "Lawrence J. Ellison", "Ellison Lawrence", "ELLISON LAWRENCE JOSEPH"],
+    ciks: ["901999"],
   },
   {
     id: "lisa-su",
@@ -197,6 +205,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["lisa-su", "su-lisa-t"],
     mode: "insiders",
     matchNames: ["Su Lisa T", "Lisa Su", "Lisa T Su"],
+    ciks: ["1405109"],
   },
   {
     id: "andy-jassy",
@@ -204,6 +213,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["andy-jassy", "jassy-andrew-r", "andrew-jassy"],
     mode: "insiders",
     matchNames: ["Andy Jassy", "Andrew Jassy", "Jassy Andrew R", "Andrew R Jassy"],
+    ciks: ["1374545"],
   },
   {
     id: "alex-karp",
@@ -211,6 +221,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["alex-karp", "karp-alexander-c", "alexander-karp"],
     mode: "insiders",
     matchNames: ["Alex Karp", "Alexander Karp", "Karp Alexander C", "Alexander C. Karp"],
+    ciks: ["1823951"],
   },
   {
     id: "jamie-dimon",
@@ -218,6 +229,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["jamie-dimon", "dimon-james"],
     mode: "insiders",
     matchNames: ["DIMON JAMES", "Jamie Dimon"],
+    ciks: ["1195345"],
   },
   {
     id: "mary-barra",
@@ -225,6 +237,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["mary-barra", "barra-mary-t"],
     mode: "insiders",
     matchNames: ["Mary Barra", "Mary T. Barra", "Barra Mary T"],
+    ciks: ["1492154"],
   },
   {
     id: "colette-kress",
@@ -232,6 +245,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["colette-kress", "kress-colette"],
     mode: "insiders",
     matchNames: ["Colette Kress", "Kress Colette"],
+    ciks: ["1588670"],
   },
   {
     id: "berkshire-hathaway",
@@ -239,6 +253,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["berkshire-hathaway", "berkshire-hathaway-inc", "berkshire-hathaway-inc-institution-813696"],
     mode: "institutions",
     matchNames: ["Berkshire Hathaway", "Berkshire Hathaway Inc", "Berkshire Hathaway Inc.", "BERKSHIRE HATHAWAY INC"],
+    ciks: ["1067983"],
   },
   {
     id: "pershing-square",
@@ -247,10 +262,13 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
       "pershing-square",
       "pershing-square-capital-management-l-p-institution-dde950",
       "pershing-square-capital-management",
+      "pershing-square-capital-management-l-p",
+      "pershing-square-holdco-l-p",
       "pershing-square-inc",
     ],
     mode: "institutions",
     matchNames: ["Pershing Square", "Pershing Square Capital Management", "Pershing Square Capital Management, L.P.", "Pershing Square Inc."],
+    ciks: ["1336528", "2026053"],
   },
   {
     id: "duquesne-family-office",
@@ -258,6 +276,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["duquesne-family-office", "duquesne-family-office-llc"],
     mode: "institutions",
     matchNames: ["Duquesne Family Office", "Duquesne Family Office LLC"],
+    ciks: ["1536411"],
   },
   {
     id: "appaloosa",
@@ -265,6 +284,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["appaloosa", "appaloosa-lp"],
     mode: "institutions",
     matchNames: ["Appaloosa", "Appaloosa Management", "Appaloosa LP"],
+    ciks: ["1656456"],
   },
   {
     id: "elliott-management",
@@ -272,6 +292,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["elliott-management", "elliott-management-corp", "elliott-investment-management-l-p"],
     mode: "institutions",
     matchNames: ["Elliott Management", "Elliott Investment Management", "ELLIOTT MANAGEMENT CORP"],
+    ciks: ["1791786", "1048445"],
   },
   {
     id: "baupost",
@@ -279,6 +300,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["baupost", "baupost-group-llc-ma", "the-baupost-group"],
     mode: "institutions",
     matchNames: ["Baupost", "The Baupost Group", "Baupost Group LLC MA", "BAUPOST GROUP LLC/MA"],
+    ciks: ["1061768"],
   },
   {
     id: "viking-global",
@@ -290,6 +312,7 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     ],
     mode: "institutions",
     matchNames: ["Viking Global", "Viking Global Investors", "Viking Global Investors LP"],
+    ciks: ["1103804"],
   },
   {
     id: "icahn-capital",
@@ -297,16 +320,252 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     slugs: ["icahn-capital", "icahn-carl-c-institution-1589ad", "icahn-carl-c"],
     mode: "institutions",
     matchNames: ["Icahn Capital", "Carl Icahn", "Icahn Carl C", "ICAHN CARL C"],
+    ciks: ["921669"],
+  },
+  {
+    id: "debbie-wasserman-schultz",
+    name: "Debbie Wasserman Schultz",
+    slugs: ["debbie-wasserman-schultz", "hon-debbie-wasserman-schultz"],
+    mode: "politicians",
+    matchNames: ["Debbie Wasserman Schultz"],
+  },
+  {
+    id: "scott-peters",
+    name: "Scott Peters",
+    slugs: ["scott-peters", "hon-scott-h-peters", "hon-scott-peters"],
+    mode: "politicians",
+    matchNames: ["Scott Peters", "Scott H. Peters"],
+  },
+  {
+    id: "don-beyer",
+    name: "Don Beyer",
+    slugs: ["don-beyer", "hon-donald-sternoff-beyer-jr", "hon-donald-sternoff-beyer"],
+    mode: "politicians",
+    matchNames: ["Don Beyer", "Donald Beyer", "Donald Sternoff Beyer Jr"],
+  },
+  {
+    id: "sheri-biggs",
+    name: "Sheri Biggs",
+    slugs: ["sheri-biggs", "hon-sheri-biggs"],
+    mode: "politicians",
+    matchNames: ["Sheri Biggs"],
+  },
+  {
+    id: "diana-harshbarger",
+    name: "Diana Harshbarger",
+    slugs: ["diana-harshbarger", "hon-diana-harshbarger"],
+    mode: "politicians",
+    matchNames: ["Diana Harshbarger"],
+  },
+  {
+    id: "tony-wied",
+    name: "Tony Wied",
+    slugs: ["tony-wied", "hon-tony-wied"],
+    mode: "politicians",
+    matchNames: ["Tony Wied"],
+  },
+  {
+    id: "scott-franklin",
+    name: "Scott Franklin",
+    slugs: ["scott-franklin", "hon-scott-franklin", "hon-c-scott-franklin", "hon-scott-scott-franklin"],
+    mode: "politicians",
+    matchNames: ["Scott Franklin", "C. Scott Franklin"],
+  },
+  {
+    id: "dave-mccormick",
+    name: "Dave McCormick",
+    slugs: ["dave-mccormick", "david-h-mccormick"],
+    mode: "politicians",
+    matchNames: ["Dave McCormick", "David McCormick", "David H McCormick"],
+  },
+  {
+    id: "jeff-bezos",
+    name: "Jeff Bezos",
+    slugs: ["jeff-bezos", "bezos-jeffrey-p"],
+    mode: "insiders",
+    matchNames: ["BEZOS JEFFREY P", "Jeff Bezos", "Jeffrey Bezos"],
+    ciks: ["1043298"],
+  },
+  {
+    id: "sundar-pichai",
+    name: "Sundar Pichai",
+    slugs: ["sundar-pichai", "pichai-sundar"],
+    mode: "insiders",
+    matchNames: ["Pichai Sundar", "Sundar Pichai"],
+    ciks: ["1534753"],
+  },
+  {
+    id: "michael-dell",
+    name: "Michael Dell",
+    slugs: ["michael-dell", "dell-michael-s"],
+    mode: "insiders",
+    matchNames: ["DELL MICHAEL S", "Michael Dell"],
+    ciks: ["908724"],
+  },
+  {
+    id: "marc-benioff",
+    name: "Marc Benioff",
+    slugs: ["marc-benioff", "benioff-marc"],
+    mode: "insiders",
+    matchNames: ["Benioff Marc", "Marc Benioff"],
+    ciks: ["1294693"],
+  },
+  {
+    id: "michael-saylor",
+    name: "Michael Saylor",
+    slugs: ["michael-saylor", "saylor-michael-j"],
+    mode: "insiders",
+    matchNames: ["SAYLOR MICHAEL J", "Michael Saylor"],
+    ciks: ["1079782"],
+  },
+  {
+    id: "ryan-cohen",
+    name: "Ryan Cohen",
+    slugs: ["ryan-cohen", "cohen-ryan"],
+    mode: "insiders",
+    matchNames: ["Cohen Ryan", "Ryan Cohen"],
+    ciks: ["1767470"],
+  },
+  {
+    id: "brian-armstrong",
+    name: "Brian Armstrong",
+    slugs: ["brian-armstrong", "armstrong-brian"],
+    mode: "insiders",
+    matchNames: ["Armstrong Brian", "Brian Armstrong"],
+    ciks: ["1851492"],
+  },
+  {
+    id: "hock-tan",
+    name: "Hock Tan",
+    slugs: ["hock-tan", "tan-hock-e"],
+    mode: "insiders",
+    matchNames: ["TAN HOCK E", "Hock Tan"],
+    ciks: ["1211588"],
+  },
+  {
+    id: "situational-awareness",
+    name: "Situational Awareness",
+    slugs: ["situational-awareness", "situational-awareness-lp"],
+    mode: "institutions",
+    matchNames: ["Situational Awareness", "Situational Awareness LP"],
+    ciks: ["2045724"],
+  },
+  {
+    id: "tiger-global",
+    name: "Tiger Global",
+    slugs: ["tiger-global", "tiger-global-management", "tiger-global-management-llc"],
+    mode: "institutions",
+    matchNames: ["Tiger Global", "Tiger Global Management", "Tiger Global Management LLC"],
+    ciks: ["1167483"],
+  },
+  {
+    id: "third-point",
+    name: "Third Point",
+    slugs: ["third-point", "third-point-llc"],
+    mode: "institutions",
+    matchNames: ["Third Point", "Third Point LLC"],
+    ciks: ["1040273"],
+  },
+  {
+    id: "lone-pine",
+    name: "Lone Pine",
+    slugs: ["lone-pine", "lone-pine-capital", "lone-pine-capital-llc"],
+    mode: "institutions",
+    matchNames: ["Lone Pine", "Lone Pine Capital", "Lone Pine Capital LLC"],
+    ciks: ["1061165"],
+  },
+  {
+    id: "tci-fund",
+    name: "TCI Fund",
+    slugs: ["tci-fund", "tci-fund-management-ltd"],
+    mode: "institutions",
+    matchNames: ["TCI Fund", "TCI Fund Management", "TCI Fund Management Ltd"],
+    ciks: ["1647251"],
+  },
+  {
+    id: "himalaya-capital",
+    name: "Himalaya Capital",
+    slugs: ["himalaya-capital", "himalaya-capital-management-llc"],
+    mode: "institutions",
+    matchNames: ["Himalaya Capital", "Himalaya Capital Management", "Himalaya Capital Management LLC"],
+    ciks: ["1709323"],
+  },
+  {
+    id: "valueact",
+    name: "ValueAct",
+    slugs: ["valueact", "valueact-holdings-l-p"],
+    mode: "institutions",
+    matchNames: ["ValueAct", "ValueAct Capital", "ValueAct Holdings, L.P."],
+    ciks: ["1418814"],
+  },
+  {
+    id: "trian",
+    name: "Trian",
+    slugs: ["trian", "trian-fund-management-l-p"],
+    mode: "institutions",
+    matchNames: ["Trian", "Trian Partners", "Trian Fund Management, L.P."],
+    ciks: ["1345471"],
+  },
+  {
+    id: "starboard-value",
+    name: "Starboard Value",
+    slugs: ["starboard-value", "starboard-value-lp"],
+    mode: "institutions",
+    matchNames: ["Starboard Value", "Starboard Value LP"],
+    ciks: ["1517137"],
+  },
+  {
+    id: "pabrai",
+    name: "Pabrai Investments",
+    slugs: ["pabrai", "pabrai-investments", "dalal-street-llc"],
+    mode: "institutions",
+    matchNames: ["Pabrai Investments", "Dalal Street", "Dalal Street, LLC"],
+    ciks: ["1549575"],
+  },
+  {
+    id: "akre-capital",
+    name: "Akre Capital",
+    slugs: ["akre-capital", "akre-capital-management-llc"],
+    mode: "institutions",
+    matchNames: ["Akre Capital", "Akre Capital Management", "Akre Capital Management LLC"],
+    ciks: ["1112520"],
+  },
+  {
+    id: "fundsmith",
+    name: "Fundsmith",
+    slugs: ["fundsmith", "fundsmith-llp"],
+    mode: "institutions",
+    matchNames: ["Fundsmith", "Fundsmith LLP"],
+    ciks: ["1569205"],
+  },
+  {
+    id: "hh-international",
+    name: "H&H International",
+    slugs: ["hh-international", "h-h-international", "h-h-international-investment-llc"],
+    mode: "institutions",
+    matchNames: ["H&H International", "H&H International Investment", "H&H International Investment, LLC"],
+    ciks: ["1759760"],
+  },
+  {
+    id: "gates-foundation",
+    name: "Gates Foundation",
+    slugs: ["gates-foundation", "gates-foundation-trust"],
+    mode: "institutions",
+    matchNames: ["Gates Foundation", "Gates Foundation Trust", "Bill & Melinda Gates Foundation Trust"],
+    ciks: ["1166559"],
+  },
+  {
+    id: "nvidia",
+    name: "Nvidia",
+    slugs: ["nvidia", "nvidia-corp"],
+    mode: "institutions",
+    matchNames: ["Nvidia", "NVIDIA Corp"],
+    ciks: ["1045810"],
   },
 ];
 
 export function allWatchlistSlugs(): string[] {
   return [...new Set(EXPLORE_WATCHLIST_CATALOG.flatMap((e) => e.slugs.map((s) => s.toLowerCase())))];
-}
-
-/** When false, pipelines accept any filer (legacy). Default: curated universe only. */
-export function trackedUniverseOnly(): boolean {
-  return String(process.env.TRACKED_UNIVERSE_ONLY ?? "1").trim() !== "0";
 }
 
 export function normalizeTrackedName(raw: string | null | undefined): string {
@@ -318,79 +577,51 @@ export function normalizeTrackedName(raw: string | null | undefined): string {
     .replace(/\s+/g, " ");
 }
 
-const TRACKED_NAME_KEYS = new Set<string>();
-const TRACKED_SLUGS = new Set(allWatchlistSlugs());
-
-for (const entry of EXPLORE_WATCHLIST_CATALOG) {
-  TRACKED_NAME_KEYS.add(normalizeTrackedName(entry.name));
-  for (const n of entry.matchNames) TRACKED_NAME_KEYS.add(normalizeTrackedName(n));
-  for (const slug of entry.slugs) {
-    TRACKED_NAME_KEYS.add(normalizeTrackedName(slug.replace(/-/g, " ")));
-  }
-}
-
-export function isTrackedUniverseSlug(slug: string | null | undefined): boolean {
-  const s = String(slug ?? "").trim().toLowerCase();
-  return Boolean(s) && TRACKED_SLUGS.has(s);
-}
+const TITLES = new Set(["the", "honorable", "hon", "mr", "mrs", "ms", "dr", "jr", "sr", "ii", "iii", "iv"]);
+const nameWords = (raw: string | null | undefined) =>
+  String(raw ?? "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w && !TITLES.has(w));
 
 /**
- * True when this filer belongs in the curated universe.
- * Also accepts when the normalized name contains a tracked key (SEC "LAST FIRST" forms).
+ * The tracked politician with this name, or null. Congress has no filer ids, so every word of a known name must be there
+ * in full: "Peters, Hon. Scott H." is Scott Peters, "Austin Scott" is not Rick Scott.
  */
-export function isTrackedUniverseName(name: string | null | undefined): boolean {
-  const key = normalizeTrackedName(name);
-  if (!key) return false;
-  if (TRACKED_NAME_KEYS.has(key)) return true;
-  // SEC often uses "LAST FIRST MIDDLE" — check if any tracked key is a token subset match.
-  for (const tracked of TRACKED_NAME_KEYS) {
-    if (tracked.length < 4) continue;
-    if (key.includes(tracked) || tracked.includes(key)) return true;
-    const trackedParts = tracked.split(" ").filter(Boolean);
-    if (trackedParts.length >= 2 && trackedParts.every((p) => key.includes(p))) return true;
-  }
-  return false;
+export function trackedPolitician(name: string | null | undefined): ExploreWatchlistCatalogEntry | null {
+  const words = new Set(nameWords(name));
+  if (words.size < 2) return null;
+  return (
+    EXPLORE_WATCHLIST_CATALOG.find(
+      (e) =>
+        e.mode === "politicians" &&
+        [e.name, ...e.matchNames].some((n) => {
+          const wanted = nameWords(n).filter((w) => w.length > 1);
+          return wanted.length >= 2 && wanted.every((w) => words.has(w));
+        }),
+    ) ?? null
+  );
 }
 
-export function shouldIngestFiler(name: string | null | undefined, slug?: string | null): boolean {
-  if (!trackedUniverseOnly()) return true;
-  if (slug && isTrackedUniverseSlug(slug)) return true;
-  return isTrackedUniverseName(name);
+const BY_CIK = new Map(EXPLORE_WATCHLIST_CATALOG.flatMap((e) => (e.ciks ?? []).map((cik) => [cik, e] as const)));
+
+/** The tracked insider or fund with this SEC id, or null. A namesake has a different id. */
+export function trackedByCik(cik: string | null | undefined): ExploreWatchlistCatalogEntry | null {
+  return BY_CIK.get(String(cik ?? "").replace(/\D/g, "").replace(/^0+/, "")) ?? null;
 }
 
-function nameKeysForEntry(entry: ExploreWatchlistCatalogEntry): string[] {
-  const keys = [normalizeTrackedName(entry.name), ...entry.matchNames.map(normalizeTrackedName)];
-  for (const slug of entry.slugs) keys.push(normalizeTrackedName(slug.replace(/-/g, " ")));
-  return [...new Set(keys.filter(Boolean))];
-}
+const bareSlug = (slug: string) => slug.replace(/-(institution|insider|politician)-[a-f0-9]+$/, "");
+const SLUG_TO_ID = new Map(EXPLORE_WATCHLIST_CATALOG.flatMap((e) => [e.id, ...e.slugs].map((s) => [s.toLowerCase(), e.id] as const)));
+const NAME_TO_ID = new Map(EXPLORE_WATCHLIST_CATALOG.flatMap((e) => [e.name, ...e.matchNames].map((n) => [normalizeTrackedName(n), e.id] as const)));
 
-function nameKeyMatchesFiler(filerKey: string, trackedKey: string): boolean {
-  if (!filerKey || !trackedKey) return false;
-  if (filerKey === trackedKey) return true;
-  if (filerKey.includes(trackedKey) || trackedKey.includes(filerKey)) return true;
-  const parts = trackedKey.split(" ").filter(Boolean);
-  return parts.length >= 2 && parts.every((p) => filerKey.includes(p));
-}
-
-/** Map a DB filer identity onto the Explore catalog id used by the frontend. */
+/** Map a stored filer onto the catalog id the website uses. Returns the slug itself when nobody we track matches. */
 export function catalogIdForFiler(slug: string | null | undefined, name?: string | null): string | null {
   const s = String(slug ?? "").trim().toLowerCase();
-  if (s) {
-    for (const entry of EXPLORE_WATCHLIST_CATALOG) {
-      if (entry.id === s || entry.slugs.some((x) => x.toLowerCase() === s)) return entry.id;
-      // Institution slugs often append `-institution-<hex>`; accept prefix.
-      const bare = s.replace(/-institution-[a-f0-9]+$/i, "");
-      if (bare !== s && (entry.id === bare || entry.slugs.some((x) => x.toLowerCase() === bare))) return entry.id;
-      if (entry.slugs.some((x) => {
-        const a = x.toLowerCase();
-        return s === a || s.startsWith(`${a}-`) || a.startsWith(`${s}-`);
-      })) return entry.id;
-    }
-  }
-  const key = normalizeTrackedName(name);
-  if (!key) return s || null;
-  for (const entry of EXPLORE_WATCHLIST_CATALOG) {
-    if (nameKeysForEntry(entry).some((tracked) => nameKeyMatchesFiler(key, tracked))) return entry.id;
-  }
-  return s || null;
+  return (
+    SLUG_TO_ID.get(s) ??
+    SLUG_TO_ID.get(bareSlug(s)) ??
+    NAME_TO_ID.get(normalizeTrackedName(name)) ??
+    trackedPolitician(name)?.id ??
+    (s || null)
+  );
 }

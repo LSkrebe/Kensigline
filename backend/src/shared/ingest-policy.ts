@@ -86,21 +86,6 @@ export function researchStructuredLlmEnabled(): boolean {
   return String(process.env.RESEARCH_STRUCTURED_LLM ?? "0").trim() === "1";
 }
 
-/** Live politician Senate PTR lookback (days). */
-export function politiciansLiveSenateLookbackDays(): number {
-  return envInt("POLITICIANS_SENATE_LOOKBACK_DAYS", 90, 14, 365);
-}
-
-/** Live OGE Form 278-T lookback (days) — Level I/II + Trump downloadable PDFs. */
-export function politiciansLiveOgeLookbackDays(): number {
-  return envInt("POLITICIANS_OGE_LOOKBACK_DAYS", 90, 14, 365);
-}
-
-/** Senate PTR backfill window size (days per step). */
-export function politiciansBackfillSenateWindowDays(): number {
-  return envInt("BACKFILL_SENATE_WINDOW_DAYS", 60, 14, 120);
-}
-
 const DEFAULT_STRUCTURED_LLM_SEC_FORMS = new Set(["10-Q", "10-K"]);
 
 function structuredLlmSecForms(): Set<string> {

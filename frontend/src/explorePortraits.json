@@ -1218,8 +1218,9 @@
     "source": "https://github.com/unitedstates/images"
   },
   "debbiewassermanschultz": {
-    "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/W000797.jpg",
-    "source": "https://github.com/unitedstates/images"
+    "src": "/investors/debbie-wasserman-schultz.webp",
+    "thumb": "/investors/thumbs/debbie-wasserman-schultz.webp",
+    "source": "local"
   },
   "wassermanschultz": {
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/W000797.jpg",
@@ -1430,8 +1431,9 @@
     "source": "https://github.com/unitedstates/images"
   },
   "scottpeters": {
-    "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/P000608.jpg",
-    "source": "https://github.com/unitedstates/images"
+    "src": "/investors/scott-peters.webp",
+    "thumb": "/investors/thumbs/scott-peters.webp",
+    "source": "local"
   },
   "loisfrankel": {
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/F000462.jpg",
@@ -2990,8 +2992,9 @@
     "source": "https://github.com/unitedstates/images"
   },
   "scottfranklin": {
-    "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/F000472.jpg",
-    "source": "https://github.com/unitedstates/images"
+    "src": "/investors/scott-franklin.webp",
+    "thumb": "/investors/thumbs/scott-franklin.webp",
+    "source": "local"
   },
   "cfranklin": {
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/F000472.jpg",
@@ -3216,8 +3219,9 @@
     "source": "https://github.com/unitedstates/images"
   },
   "dianaharshbarger": {
-    "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/H001086.jpg",
-    "source": "https://github.com/unitedstates/images"
+    "src": "/investors/diana-harshbarger.webp",
+    "thumb": "/investors/thumbs/diana-harshbarger.webp",
+    "source": "local"
   },
   "harshbarger": {
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/H001086.jpg",
@@ -4167,8 +4171,9 @@
     "source": "https://github.com/unitedstates/images"
   },
   "tonywied": {
-    "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/W000829.jpg",
-    "source": "https://github.com/unitedstates/images"
+    "src": "/investors/tony-wied.webp",
+    "thumb": "/investors/thumbs/tony-wied.webp",
+    "source": "local"
   },
   "wied": {
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/W000829.jpg",
@@ -4241,8 +4246,9 @@
     "source": "https://github.com/unitedstates/images"
   },
   "davemccormick": {
-    "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/M001243.jpg",
-    "source": "https://github.com/unitedstates/images"
+    "src": "/investors/dave-mccormick.webp",
+    "thumb": "/investors/thumbs/dave-mccormick.webp",
+    "source": "local"
   },
   "nicholasjbegichiii": {
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/B001323.jpg",
@@ -4696,8 +4702,9 @@
     "source": "https://github.com/unitedstates/images"
   },
   "sheribiggs": {
-    "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/B001325.jpg",
-    "source": "https://github.com/unitedstates/images"
+    "src": "/investors/sheri-biggs.webp",
+    "thumb": "/investors/thumbs/sheri-biggs.webp",
+    "source": "local"
   },
   "craigagoldman": {
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/G000601.jpg",
@@ -5010,8 +5017,9 @@
     "thumb": "/investors/thumbs/jamie-dimon.webp"
   },
   "jeffbezos": {
-    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/260202-D-PM193-2205_SECWAR_Arsenal_of_Freedom_Tour_-_Florida_%283x4_cropped_on_Bezos_and_rotated%29.jpg/330px-260202-D-PM193-2205_SECWAR_Arsenal_of_Freedom_Tour_-_Florida_%283x4_cropped_on_Bezos_and_rotated%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "https://en.wikipedia.org/wiki/Jeff_Bezos"
+    "src": "/investors/jeff-bezos.webp",
+    "thumb": "/investors/thumbs/jeff-bezos.webp",
+    "source": "local"
   },
   "bezosjeffreyp": {
     "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/260202-D-PM193-2205_SECWAR_Arsenal_of_Freedom_Tour_-_Florida_%283x4_cropped_on_Bezos_and_rotated%29.jpg/330px-260202-D-PM193-2205_SECWAR_Arsenal_of_Freedom_Tour_-_Florida_%283x4_cropped_on_Bezos_and_rotated%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -5987,5 +5995,95 @@
     "source": "local",
     "hero": "#2f5f8a",
     "position": "center 22%"
+  },
+  "donbeyer": {
+    "src": "/investors/don-beyer.webp",
+    "thumb": "/investors/thumbs/don-beyer.webp",
+    "source": "local"
+  },
+  "sundarpichai": {
+    "src": "/investors/sundar-pichai.webp",
+    "thumb": "/investors/thumbs/sundar-pichai.webp",
+    "source": "local"
+  },
+  "michaeldell": {
+    "src": "/investors/michael-dell.webp",
+    "thumb": "/investors/thumbs/michael-dell.webp",
+    "source": "local"
+  },
+  "michaelsaylor": {
+    "src": "/investors/michael-saylor.webp",
+    "thumb": "/investors/thumbs/michael-saylor.webp",
+    "source": "local"
+  },
+  "ryancohen": {
+    "src": "/investors/ryan-cohen.webp",
+    "thumb": "/investors/thumbs/ryan-cohen.webp",
+    "source": "local"
+  },
+  "brianarmstrong": {
+    "src": "/investors/brian-armstrong.webp",
+    "thumb": "/investors/thumbs/brian-armstrong.webp",
+    "source": "local"
+  },
+  "situationalawareness": {
+    "src": "/investors/situational-awareness.webp",
+    "thumb": "/investors/thumbs/situational-awareness.webp",
+    "source": "local"
+  },
+  "tcifund": {
+    "src": "/investors/tci-fund.webp",
+    "thumb": "/investors/thumbs/tci-fund.webp",
+    "source": "local"
+  },
+  "himalayacapital": {
+    "src": "/investors/himalaya-capital.webp",
+    "thumb": "/investors/thumbs/himalaya-capital.webp",
+    "source": "local"
+  },
+  "valueact": {
+    "src": "/investors/valueact.webp",
+    "thumb": "/investors/thumbs/valueact.webp",
+    "source": "local"
+  },
+  "trian": {
+    "src": "/investors/trian.webp",
+    "thumb": "/investors/thumbs/trian.webp",
+    "source": "local"
+  },
+  "starboardvalue": {
+    "src": "/investors/starboard-value.webp",
+    "thumb": "/investors/thumbs/starboard-value.webp",
+    "source": "local"
+  },
+  "pabraiinvestments": {
+    "src": "/investors/pabrai.webp",
+    "thumb": "/investors/thumbs/pabrai.webp",
+    "source": "local"
+  },
+  "akrecapital": {
+    "src": "/investors/akre-capital.webp",
+    "thumb": "/investors/thumbs/akre-capital.webp",
+    "source": "local"
+  },
+  "fundsmith": {
+    "src": "/investors/fundsmith.webp",
+    "thumb": "/investors/thumbs/fundsmith.webp",
+    "source": "local"
+  },
+  "hhinternational": {
+    "src": "/investors/hh-international.webp",
+    "thumb": "/investors/thumbs/hh-international.webp",
+    "source": "local"
+  },
+  "gatesfoundation": {
+    "src": "/investors/gates-foundation.webp",
+    "thumb": "/investors/thumbs/gates-foundation.webp",
+    "source": "local"
+  },
+  "nvidia": {
+    "src": "/investors/nvidia.webp",
+    "thumb": "/investors/thumbs/nvidia.webp",
+    "source": "local"
   }
 }

@@ -46,6 +46,13 @@ test("when Whop cannot be read the email says so instead of showing zero", () =>
   assert.ok(!html.includes("$0") && !html.includes("cid:"));
 });
 
+test("a filing source that stops is named, and nothing is said while all of them work", () => {
+  const input = { days: [day({ visited: 3 })], paymentsKnown: true, onTrial: 0, funnel, hasGraph: false };
+  const { html, text } = reportEmail({ ...input, stopped: [{ title: "Filings stopped arriving: Senate", since: new Date("2026-12-20T08:00:00Z") }] });
+  for (const body of [html, text]) assert.match(body, /Filings stopped arriving: Senate[\s\S]*Last worked on 20 Dec/);
+  assert.ok(!reportEmail(input).text.includes("stopped"));
+});
+
 test("money is written plainly", () => assert.deepEqual([usd(0), usd(1234), usd(35.5)], ["$0", "$1,234", "$35.50"]));
 
 test("the graph's scale is whole round numbers that reach the busiest day", () => {

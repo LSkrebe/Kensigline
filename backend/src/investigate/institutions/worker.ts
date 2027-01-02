@@ -1,3 +1,4 @@
+import { dailyCatchUp } from "../../explore/tracked-catchup.js";
 import { enqueueCurrentFilingFeed } from "../../core/sec.js";
 import { QUEUE_SOURCES } from "../../pipelines/registry.js";
 import { runSecDailyIndexBackfill } from "../../shared/sec-daily-backfill.js";
@@ -30,6 +31,7 @@ export function startInstitutionsWorker() {
         });
         console.log(`institutions_enqueue_${formType} enqueued=${r.enqueued}`);
       }
+      await dailyCatchUp("institutions");
     },
     enqueueBackfill: async () => {
       await runSecDailyIndexBackfill({

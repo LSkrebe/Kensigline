@@ -40,6 +40,19 @@ export const FUND_PEOPLE = {
   baupost: 'Seth Klarman',
   'viking-global': 'Andreas Halvorsen',
   'icahn-capital': 'Carl Icahn',
+  'situational-awareness': 'Leopold Aschenbrenner',
+  'tiger-global': 'Chase Coleman',
+  'third-point': 'Dan Loeb',
+  'lone-pine': 'Stephen Mandel’s firm',
+  'tci-fund': 'Chris Hohn',
+  'himalaya-capital': 'Li Lu',
+  valueact: 'Mason Morfit',
+  trian: 'Nelson Peltz',
+  'starboard-value': 'Jeff Smith',
+  pabrai: 'Mohnish Pabrai',
+  'akre-capital': 'Chuck Akre’s firm',
+  fundsmith: 'Terry Smith',
+  'hh-international': 'Duan Yongping',
 }
 
 /** `updated` is the day the answer was last rewritten. It goes in the sitemap, so never change it alone. */
@@ -90,6 +103,7 @@ export const ANSWERS = [
           'The date of each trade and a dollar range, never an exact amount.',
           'Bonds and funds as well as stocks. We list the stocks.',
           'Trades made up to 45 days earlier. Some reports have arrived later than that.',
+          'Many of the reports are scans. We leave out a line we cannot read instead of guessing, so check the official PDF when a trade matters to you.',
         ],
       },
       {
@@ -669,7 +683,7 @@ export const METHODOLOGY = [
       'Company insiders: Form 4, from the SEC’s EDGAR system.',
       'Funds: Form 13F, from EDGAR.',
       'House members: periodic transaction reports, from the House Clerk.',
-      'Senators: periodic transaction reports, from the Senate’s disclosure site.',
+      'Senators: periodic transaction reports from the Senate’s disclosure site, which we read through public copies. We use a report only when at least two independent copies match on every line, and we link to the original.',
       'The president: transaction reports published by the Office of Government Ethics.',
     ],
   },
@@ -707,6 +721,17 @@ export const METHODOLOGY = [
       'Some filings leave gaps. A Form 4 that does not say how many shares are left is read as a partial sale. A fund lists its holdings once a quarter, so a stock missing from the next list stops at that quarter’s end. Some older House reports in our records do not say whether a sale was partial, and we read those as full sales.',
       'The scoreboard also shows a second figure: what someone would have made by buying at the first close after the filing day and selling after the filing that showed a full sale. It leaves out records with no filing date. In both cases the S&P 500 is measured on the same days each stock was owned, so nobody is compared with a longer or shorter period than their own.',
       'Prices are adjusted for splits and leave out dividends. The figures describe the disclosed stocks, not anyone’s real account.',
+    ],
+  },
+  {
+    heading: 'Photos',
+    paragraphs: ['These photos come from Wikimedia Commons, cropped to fit. Most others are official portraits.'],
+    bullets: [
+      'Sundar Pichai: Lukasz Kobus, European Commission, CC BY 4.0.',
+      'Michael Dell: Village Global, CC BY 2.0.',
+      'Michael Saylor: ReasonTV, CC BY 3.0.',
+      'Ryan Cohen: Bill Jerome, CC BY-SA 4.0.',
+      'Brian Armstrong: TechCrunch, CC BY 2.0.',
     ],
   },
   {

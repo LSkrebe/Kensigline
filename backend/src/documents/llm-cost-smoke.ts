@@ -101,7 +101,7 @@ test("insider deterministic path is confident for Form 4 sale-only filings", () 
   ];
   const conf = assessInsiderParseConfidence({
     issuerTicker: "ACME",
-    owners: [{ name: "Jane Doe", role: "CEO" }],
+    owners: [{ name: "Jane Doe", role: "CEO", cik: null }],
     transactions: txns,
     formSourceKey: "Form 4",
     requirePOnly: true,
@@ -119,7 +119,7 @@ test("insider deterministic path is confident for Form 4 sale-only filings", () 
     formSourceKey: "Form 4",
     issuerName: "ACME Corp",
     issuerTicker: "ACME",
-    owner: { name: "Jane Doe", role: "CEO" },
+    owner: { name: "Jane Doe", role: "CEO", cik: null },
     transactions: txns,
     requirePOnly: true,
   });
@@ -142,7 +142,7 @@ test("insider deterministic path is confident for parsed Form 4 P purchases", ()
   ];
   const conf = assessInsiderParseConfidence({
     issuerTicker: "ACME",
-    owners: [{ name: "Jane Doe", role: "CEO" }],
+    owners: [{ name: "Jane Doe", role: "CEO", cik: null }],
     transactions: txns,
     formSourceKey: "Form 4",
     requirePOnly: true,
@@ -160,7 +160,7 @@ test("insider deterministic path is confident for parsed Form 4 P purchases", ()
     formSourceKey: "Form 4",
     issuerName: "ACME Corp",
     issuerTicker: "ACME",
-    owner: { name: "Jane Doe", role: "CEO" },
+    owner: { name: "Jane Doe", role: "CEO", cik: null },
     transactions: txns,
     requirePOnly: true,
   });
@@ -171,7 +171,7 @@ test("insider deterministic path is confident for parsed Form 4 P purchases", ()
 test("insider AI fallback remains for low-confidence filings", () => {
   const conf = assessInsiderParseConfidence({
     issuerTicker: null,
-    owners: [{ name: "Jane Doe", role: "CEO" }],
+    owners: [{ name: "Jane Doe", role: "CEO", cik: null }],
     transactions: [{ transaction_code: "P", transaction_date: null, shares: null, price: null, amount_usd: null, security_title: null, acquired_disposed: null, is_derivative: false }],
     formSourceKey: "Form 4",
     requirePOnly: true,

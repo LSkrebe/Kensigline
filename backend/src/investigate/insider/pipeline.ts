@@ -23,9 +23,9 @@ import {
   type InsiderClusterOut,
 } from "./narrative.js";
 import { isOlderThanRetentionWindow } from "../../shared/ingest-policy.js";
-import { shouldIngestFiler } from "../../explore/watchlist-catalog.js";
+import { trackedByCik } from "../../explore/watchlist-catalog.js";
 import {
-  ensureFiler,
+  ensureTrackedFiler,
   ensureIssuer,
   insertFiling,
   replaceInsiderTransactions,
@@ -117,9 +117,11 @@ export async function parseNextInsiderQueueItem(): Promise<ParseNextResult> {
 
     const allTxns = extractAllFormTransactions(xml);
     const owners = extractFormReportingOwners(xml);
-    const primaryOwner = owners[0] ?? extractFormReportingOwner(xml);
+    // Several owners can sign one filing, and the person we track is not always the first.
+    const primaryOwner = owners.find((o) => trackedByCik(o.cik)) ?? owners[0] ?? extractFormReportingOwner(xml);
+    const entry = trackedByCik(primaryOwner.cik);
 
-    if (!shouldIngestFiler(primaryOwner?.name)) {
+    if (!entry) {
       await markQueueDead(queueId, "skipped_outside_tracked_universe");
       logParseOutcome({
         source_type: next.source_type,
@@ -131,6 +133,9 @@ export async function parseNextInsiderQueueItem(): Promise<ParseNextResult> {
       });
       return { processed: false, reason: "skipped", queue_id: queueId, skip_reason: "outside_tracked_universe" };
     }
+
+    // Without it the filing would be stored as if it had been filed today.
+    if (!formatIso(filedAt)) throw new Error("form4_missing_filing_date");
 
     let worksheetRows = buildWorksheetRowsFromTransactions(allTxns, primaryOwner);
 
@@ -250,10 +255,10 @@ export async function parseNextInsiderQueueItem(): Promise<ParseNextResult> {
 
     const txnRows = [];
     for (const [ordinal, r] of out.cluster.worksheet_rows.entries()) {
-      const name = String(r.insider_name ?? r.key ?? "Insider").trim();
-      const filer = await ensureFiler({
+      const filer = await ensureTrackedFiler({
         filerType: "insider",
-        displayName: name,
+        entry,
+        rawName: String(r.insider_name ?? primaryOwner.name ?? entry.name),
         detail: r.role ? String(r.role) : null,
       });
       if (!r.ts) continue;

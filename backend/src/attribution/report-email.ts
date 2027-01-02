@@ -116,12 +116,12 @@ const funnelTable = (weeks: FunnelWeek[]) => ({
   rows: weeks.map((w) => [shortDay(w.week), ...[w.visitors, w.emails, w.checkouts, w.trials, w.paid, w.failed, w.canceled].map(String)]),
 });
 
-export function reportEmail(input: { days: DayRow[]; paymentsKnown: boolean; onTrial: number; funnel: Funnel | null; hasGraph: boolean }): {
+export function reportEmail(input: { days: DayRow[]; paymentsKnown: boolean; onTrial: number; funnel: Funnel | null; hasGraph: boolean; stopped?: { title: string; since: Date }[] }): {
   subject: string;
   html: string;
   text: string;
 } {
-  const { days, paymentsKnown, onTrial, funnel, hasGraph } = input;
+  const { days, paymentsKnown, onTrial, funnel, hasGraph, stopped = [] } = input;
   const last = days.at(-1)!;
   const before = days.at(-2);
   const sum = days.reduce((t, d) => ({ visited: t.visited + d.visited, paid: t.paid + d.paid, netUsd: t.netUsd + d.netUsd }), { visited: 0, paid: 0, netUsd: 0 });
@@ -133,6 +133,7 @@ export function reportEmail(input: { days: DayRow[]; paymentsKnown: boolean; onT
     { title: `Visited: ${last.visited.toLocaleString("en-US")}`, ...(before ? { detail: `${before.visited.toLocaleString("en-US")} the day before` } : {}) },
     { title: `Paid: ${paid(last.paid)}`, detail: paymentsKnown ? `${money(last.netUsd)} for you` : "Whop did not answer this morning, so payments and money are missing from this email." },
     ...(onTrial > 0 ? [{ title: `On a free trial now: ${onTrial}`, detail: "They pay when it ends, unless they cancel." }] : []),
+    ...stopped.map((s) => ({ title: s.title, detail: `Last worked on ${shortDay(s.since.toISOString().slice(0, 10))}. It needs a look.` })),
   ];
   const week = funnel ? funnelItems(funnel) : [{ title: "The weekly numbers could not be read this morning." }];
   const month: EmailItem[] = [{ title: `${sum.visited.toLocaleString("en-US")} visited, ${paid(sum.paid)} paid`, detail: `${money(sum.netUsd)} for you` }];

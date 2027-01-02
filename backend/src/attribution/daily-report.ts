@@ -3,6 +3,7 @@ import { sendResendEmail } from "../alerts/resend.js";
 import { getWhop, whopCompanyId, whopConfigured } from "../billing/config.js";
 import { db } from "../core/db.js";
 import { ownerFunnel } from "../lifecycle/weekly-funnel.js";
+import { stoppedSources } from "../shared/source-health.js";
 import { buildDays, GRAPH_ID, reportEmail, toPayment, type Payment, type WhopPaymentLike } from "./report-email.js";
 import { reportGraph } from "./report-graph.js";
 import { claimAttributionReportSend, dailyVisitors, markAttributionReportSent, releaseAttributionReportClaim } from "./store.js";
@@ -63,7 +64,7 @@ export async function runAttributionDailyReport(opts?: {
   if (!(await claimAttributionReportSend(dayKey, Boolean(opts?.force)))) return { ok: false, reason: "already_sent" };
 
   try {
-    const [visited, payments, trials, funnel] = await Promise.all([
+    const [visited, payments, trials, funnel, stopped] = await Promise.all([
       dailyVisitors(start, end, timeZone),
       paymentsSince(start),
       db.queryApi<{ n: number }>(`SELECT count(*)::int AS n FROM billing_accounts WHERE status = 'trialing'`, [], 8_000),
@@ -71,6 +72,10 @@ export async function runAttributionDailyReport(opts?: {
       ownerFunnel(end, timeZone).catch((err) => {
         console.error("[attribution-report] weekly numbers could not be read", err instanceof Error ? err.message : err);
         return null;
+      }),
+      stoppedSources(opts?.now).catch((err) => {
+        console.error("[attribution-report] filing sources could not be checked", err instanceof Error ? err.message : err);
+        return [];
       }),
     ]);
     const days = buildDays(labels, visited, payments ?? [], timeZone);
@@ -80,7 +85,7 @@ export async function runAttributionDailyReport(opts?: {
       console.error("[attribution-report] graph could not be drawn", err);
       return null;
     });
-    const email = reportEmail({ days, paymentsKnown, onTrial: trials[0]?.n ?? 0, funnel, hasGraph: graph !== null });
+    const email = reportEmail({ days, paymentsKnown, onTrial: trials[0]?.n ?? 0, funnel, stopped, hasGraph: graph !== null });
     const attachments = graph ? [{ filename: "graph.png", content: graph.toString("base64"), content_id: GRAPH_ID }] : [];
     const sent = await sendResendEmail({ sender: "report", to, ...email, attachments });
     if (!sent.ok) {

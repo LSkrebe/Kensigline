@@ -36,8 +36,8 @@ function mapTxnType(label: string | null): string | null {
     .toLowerCase()
     .replace(/\s+/g, " ");
   if (!t) return null;
-  if (t === "p" || t.includes("purchase") || t.includes("buy")) return "P";
-  if (t === "s" || t.includes("sale") || t.includes("sell")) return "S";
+  if (t === "p" || /purchas[eo]/.test(t) || t.includes("buy")) return "P";
+  if (t === "s" || t === "salo" || t.includes("sale") || t.includes("sell")) return "S";
   if (t === "e" || t.includes("exchange")) return "E";
   return null;
 }
@@ -98,16 +98,19 @@ function parseFilerFromText(text: string): { name: string | null; office: string
 function parseFiledAt(text: string, pdfUrl: string): string | null {
   const signed = text.match(/electronically signed on\s+(\d{1,2}\/\d{1,2}\/\d{4})/i);
   if (signed?.[1]) return parseUsDateToIso(signed[1]);
+  return receivedOn(text) ?? dateInFileName(pdfUrl);
+}
+
+function receivedOn(text: string): string | null {
 
   const ogeRecv = text.match(/OGE\s+Received:\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
-  if (ogeRecv?.[1]) return parseUsDateToIso(ogeRecv[1]);
+  return ogeRecv?.[1] ? parseUsDateToIso(ogeRecv[1]) : null;
+}
 
-  // Filename often embeds MM.DD.YYYY before 278T
-  const fromUrl = decodeURIComponent(pdfUrl).match(/(\d{2})\.(\d{2})\.(\d{4}).*278T/i);
-  if (fromUrl) {
-    return parseUsDateToIso(`${fromUrl[1]}/${fromUrl[2]}/${fromUrl[3]}`);
-  }
-  return null;
+/** File names carry the date of the report, as in "Donald J. Trump 9.3.25 278-T.pdf". */
+function dateInFileName(pdfUrl: string): string | null {
+  const m = decodeURIComponent(pdfUrl).match(/(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})[ -]+278-?T/i);
+  return m ? parseUsDateToIso(`${m[1]}/${m[2]}/${m[3]!.length === 2 ? `20${m[3]}` : m[3]}`) : null;
 }
 
 function filingIdFromUrl(pdfUrl: string): string | null {
@@ -147,7 +150,7 @@ function normalizePdfText(pdfText: string): string {
 export function parseOge278tPdfText(pdfText: string, pdfUrl: string): ParsedOge278t {
   const text = normalizePdfText(pdfText);
   const { name: filerName, office } = parseFilerFromText(text);
-  const filed_at = parseFiledAt(text, pdfUrl);
+  let filed_at = parseFiledAt(text, pdfUrl);
   const filing_id = filingIdFromUrl(pdfUrl);
   const transactions: Oge278tTransaction[] = [];
 
@@ -161,9 +164,10 @@ export function parseOge278tPdfText(pdfText: string, pdfUrl: string): ParsedOge2
 
   // Electronic table rows (Integrity.gov):
   // 1   Corning, Inc. (GLW)   Purchase   05/13/2026   No   $50,001 - $100,000
+  // Scans turn a final "e" into "o", and the table's lines into stray marks between the columns.
   // Word boundaries on type labels — /Purchase/i would otherwise hit "purchases" in boilerplate.
   const rowRe =
-    /\b(\d{1,5})\s+([^\n\f]{3,200}?)\s+[\[\]_:]*\b(Purchase|Sale|Exchange)\b\s+(\d{1,2}\/\d{1,2}\/\d{4})\s+\b(Yes|No)\b\s*(\$[\d,]+(?:\.\d{2})?\s*-\s*\$[\d,]+(?:\.\d{2})?)/gi;
+    /\b(\d{1,5})[ "'.]+([^\n\f]{3,200}?)\s+[\[\]_:]*\b(Purchas[eo]|Sal[eo]|Exchange)\b[ _:;.—–-]+(\d{1,2}\/\d{1,2}\/\d{4})\s+\b(Yes|No)\b[ }\])/]*(\$[\d,]+(?:\.\d{2})?\s*-\s*\$[\d,]+(?:\.\d{2})?)/gi;
 
   for (const m of tableText.matchAll(rowRe)) {
     const asset_name = String(m[2] ?? "")
@@ -206,6 +210,14 @@ export function parseOge278tPdfText(pdfText: string, pdfUrl: string): ParsedOge2
       description:
         transaction_type === "P" ? "Purchase" : transaction_type === "S" ? "Sale" : "Exchange",
     });
+  }
+
+  // A report cannot be older than the trades in it, so such a date was misread.
+  const newestTrade = transactions.map((t) => t.transaction_date!).sort().at(-1);
+  if (filed_at && newestTrade && filed_at < newestTrade) {
+    const named = dateInFileName(pdfUrl);
+    filed_at = named && named >= newestTrade ? named : null;
+    for (const t of transactions) t.notification_date = filed_at;
   }
 
   const confident_rows = transactions.filter((t) => t.ticker && t.transaction_type && t.amount_range).length;

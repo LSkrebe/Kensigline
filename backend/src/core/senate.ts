@@ -1,15 +1,11 @@
-import { setTimeout as sleep } from "node:timers/promises";
-
-const SENATE_HOME = "https://efdsearch.senate.gov/search/home/";
-const SENATE_DATA = "https://efdsearch.senate.gov/search/report/data/";
-const UA = "kensigline/0.1 (+politicians-ptr)";
-
-export type SenatePtrListing = {
-  ptr_id: string;
-  view_url: string;
-  name: string | null;
-  submitted_at: string | null;
-};
+/**
+ * Senate stock reports (STOCK Act).
+ *
+ * The Senate's own site (efdsearch.senate.gov) refuses servers like ours, so we do not ask it. Several people collect the
+ * same public reports and publish them as open data. We read three of those copies and use a report only when at least two
+ * of them say exactly the same thing, so a mistake or a bad edit in one copy never reaches the site.
+ * Every report keeps the link to the original on the Senate's site.
+ */
 
 export type SenatePtrTransaction = {
   owner: string | null;
@@ -23,316 +19,166 @@ export type SenatePtrTransaction = {
   description: string | null;
 };
 
-export type ParsedSenatePtr = {
-  filer: { name: string | null; office: string | null; state_district: string | null };
-  filing_id: string | null;
-  filed_at: string | null;
-  transactions: SenatePtrTransaction[];
-  context_sentences: string[];
+export type SenateReport = { id: string; url: string; name: string; filedAt: string; transactions: SenatePtrTransaction[] };
+export type SenateCopy = { updatedAt: Date | null; reports: Map<string, SenateReport> };
+
+const GITHUB = "https://raw.githubusercontent.com";
+const NEEDED = 2;
+const STALE_MS = 3 * 86_400_000;
+
+/** Accepts 2026-12-30 and 12/30/2026, and nothing that is not a real day. */
+function isoDay(raw: unknown): string | null {
+  const s = String(raw ?? "").trim();
+  const us = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const day = us ? `${us[3]}-${us[1]!.padStart(2, "0")}-${us[2]!.padStart(2, "0")}` : s;
+  const time = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(`${day}T00:00:00Z`) : NaN;
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === day ? day : null;
+}
+
+const text = (raw: unknown) => {
+  const s = String(raw ?? "").replace(/\s+/g, " ").trim();
+  return s && s !== "--" ? s : null;
 };
 
-export type SenateSession = {
-  token: string;
-  cookies: string;
-};
+const SIDES: [RegExp, string][] = [
+  [/purchase/i, "P"],
+  [/sale/i, "S"],
+  [/exchange/i, "E"],
+];
 
-function mergeCookies(existing: string, res: Response): string {
-  const jar = new Map<string, string>();
-  for (const part of String(existing ?? "")
-    .split(";")
-    .map((s) => s.trim())
-    .filter(Boolean)) {
-    const eq = part.indexOf("=");
-    if (eq > 0) jar.set(part.slice(0, eq).trim(), part.slice(eq + 1));
-  }
-  for (const raw of res.headers.getSetCookie?.() ?? []) {
-    const kv = raw.split(";")[0] ?? "";
-    const eq = kv.indexOf("=");
-    if (eq > 0) jar.set(kv.slice(0, eq).trim(), kv.slice(eq + 1));
-  }
-  return Array.from(jar.entries())
-    .map(([k, v]) => `${k}=${v}`)
-    .join("; ");
-}
+type RawLine = { date: unknown; owner: unknown; ticker: unknown; asset: unknown; kind: unknown; label: unknown; range: string | null };
 
-function stripHtml(s: string) {
-  return String(s ?? "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function parseUsDateToIso(s: string | null): string | null {
-  const raw = String(s ?? "").trim();
-  const m = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if (!m) return null;
-  const mm = m[1]!.padStart(2, "0");
-  const dd = m[2]!.padStart(2, "0");
-  const yyyy = m[3]!;
-  const iso = `${yyyy}-${mm}-${dd}`;
-  return Number.isFinite(Date.parse(iso)) && new Date(iso).toISOString().slice(0,10)===iso ? iso : null;
-}
-
-function parseFiledAtFromHtml(html: string): string | null {
-  const m = html.match(/Filed\s+(\d{1,2}\/\d{1,2}\/\d{4})/i);
-  return m ? parseUsDateToIso(m[1]!) : null;
-}
-
-function parseFilerNameFromHtml(html: string): string | null {
-  const h2 = html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i)?.[1];
-  if (h2) {
-    const name = stripHtml(h2).replace(/\s*\([^)]*\)\s*$/, "").trim();
-    if (name) return name;
-  }
-  const paren = html.match(/\(([^)]+,\s*[^)]+)\)/)?.[1];
-  if (paren) return stripHtml(paren);
-  return null;
-}
-
-function mapSenateTxnType(label: string | null): string | null {
-  const t = String(label ?? "").trim().toLowerCase();
-  if (!t) return null;
-  if (t.includes("purchase")) return "P";
-  if (t.includes("sale")) return "S";
-  if (t.includes("exchange")) return "E";
-  return null;
-}
-
-function parseTickerFromCell(cell: string): string | null {
-  const yahoo = cell.match(/finance\.yahoo\.com\/quote\/([A-Za-z0-9.\-^]+)/i)?.[1];
-  if (yahoo) return String(yahoo).trim().toUpperCase();
-  const plain = stripHtml(cell);
-  if (/^[A-Z]{1,6}(?:[.-][A-Z])?$/.test(plain)) return plain;
-  return null;
-}
-
-/** Parse Senate eFD PTR HTML view pages into normalized transactions. */
-export function parseSenatePtrHtml(html: string, viewUrl: string): ParsedSenatePtr {
-  const filing_id = viewUrl.match(/\/ptr\/([0-9a-f-]{36})\/?/i)?.[1] ?? null;
-  const filerName = parseFilerNameFromHtml(html);
-  const filed_at = parseFiledAtFromHtml(html);
-  const transactions: SenatePtrTransaction[] = [];
-
-  for (const rowMatch of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
-    const row = rowMatch[1] ?? "";
-    if (!/<td/i.test(row)) continue;
-    const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) => m[1] ?? "");
-    if (cells.length < 8) continue;
-
-    const transaction_date = parseUsDateToIso(stripHtml(cells[1] ?? ""));
-    const owner = stripHtml(cells[2] ?? "") || null;
-    const ticker = parseTickerFromCell(cells[3] ?? "");
-    const asset_name = stripHtml(cells[4] ?? "") || null;
-    const rawType=stripHtml(cells[5]??'');
-    const asset_type=/^(stock|ST)$/i.test(rawType)?'ST':/^(stock option|option|OP)$/i.test(rawType)?'OP':rawType||null;
-    const txnLabel = stripHtml(cells[6] ?? "") || null;
-    const amount_range = stripHtml(cells[7] ?? "") || null;
-    const transaction_type = mapSenateTxnType(txnLabel);
-
-    if (!transaction_type || !transaction_date || !asset_name) continue;
-
-    transactions.push({
-      owner,
-      asset_name,
-      ticker,
-      asset_type,
-      transaction_type,
-      transaction_date,
-      notification_date: filed_at,
-      amount_range,
-      description: txnLabel,
-    });
-  }
-
-  const purchases = transactions.filter((t) => t.transaction_type === "P" && t.ticker);
-  const tickers = [...new Set(purchases.map((t) => t.ticker).filter(Boolean))];
-  const context_sentences =
-    purchases.length && filerName
-      ? [
-          `${filerName} filed a Senate periodic transaction report with ${purchases.length} stock purchase row${purchases.length === 1 ? "" : "s"}.`,
-          tickers.length
-            ? `Disclosed tickers include ${tickers.slice(0, 6).join(", ")}${tickers.length > 6 ? ", and others" : ""}.`
-            : "The filing lists purchase activity in reportable securities.",
-          filed_at
-            ? `The report was filed on ${filed_at} via the Senate eFD system.`
-            : "The report was filed via the Senate electronic financial disclosure system.",
-        ]
-      : [];
-
+function toTransaction(line: RawLine, filedAt: string): SenatePtrTransaction {
+  const label = text(line.label);
+  const kind = text(line.kind);
+  const ticker = text(line.ticker)?.toUpperCase() ?? null;
   return {
-    filer: {
-      name: filerName,
-      office: "Senator",
-      state_district: null,
-    },
-    filing_id,
-    filed_at,
-    transactions,
-    context_sentences,
+    owner: text(line.owner),
+    asset_name: text(line.asset),
+    ticker: ticker && /^[A-Z]{1,6}(?:[.-][A-Z]{1,2})?$/.test(ticker) ? ticker : null,
+    // Only listed stock and its options count. "Non-Public Stock" must not become one.
+    asset_type: kind && /^stock$/i.test(kind) ? "ST" : kind && /^(stock )?option$/i.test(kind) ? "OP" : kind,
+    transaction_type: SIDES.find(([re]) => re.test(label ?? ""))?.[1] ?? null,
+    transaction_date: isoDay(line.date),
+    notification_date: filedAt,
+    amount_range: line.range,
+    description: label,
   };
 }
 
-export async function openSenateSession(): Promise<SenateSession> {
-  const r1 = await fetch(SENATE_HOME, {
-    headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml" },
-  });
-  const html = await r1.text();
-  const token =
-    html.match(/name="csrfmiddlewaretoken"[^>]*value="([^"]+)"/i)?.[1] ??
-    html.match(/csrfmiddlewaretoken['"]\s*value=['"]([^'"]+)/i)?.[1] ??
-    "";
-  if (!token) throw new Error("senate_ptr_missing_csrf_token");
-
-  let cookies = mergeCookies("", r1);
-  const r2 = await fetch(SENATE_HOME, {
-    method: "POST",
-    headers: {
-      "user-agent": UA,
-      "content-type": "application/x-www-form-urlencoded",
-      cookie: cookies,
-      referer: SENATE_HOME,
-      origin: "https://efdsearch.senate.gov",
-    },
-    body: new URLSearchParams({
-      csrfmiddlewaretoken: token,
-      prohibition_agreement: "1",
-    }).toString(),
-    redirect: "manual",
-  });
-  cookies = mergeCookies(cookies, r2);
-  if (!cookies.includes("sessionid=")) throw new Error("senate_ptr_missing_sessionid");
-  return { token, cookies };
-}
-
-function senateSearchBody(opts: { start: number; length: number; startDate: Date; endDate: Date }) {
-  const fmt = (d: Date, end = false) => {
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    const yyyy = d.getFullYear();
-    return `${mm}/${dd}/${yyyy} ${end ? "23:59:59" : "00:00:00"}`;
+function toReport(url: unknown, name: string, filed: unknown, lines: RawLine[]): SenateReport | null {
+  const id = String(url ?? "").match(/\/ptr\/([0-9a-f-]{36})/i)?.[1]?.toLowerCase();
+  const filedAt = isoDay(filed);
+  if (!id || !filedAt || !name.trim()) return null;
+  return {
+    id,
+    url: `https://efdsearch.senate.gov/search/view/ptr/${id}/`,
+    name: name.replace(/\s+/g, " ").trim(),
+    filedAt,
+    transactions: lines.map((l) => toTransaction(l, filedAt)),
   };
-  const body = new URLSearchParams({
-    draw: "1",
-    start: String(opts.start),
-    length: String(opts.length),
-    "search[value]": "",
-    "search[regex]": "false",
-    report_types: "[11]",
-    filer_types: "[1]",
-    submitted_start_date: fmt(opts.startDate, false),
-    submitted_end_date: fmt(opts.endDate, true),
-    candidate_state: "",
-    senator_state: "",
-    office_id: "",
-    first_name: "",
-    last_name: "",
-  });
-  for (let i = 0; i < 5; i++) {
-    body.set(`columns[${i}][data]`, String(i));
-    body.set(`columns[${i}][name]`, "");
-    body.set(`columns[${i}][searchable]`, "true");
-    body.set(`columns[${i}][orderable]`, "true");
-    body.set(`columns[${i}][search][value]`, "");
-    body.set(`columns[${i}][search][regex]`, "false");
-  }
-  body.set("order[0][column]", "4");
-  body.set("order[0][dir]", "desc");
-  return body;
 }
 
-export async function listSenatePtrReports(opts: {
-  max?: number;
-  lookbackDays?: number;
-  endDate?: Date;
-  session?: SenateSession;
-}): Promise<SenatePtrListing[]> {
-  const max = Math.max(1, Math.min(2000, Number(opts.max ?? 400)));
-  const lookbackDays = Math.max(30, Math.min(730, Number(opts.lookbackDays ?? 365)));
-  const session = opts.session ?? (await openSenateSession());
+const list = (v: any): any[] => (Array.isArray(v) ? v : []);
+const byId = (reports: (SenateReport | null)[]) => new Map(reports.filter((r) => r != null).map((r) => [r.id, r]));
+const dateOf = (raw: unknown) => {
+  const d = new Date(String(raw ?? ""));
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+const dollars = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-  const endDate = opts.endDate ? new Date(opts.endDate) : new Date();
-  endDate.setUTCHours(23, 59, 59, 999);
-  const startDate = new Date(endDate);
-  startDate.setUTCDate(startDate.getUTCDate() - lookbackDays);
-  startDate.setUTCHours(0, 0, 0, 0);
+/** One object per report, with the amounts as printed. */
+export const readKasper = (filings: any, status: any): SenateCopy => ({
+  updatedAt: dateOf(status?.last_success),
+  reports: byId(
+    list(filings?.filings ?? filings).map((f) =>
+      toReport(f.url, `${f.first ?? ""} ${f.last ?? ""}`, f.filed, list(f.transactions).map((t) => ({ date: t.date, owner: t.owner, ticker: t.ticker, asset: t.asset, kind: t.asset_type, label: t.type, range: text(t.amount) }))),
+    ),
+  ),
+});
 
-  const out: SenatePtrListing[] = [];
-  const seen = new Set<string>();
-  let start = 0;
-  const pageSize = 100;
+/** One object per report, with the amounts as numbers. */
+export const readMatr = (data: any): SenateCopy => ({
+  updatedAt: dateOf(data?.updated),
+  reports: byId(
+    list(data?.reports).map((f) =>
+      toReport(f.url, String(f.name ?? ""), f.filed, list(f.trades).map((t) => ({ date: t.date, owner: t.owner, ticker: t.ticker, asset: t.asset, kind: t.asset_type, label: t.type, range: t.lo == null ? null : t.hi == null ? `Over ${dollars(t.lo)}` : `${dollars(t.lo)} - ${dollars(t.hi)}` }))),
+    ),
+  ),
+});
 
-  while (out.length < max) {
-    const body = senateSearchBody({ start, length: pageSize, startDate, endDate });
-    const r = await fetch(SENATE_DATA, {
-      method: "POST",
-      headers: {
-        "user-agent": UA,
-        "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
-        cookie: session.cookies,
-        referer: SENATE_HOME,
-        "x-requested-with": "XMLHttpRequest",
-        "x-csrftoken": session.token,
-      },
-      body: body.toString(),
-    });
-    if (!r.ok) throw new Error(`senate_ptr_search_failed_${r.status}`);
-    const json = (await r.json()) as { data?: unknown[] };
-    const rows = Array.isArray(json.data) ? json.data : [];
-    if (!rows.length) break;
+/** One row per trade. The name is written "Blumenthal, Richard". */
+export function readCapitolWatch(rows: any, metadata: any): SenateCopy {
+  const groups = new Map<string, any[]>();
+  for (const row of list(rows)) groups.set(row.ptr_link, [...(groups.get(row.ptr_link) ?? []), row]);
+  return {
+    updatedAt: dateOf(metadata?.updated_utc),
+    reports: byId(
+      [...groups].map(([url, lines]) =>
+        toReport(url, String(lines[0].senator ?? "").split(",").reverse().join(" "), lines[0].disclosure_date, lines.map((t) => ({ date: t.transaction_date, owner: t.owner, ticker: t.ticker, asset: t.asset_description, kind: t.asset_type, label: t.type, range: text(t.amount) }))),
+      ),
+    ),
+  };
+}
 
-    for (const raw of rows) {
-      if (!Array.isArray(raw)) continue;
-      const href = String(raw[3] ?? "").match(/href="([^"]+)"/i)?.[1];
-      if (!href) continue;
-      const view_url = href.startsWith("http") ? href : `https://efdsearch.senate.gov${href}`;
-      const ptr_id = view_url.match(/\/ptr\/([0-9a-f-]{36})\/?/i)?.[1] ?? view_url;
-      if (seen.has(ptr_id)) continue;
-      seen.add(ptr_id);
-      out.push({
-        ptr_id,
-        view_url,
-        name: stripHtml(String(raw[2] ?? "")) || null,
-        submitted_at: parseUsDateToIso(stripHtml(String(raw[4] ?? ""))),
-      });
-      if (out.length >= max) break;
+/** What a report says, in a form that two copies can be compared by. */
+function fingerprint(report: SenateReport): string {
+  const low = (range: string | null) => range?.match(/[\d,]+/)?.[0].replace(/,/g, "") ?? "";
+  return [
+    report.filedAt,
+    ...report.transactions
+      .map((t) => [t.transaction_date, t.transaction_type, t.ticker, t.asset_type, low(t.amount_range), t.owner].join("|"))
+      .sort(),
+  ].join("\n");
+}
+
+/** The reports that at least two copies agree on. Scanned paper reports have no lines and are left out. */
+export function agreedReports(copies: SenateCopy[]): { reports: SenateReport[]; disputed: string[] } {
+  const reports: SenateReport[] = [];
+  const disputed: string[] = [];
+  for (const id of new Set(copies.flatMap((c) => [...c.reports.keys()]))) {
+    const versions = new Map<string, SenateReport[]>();
+    for (const report of copies.flatMap((c) => c.reports.get(id) ?? [])) {
+      if (!report.transactions.length) continue;
+      const key = fingerprint(report);
+      versions.set(key, [...(versions.get(key) ?? []), report]);
     }
-
-    if (rows.length < pageSize) break;
-    start += pageSize;
+    const agreed = [...versions.values()].find((v) => v.length >= NEEDED);
+    if (agreed) reports.push(agreed[0]!);
+    else if (versions.size > 1) disputed.push(id);
   }
-
-  return out;
+  return { reports, disputed };
 }
 
-export async function listSenatePtrReportsWithRetry(opts: {
-  max?: number;
-  lookbackDays?: number;
-  endDate?: Date;
-  session?: SenateSession;
-}): Promise<SenatePtrListing[]> {
-  const tries = 3;
-  for (let i = 0; i < tries; i++) {
-    try {
-      return await listSenatePtrReports(opts);
-    } catch (e) {
-      if (i === tries - 1) throw e;
-      await sleep(750 * (i + 1));
-    }
-  }
-  return [];
+async function getJson(path: string): Promise<any> {
+  const r = await fetch(`${GITHUB}/${path}`, { headers: { "user-agent": "filings-reader/1.0" }, signal: AbortSignal.timeout(30_000) });
+  if (!r.ok) throw new Error(`senate_copy_failed_${r.status} ${path}`);
+  return r.json();
 }
 
-export async function fetchSenatePtrHtml(viewUrl: string, session: SenateSession): Promise<string> {
-  const r = await fetch(viewUrl, {
-    headers: {
-      "user-agent": UA,
-      cookie: session.cookies,
-      referer: SENATE_HOME,
-      accept: "text/html,application/xhtml+xml",
-    },
-  });
-  if (!r.ok) throw new Error(`senate_ptr_view_failed_${r.status}`);
-  const html = await r.text();
-  if (html.includes("prohibition_agreement")) throw new Error("senate_ptr_agreement_required");
-  return html;
+const COPIES: (() => Promise<SenateCopy>)[] = [
+  async () => readKasper(...((await Promise.all(["KasperSK-DK/senate-ptr-data/main/data/filings.json", "KasperSK-DK/senate-ptr-data/main/data/status.json"].map(getJson))) as [any, any])),
+  async () => readCapitolWatch(...((await Promise.all(["IcarusxFell/capitol-watch-data/main/data/senate_transactions.json", "IcarusxFell/capitol-watch-data/main/data/metadata.json"].map(getJson))) as [any, any])),
+  async () => readMatr(await getJson("matr-co/senate-ptr/main/senate_ptrs.json")),
+];
+
+export type SenateReports = { reports: SenateReport[]; disputed: string[]; copiesRead: number; upToDate: boolean };
+let cached: { at: number; result: Promise<SenateReports> } | null = null;
+
+/** Read at most once an hour. `upToDate` is false when fewer than two copies were refreshed in the last three days. */
+export function loadSenateReports(now = Date.now()): Promise<SenateReports> {
+  if (cached && now - cached.at < 3_600_000) return cached.result;
+  const result = (async () => {
+    const read = await Promise.allSettled(COPIES.map((load) => load()));
+    for (const r of read) if (r.status === "rejected") console.warn("[senate] copy not read", r.reason instanceof Error ? r.reason.message : r.reason);
+    // A copy that changed its layout reads as empty. That is a failure, not "no reports".
+    const copies = read.flatMap((r) => (r.status === "fulfilled" && r.value.reports.size ? [r.value] : []));
+    if (copies.length < NEEDED) throw new Error("senate_too_few_copies");
+    const { reports, disputed } = agreedReports(copies);
+    const fresh = copies.filter((c) => c.updatedAt && now - c.updatedAt.getTime() < STALE_MS).length;
+    return { reports, disputed, copiesRead: copies.length, upToDate: fresh >= NEEDED };
+  })();
+  cached = { at: now, result };
+  result.catch(() => (cached = null));
+  return result;
 }

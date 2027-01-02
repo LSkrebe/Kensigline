@@ -13,3 +13,19 @@ test('ambiguous company names and bonds never become guessed stocks',()=>{
  const rows=[{ticker:null,asset_name:'Alphabet Inc',asset_type:null},{ticker:null,asset_name:'Apple Inc bond due 2030',asset_type:null}];
  assert.ok(resolveStockNames(rows,new Map([['GOOG','Alphabet Inc'],['GOOGL','Alphabet Inc'],['AAPL','Apple Inc']])).every(r=>r.ticker===null));
 });
+test('a scanned page with stray marks, a misread "sale" and broker spellings is read in full',()=>{
+ const page=header+['529 LUMEN TECHNOLOGIES INC sale 7/29/2026 no|$15,001 - $50,000','532 FORTREA HLDGS INC sale : 7/29/2026 no| $15,001 - $50,000','538 BRADY CORP CLASS A sale 7/29/2026 no} $15,001 - $50,000','539 CENTERSPACE REIT sale 7/29/2026 no] $15,001 - $50,000','546 "|ACADEMY SPORTS & OUTDOOR sale 7/29/2026 no|$15,001 - $50,000','554 CENTRUS ENERGY CORP CLASS A salo 7/29/2026 no|$15,001 - $50,000','548 BANKUNITED INC sale 712912026 no| $15,001 - $50,000'].join('\n');
+ const p=parseOge278tPdfText(page,'https://x/$FILE/Donald-J-Trump-09.8.2026-278T.pdf');
+ assert.equal(p.filed_at,'2026-09-08');assert.equal(p.transactions.length,6);assert.ok(p.transactions.every(t=>t.transaction_type==='S'));
+ const titles=new Map([['LUMN','Lumen Technologies, Inc.'],['FTRE','Fortrea Holdings Inc.'],['BRC','BRADY CORP'],['CSR','CENTERSPACE'],['ASO','Academy Sports & Outdoors, Inc.'],['LEU','CENTRUS ENERGY CORP']]);
+ assert.deepEqual(resolveStockNames(p.transactions,titles).map(t=>t.ticker),['LUMN','FTRE','BRC','CSR',null,'LEU']);
+});
+test('a company that also lists notes or preferred shares is its own stock, and two share classes are kept apart',()=>{
+ const titles=new Map([['GOOGL','Alphabet Inc.'],['GOOG','Alphabet Inc.'],['GOOGN','Alphabet Inc.'],['META','Meta Platforms, Inc.'],['METAM','Meta Platforms, Inc.'],['T','AT&T INC.'],['T-PA','AT&T INC.'],['AMZN','AMAZON COM INC'],['FOXA','Fox Corp'],['FOX','Fox Corp']]);
+ const named=(asset_name:string)=>resolveStockNames([{ticker:null,asset_name,asset_type:null}],titles)[0]!.ticker;
+ assert.deepEqual(['ALPHABET INC CLA','ALPHABET INC CLASS C','Alphabet Inc','META PLATFORMS INC CLASS A','AT&T INC','AMAZON.COM INC','FOX CORP CLA','META PLATFORMS 4.2 % NOTE'].map(named),['GOOGL','GOOG',null,'META','T','AMZN',null,null]);
+});
+test('a report date before its own trades is replaced by the date in the file name',()=>{
+ const p=parseOge278tPdfText('OGE Received: 1/5/2026\n'+header+'1 Apple Inc sale 6/23/2026 No|$50,001 - $100,000','https://x/$FILE/Donald J. Trump 7.2.26 278-T.pdf');
+ assert.equal(p.filed_at,'2026-07-02');assert.equal(p.transactions[0]!.notification_date,'2026-07-02');
+});

@@ -1,3 +1,4 @@
+import { dailyCatchUp } from "../../explore/tracked-catchup.js";
 import { enqueueCurrentFilingFeed, enqueueCurrentForm4Feed } from "../../core/sec.js";
 import { QUEUE_SOURCES } from "../../pipelines/registry.js";
 import { runSecDailyIndexBackfill } from "../../shared/sec-daily-backfill.js";
@@ -39,6 +40,7 @@ export function startInsiderWorker() {
         sourceType: "sec_form5",
         priority: 9,
       });
+      await dailyCatchUp("insiders");
     },
     enqueueBackfill: async () => {
       await runSecDailyIndexBackfill({

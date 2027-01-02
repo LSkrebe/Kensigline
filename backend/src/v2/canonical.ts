@@ -3,6 +3,7 @@
  * No documents.data blobs.
  */
 import { db } from "../core/db.js";
+import type { ExploreWatchlistCatalogEntry } from "../explore/watchlist-catalog.js";
 import {
   assertSingleInstitutionTxnPerFiling,
   consolidateInstitutionTxnRows,
@@ -191,6 +192,36 @@ export async function ensureFiler(opts: {
     }
     throw err;
   }
+}
+
+/**
+ * The stored filer for someone on our list, whatever this filing calls them. Reports spell one person several ways
+ * ("Mr. Thomas H Tuberville", "Thomas H Tuberville"), and each new spelling used to become a new person.
+ */
+export async function ensureTrackedFiler(opts: {
+  filerType: "insider" | "politician" | "institution";
+  entry: ExploreWatchlistCatalogEntry;
+  rawName: string;
+  detail?: string | null;
+  detailSecondary?: string | null;
+}): Promise<{ id: string; slug: string; display_name: string }> {
+  const { entry, filerType } = opts;
+  const rawKey = opts.rawName.trim().toLowerCase();
+  const known = await db.query<{ id: string; slug: string; display_name: string }>(
+    `SELECT f.id, f.slug, f.display_name FROM filers f
+     WHERE f.filer_type = $1::filer_type AND regexp_replace(lower(f.slug), '-(institution|insider|politician)-[a-f0-9]+$', '') = ANY($2::text[])
+     ORDER BY EXISTS (SELECT 1 FROM filer_aliases a WHERE a.filer_id = f.id AND a.filer_type = $1::filer_type AND a.raw_name = $3) DESC,
+       (SELECT count(*) FROM insider_transactions t WHERE t.filer_id = f.id) + (SELECT count(*) FROM politician_transactions t WHERE t.filer_id = f.id)
+       + (SELECT count(*) FROM institution_transactions t WHERE t.filer_id = f.id) DESC, f.id
+     LIMIT 1`,
+    [filerType, [entry.id, ...entry.slugs].map((s) => s.toLowerCase()), rawKey],
+  );
+  const filer = known[0] ?? (await ensureFiler({ filerType, displayName: entry.name, detail: opts.detail ?? null, detailSecondary: opts.detailSecondary ?? null }));
+  await db.query(
+    `INSERT INTO filer_aliases (filer_id, filer_type, raw_name) VALUES ($1, $2::filer_type, $3) ON CONFLICT (filer_type, raw_name) DO NOTHING`,
+    [filer.id, filerType, rawKey],
+  );
+  return filer;
 }
 
 export type FilingInsert = {

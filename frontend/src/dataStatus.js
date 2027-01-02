@@ -1,10 +1,10 @@
 import { EXPLORE_WATCHLIST_CATALOG } from './exploreWatchlistCatalog.js'
 
-/** Sources we cannot read right now. Remove an entry once its filings arrive again. */
-const GAPS = {
-  executive: { source: 'White House', since: 'August 13, 2026' },
-  senate: { source: 'Senate', since: 'October 1, 2026' },
-}
+/**
+ * Sources we cannot read right now, such as `senate: { source: 'Senate', since: 'October 1, 2026' }`.
+ * The owner's daily report names a source that stops. Add it here until its filings arrive again.
+ */
+const GAPS = {}
 
 /** One sentence for the places that explain how fresh the filings are. Empty when every source works. */
 export const GAP_NOTE = Object.keys(GAPS).length

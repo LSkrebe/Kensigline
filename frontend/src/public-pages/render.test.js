@@ -122,17 +122,12 @@ test('every link on a page we write by hand goes somewhere', async () => {
   }
 })
 
-test('people whose filings stopped arriving say so, and are not sold as alerts', async () => {
-  const page = (id, name) => {
+test('with every source working, no page says filings are missing and every politician can be followed', async () => {
+  for (const [id, name] of [['donald-trump', 'Donald Trump'], ['tommy-tuberville', 'Tommy Tuberville'], ['dave-mccormick', 'Dave McCormick']]) {
     const data = { ...investorPage, investor: { id, name, kind: 'politician' } }
-    return renderPublicPage(`/investor/${id}`, { api: answers({ [`/api/public/investor?id=${id}`]: { status: 200, data } }) })
+    const { html } = await renderPublicPage(`/investor/${id}`, { api: answers({ [`/api/public/investor?id=${id}`]: { status: 200, data } }) })
+    assert.ok(!/have not received|Newer filings are missing/.test(html) && html.includes('data-signup') && html.includes('data-cta="public_page"'), id)
   }
-  const trump = (await page('donald-trump', 'Donald Trump')).html
-  assert.match(trump, /have not received White House filings since August 13, 2026/)
-  assert.ok(!trump.includes('data-signup') && !trump.includes('data-cta="public_page"'))
-  assert.match((await page('tommy-tuberville', 'Tommy Tuberville')).html, /have not received Senate filings/)
-  const pelosi = (await page('nancy-pelosi', 'Nancy Pelosi')).html
-  assert.ok(!pelosi.includes('Newer filings are missing') && pelosi.includes('data-signup') && pelosi.includes('data-cta="public_page"'))
 })
 
 test('the price page states the live price, offers both plans and survives an outage', async () => {

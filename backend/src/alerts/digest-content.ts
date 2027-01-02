@@ -46,11 +46,12 @@ export type DigestContent = {
 function catalogSlugForName(raw: string | null | undefined): string | null {
   const key = normalizeTrackedName(raw);
   if (!key) return null;
+  const words = key.split(" ");
   for (const entry of EXPLORE_WATCHLIST_CATALOG) {
     if (normalizeTrackedName(entry.name) === key) return entry.id;
     if (entry.matchNames.some((n) => normalizeTrackedName(n) === key)) return entry.id;
     const parts = normalizeTrackedName(entry.name).split(" ").filter(Boolean);
-    if (parts.length >= 2 && parts.every((p) => key.includes(p))) return entry.id;
+    if (parts.length >= 2 && parts.every((p) => words.includes(p))) return entry.id;
   }
   return null;
 }

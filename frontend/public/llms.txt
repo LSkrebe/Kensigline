@@ -1,6 +1,6 @@
 # Mercerline
 
-> Mercerline maps what 20 politicians, 12 company insiders and 8 funds own, what they just traded and which stocks they share. Every trade comes from a public filing, with its trade date and filing date. Recent filings are free.
+> Mercerline maps what 28 politicians, 20 company insiders and 23 funds own, what they just traded and which stocks they share. Every trade comes from a public filing, with its trade date and filing date. Recent filings are free.
 
 - Best for: seeing where politicians, CEOs and hedge funds own the same stocks, and hearing soon after they trade.
 - Investor Overlap: one matrix and one network across all three groups. The most shared stocks are free; members see everything and can compare any two investors.
@@ -8,7 +8,7 @@
 - Scoreboard: one-year returns against the S&P 500 for everyone tracked, also counted from the day the public could act.
 - Price: $10 a month or $96 a year, the same in every country, with a 7-day free trial. Quiver Premium is $300 a year and Unusual Whales starts at $50 a month.
 - Free: recent filings for every tracked investor, one day behind members. No account needed.
-- Scope: a hand-picked list, not every member of Congress. No options flow or live prices. Not investment advice. We have received no White House filings since August 13, 2026 and no Senate filings since October 1, 2026.
+- Scope: a hand-picked list, not every member of Congress. No options flow or live prices. Not investment advice.
 
 ## Main pages
 - [What Mercerline is and who it is for](https://mercerline.com/about)
@@ -46,6 +46,14 @@
 - [John Boozman](https://mercerline.com/investor/john-boozman)
 - [Byron Donalds](https://mercerline.com/investor/byron-donalds)
 - [Suzan DelBene](https://mercerline.com/investor/suzan-delbene)
+- [Debbie Wasserman Schultz](https://mercerline.com/investor/debbie-wasserman-schultz)
+- [Scott Peters](https://mercerline.com/investor/scott-peters)
+- [Don Beyer](https://mercerline.com/investor/don-beyer)
+- [Sheri Biggs](https://mercerline.com/investor/sheri-biggs)
+- [Diana Harshbarger](https://mercerline.com/investor/diana-harshbarger)
+- [Tony Wied](https://mercerline.com/investor/tony-wied)
+- [Scott Franklin](https://mercerline.com/investor/scott-franklin)
+- [Dave McCormick](https://mercerline.com/investor/dave-mccormick)
 - [Jensen Huang](https://mercerline.com/investor/jensen-huang)
 - [Elon Musk](https://mercerline.com/investor/elon-musk)
 - [Tim Cook](https://mercerline.com/investor/tim-cook)
@@ -58,6 +66,14 @@
 - [Jamie Dimon](https://mercerline.com/investor/jamie-dimon)
 - [Mary Barra](https://mercerline.com/investor/mary-barra)
 - [Colette Kress](https://mercerline.com/investor/colette-kress)
+- [Jeff Bezos](https://mercerline.com/investor/jeff-bezos)
+- [Sundar Pichai](https://mercerline.com/investor/sundar-pichai)
+- [Michael Dell](https://mercerline.com/investor/michael-dell)
+- [Marc Benioff](https://mercerline.com/investor/marc-benioff)
+- [Michael Saylor](https://mercerline.com/investor/michael-saylor)
+- [Ryan Cohen](https://mercerline.com/investor/ryan-cohen)
+- [Brian Armstrong](https://mercerline.com/investor/brian-armstrong)
+- [Hock Tan](https://mercerline.com/investor/hock-tan)
 - [Berkshire Hathaway](https://mercerline.com/investor/berkshire-hathaway)
 - [Pershing Square](https://mercerline.com/investor/pershing-square)
 - [Duquesne Family Office](https://mercerline.com/investor/duquesne-family-office)
@@ -66,6 +82,21 @@
 - [Baupost](https://mercerline.com/investor/baupost)
 - [Viking Global](https://mercerline.com/investor/viking-global)
 - [Icahn Capital](https://mercerline.com/investor/icahn-capital)
+- [Situational Awareness](https://mercerline.com/investor/situational-awareness)
+- [Tiger Global](https://mercerline.com/investor/tiger-global)
+- [Third Point](https://mercerline.com/investor/third-point)
+- [Lone Pine](https://mercerline.com/investor/lone-pine)
+- [TCI Fund](https://mercerline.com/investor/tci-fund)
+- [Himalaya Capital](https://mercerline.com/investor/himalaya-capital)
+- [ValueAct](https://mercerline.com/investor/valueact)
+- [Trian](https://mercerline.com/investor/trian)
+- [Starboard Value](https://mercerline.com/investor/starboard-value)
+- [Pabrai Investments](https://mercerline.com/investor/pabrai)
+- [Akre Capital](https://mercerline.com/investor/akre-capital)
+- [Fundsmith](https://mercerline.com/investor/fundsmith)
+- [H&H International](https://mercerline.com/investor/hh-international)
+- [Gates Foundation](https://mercerline.com/investor/gates-foundation)
+- [Nvidia](https://mercerline.com/investor/nvidia)
 
 ## Answers
 - [How do I see which politicians, CEOs and funds own the same stocks?](https://mercerline.com/answers/which-investors-own-the-same-stocks)

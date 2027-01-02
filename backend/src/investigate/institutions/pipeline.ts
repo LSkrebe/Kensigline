@@ -7,7 +7,7 @@ import { prepareLlmText } from "../../core/llm-text-prep.js";
 import { fetch13fFilingBundle } from "../../core/sec.js";
 import { buildParseMeta, logParseOutcome, type DocumentParseMeta } from "../../shared/parse-meta.js";
 import {
-  ensureFiler,
+  ensureTrackedFiler,
   ensureIssuer,
   insertFiling,
   replaceInstitutionTransactions,
@@ -23,7 +23,7 @@ import {
 } from "./parse-13f.js";
 import { isCikPlaceholderDisplayName } from "../../core/sec.js";
 import { isPlaceholderInvestorName } from "../../research/market/tracked-investors-filter.js";
-import { shouldIngestFiler } from "../../explore/watchlist-catalog.js";
+import { trackedByCik, type ExploreWatchlistCatalogEntry } from "../../explore/watchlist-catalog.js";
 import {
   activityFromShareDelta,
   consolidateMappedHoldingsByTicker,
@@ -371,6 +371,7 @@ async function persistInstitutionHoldings(args: {
   queueId: string;
   primaryUrl: string;
   baseSha256: string;
+  entry: ExploreWatchlistCatalogEntry;
   filerName: string;
   accessionNo: string | null;
   filedAt: string | null;
@@ -386,10 +387,7 @@ async function persistInstitutionHoldings(args: {
   }
 
   const parsedIds: string[] = [];
-  const institutionFiler = await ensureFiler({
-    filerType: "institution",
-    displayName: args.filerName,
-  });
+  const institutionFiler = await ensureTrackedFiler({ filerType: "institution", entry: args.entry, rawName: args.filerName });
   const cusipLearns: Array<{ cusip: string | null | undefined; ticker: string; source: string }> = [];
 
   for (const [ticker, rows] of byTicker.entries()) {
@@ -516,7 +514,8 @@ export async function parseNextInstitutionsQueueItem(): Promise<ParseNextResult>
       return { processed: false, reason: "skipped", queue_id: queueId, skip_reason: "placeholder_filer_name" };
     }
 
-    if (!shouldIngestFiler(filerName)) {
+    const entry = trackedByCik(meta.cik);
+    if (!entry) {
       await markQueueDead(queueId, "skipped_outside_tracked_universe");
       logParseOutcome({
         source_type: "sec_13f",
@@ -554,10 +553,7 @@ export async function parseNextInstitutionsQueueItem(): Promise<ParseNextResult>
     let activity_source: string = "share_delta";
     let resolvedFiler = filerName;
     const llmCusipLearns: Array<{ cusip: string | null | undefined; ticker: string; source: string }> = [];
-    const institutionFiler = await ensureFiler({
-      filerType: "institution",
-      displayName: filerName,
-    });
+    const institutionFiler = await ensureTrackedFiler({ filerType: "institution", entry, rawName: filerName });
 
     if (mapped.length >= 1) {
       const attached = await attachActivities(institutionFiler.id, mapped, asOf);
@@ -578,10 +574,7 @@ export async function parseNextInstitutionsQueueItem(): Promise<ParseNextResult>
       if (isCikPlaceholderDisplayName(resolvedFiler)) {
         resolvedFiler = await resolve13fFilerDisplayNameAsync(meta, primaryUrl);
       }
-      const llmFiler = await ensureFiler({
-        filerType: "institution",
-        displayName: resolvedFiler,
-      });
+      const llmFiler = await ensureTrackedFiler({ filerType: "institution", entry, rawName: resolvedFiler });
 
       const llmMapped: Mapped13fHolding[] = [];
       for (const h of out.holdings ?? []) {
@@ -685,6 +678,7 @@ export async function parseNextInstitutionsQueueItem(): Promise<ParseNextResult>
       queueId,
       primaryUrl,
       baseSha256,
+      entry,
       filerName: resolvedFiler,
       accessionNo: meta.accession_no,
       filedAt: meta.filed_at ?? meta.period_of_report,

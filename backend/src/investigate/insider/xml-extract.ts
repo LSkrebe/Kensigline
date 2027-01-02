@@ -18,6 +18,7 @@ export type FormXmlTransaction = {
 export type FormXmlOwner = {
   name: string | null;
   role: string;
+  cik: string | null;
 };
 
 export function firstXmlTagText(xml: string, tag: string): string | null {
@@ -125,7 +126,7 @@ export function extractFormReportingOwner(xml: string): FormXmlOwner {
     role = "OFF";
   }
 
-  return { name: name?.trim() || null, role };
+  return { name: name?.trim() || null, role, cik: firstXmlTagText(xml, "rptOwnerCik")?.trim() || null };
 }
 
 /** Transaction + owner XML only (not the full filing) for optional LLM context. */

@@ -1,15 +1,10 @@
 import {resolveStockNames} from './resolve-stock.js';
 import { db } from "../../core/db.js";
-import {
-  fetchSenatePtrHtml,
-  openSenateSession,
-  parseSenatePtrHtml,
-  type ParsedSenatePtr,
-} from "../../core/senate.js";
+import { loadSenateReports } from "../../core/senate.js";
 import { buildParseMeta, logParseOutcome } from "../../shared/parse-meta.js";
 import { failQueueWithBackoff, markQueueDead, markQueueParsed } from "../../shared/queue.js";
 import { createHash } from "node:crypto";
-import { extractPdfTextWithFallback } from "../../core/pdf.js";
+import { extractOgePdfText, extractPdfTextWithFallback } from "../../core/pdf.js";
 import {
   MIN_HOUSE_PTR_CONFIDENT_ROWS,
   parseHousePtrPdfText,
@@ -20,11 +15,11 @@ import {
 } from "./oge-278t-parse.js";
 import { getSecTickerTitleMap } from "../../core/sec.js";
 import { isOlderThanRetentionWindow } from "../../shared/ingest-policy.js";
-import { shouldIngestFiler } from "../../explore/watchlist-catalog.js";
+import { trackedPolitician, type ExploreWatchlistCatalogEntry } from "../../explore/watchlist-catalog.js";
 import { parseUsdAmountRange } from "../../shared/amount-range.js";
 import { lookupPoliticianCommittee } from "../../politicians/committees.js";
 import {
-  ensureFiler,
+  ensureTrackedFiler,
   ensureIssuer,
   insertFiling,
   replacePoliticianTransactions,
@@ -99,22 +94,6 @@ function filterReportableStockTransactions(txAll: PoliticianTxn[]) {
   });
 }
 
-function filingFromParsed(parsed: PoliticianFiling): PoliticianFiling {
-  return parsed;
-}
-
-function filingFromSenate(parsed: ParsedSenatePtr, viewUrl: string): PoliticianFiling {
-  return {
-    filer: parsed.filer,
-    filing_id: parsed.filing_id,
-    filed_at: parsed.filed_at,
-    source: "senate_ptr",
-    pdf_url: viewUrl,
-    transactions: parsed.transactions,
-    context_sentences: parsed.context_sentences,
-  };
-}
-
 async function loadHouseFiling(url: string): Promise<{ filing: PoliticianFiling; contentSha256: string; model: string | null }> {
   // Annual financial disclosures are not PTRs — don't burn parse/OCR on them.
   if (/\/financial-pdfs\//i.test(url)) {
@@ -172,19 +151,33 @@ async function loadHouseFiling(url: string): Promise<{ filing: PoliticianFiling;
 }
 
 async function loadSenateFiling(url: string): Promise<{ filing: PoliticianFiling; contentSha256: string; model: string | null }> {
-  const session = await openSenateSession();
-  const html = await fetchSenatePtrHtml(url, session);
-  const contentSha256 = createHash("sha256").update(html).digest("hex");
-  const parsed = parseSenatePtrHtml(html, url);
-  return { contentSha256, model: null, filing: filingFromSenate(parsed, url) };
+  const { reports } = await loadSenateReports();
+  const report = reports.find((r) => r.url === url);
+  if (!report) throw new Error("senate_report_not_in_copies");
+  return {
+    contentSha256: createHash("sha256").update(JSON.stringify(report)).digest("hex"),
+    model: null,
+    filing: {
+      filer: { name: report.name, office: "Senator", state_district: null },
+      filing_id: report.id,
+      filed_at: report.filedAt,
+      source: "senate_ptr",
+      pdf_url: url,
+      transactions: report.transactions,
+      context_sentences: [],
+    },
+  };
 }
 
 async function loadOge278tFiling(url: string): Promise<{ filing: PoliticianFiling; contentSha256: string; model: string | null }> {
   const pdf = await fetchPdfBytes(url);
   const contentSha256 = createHash("sha256").update(pdf).digest("hex");
-  const { text: pdfText } = await extractPdfTextWithFallback(pdf);
-
-  const parsed = parseOge278tPdfText(pdfText, url);
+  const parsed = parseOge278tPdfText(await extractOgePdfText(pdf), url);
+  // A scanned name can be unreadable. The file's own name says whose report it is.
+  if (!trackedPolitician(parsed.filer.name ?? "")) {
+    const named = decodeURIComponent(url.split("/").at(-1) ?? "").replace(/\d.*$/, "").replace(/[^A-Za-z]+/g, " ").trim();
+    parsed.filer.name = trackedPolitician(named)?.name ?? parsed.filer.name;
+  }
   parsed.transactions=resolveStockNames(parsed.transactions,await getSecTickerTitleMap());
   if (parsed.confident_rows >= MIN_OGE_278T_CONFIDENT_ROWS || parsed.transactions.length) {
     return {
@@ -217,6 +210,26 @@ function promptVersionForSource(source: PoliticianPtrSource): string {
   return "house_ptr_v1";
 }
 
+/**
+ * Company names by ticker, for the tickers we trust. The SEC lists only companies that still trade and writes BRK.B as
+ * BRK-B, so a ticker also counts when we already know the stock or the report itself prints it as "(WBD) [ST]".
+ */
+async function stockNames(lines: PoliticianTxn[]): Promise<Map<string, string>> {
+  const sec = await getSecTickerTitleMap();
+  if (!sec.size) throw new Error("sec_ticker_list_unavailable");
+  const tickers = [...new Set(lines.map((t) => String(t.ticker ?? "").trim().toUpperCase()).filter(Boolean))];
+  const known = new Map(
+    (await db.query<{ ticker: string; name: string }>(`SELECT ticker, name FROM issuers WHERE ticker = ANY($1::text[])`, [tickers])).map((r) => [r.ticker, r.name]),
+  );
+  const names = new Map<string, string>();
+  for (const ticker of tickers) {
+    const printed = lines.find((t) => t.ticker === ticker && t.asset_name?.match(/\(([A-Z.]+)\)\s*\[(?:ST|OP)\]$/)?.[1] === ticker)?.asset_name;
+    const name = known.get(ticker) ?? sec.get(ticker) ?? sec.get(ticker.replace(".", "-")) ?? printed?.replace(/\s*\([A-Z.]+\)\s*\[(?:ST|OP)\]$/, "");
+    if (name) names.set(ticker, name);
+  }
+  return names;
+}
+
 export async function persistPoliticianFiling(opts: {
   queueId: string;
   url: string;
@@ -227,8 +240,9 @@ export async function persistPoliticianFiling(opts: {
   model: string | null;
   contentSha256: string;
   filing: PoliticianFiling;
+  entry: ExploreWatchlistCatalogEntry;
 }): Promise<string[]> {
-  const { queueId, url, chamber, source, promptVersion, model, contentSha256, filing } = opts;
+  const { entry, queueId, url, chamber, source, promptVersion, model, contentSha256, filing } = opts;
   if (isOlderThanRetentionWindow(filing.filed_at)) {
     console.info("[retention] skip politician filing outside 2y window", filing.filed_at);
     return [];
@@ -237,13 +251,15 @@ export async function persistPoliticianFiling(opts: {
   const txP = filterReportableStockTransactions(filing.transactions);
   if (!txP.length) return [];
 
-  const secTitles = await getSecTickerTitleMap();
+  const names = await stockNames(txP);
   const byTicker = new Map<string, PoliticianTxn[]>();
   for (const t of txP) {
     const ticker = String(t?.ticker ?? "").trim().toUpperCase();
     if (!ticker) continue;
-    // Guard against bad parses: only persist tickers that exist in SEC's mapping.
-    if (!secTitles.has(ticker)) continue;
+    if (!names.has(ticker)) {
+      console.warn(`[politicians] unknown ticker left out: ${ticker} (${t.asset_name}) ${url}`);
+      continue;
+    }
     const arr = byTicker.get(ticker) ?? [];
     arr.push(t);
     byTicker.set(ticker, arr);
@@ -252,11 +268,10 @@ export async function persistPoliticianFiling(opts: {
 
   const parsedIds: string[] = [];
   const filerName = String(filing.filer?.name ?? "").trim();
-  if (!filerName) return [];
-
-  const filer = await ensureFiler({
+  const filer = await ensureTrackedFiler({
     filerType: "politician",
-    displayName: filerName,
+    entry,
+    rawName: filerName,
     detail: chamber,
     detailSecondary: filing.filer?.state_district ?? null,
   });
@@ -296,7 +311,8 @@ export async function persistPoliticianFiling(opts: {
 
     const issuer = await ensureIssuer({
       ticker,
-      name: secTitles.get(ticker) ?? ticker,
+      name: names.get(ticker)!,
+      preserveName: true,
     });
 
     const filingId = await insertFiling({
@@ -433,8 +449,10 @@ export async function parseNextPoliticiansQueueItem(): Promise<ParseNextResult> 
       return { processed: false, reason: "skipped", queue_id: queueId, skip_reason: "missing_filer_name" };
     }
 
-    if (!shouldIngestFiler(filerName)) {
-      await markQueueDead(queueId, "skipped_outside_tracked_universe");
+    const entry = trackedPolitician(filerName);
+    if (!entry) {
+      // Its own reason, because the list named someone we track: queueing it again would never end.
+      await markQueueDead(queueId, `skipped_other_filer:${filerName}`);
       logParseOutcome({
         source_type: source,
         queue_id: queueId,
@@ -454,7 +472,8 @@ export async function parseNextPoliticiansQueueItem(): Promise<ParseNextResult> 
       promptVersion: promptVersionForSource(source),
       model,
       contentSha256,
-      filing: filingFromParsed(filing),
+      filing,
+      entry,
     });
 
     if (!parsedIds.length) {

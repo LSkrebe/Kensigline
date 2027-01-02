@@ -77,7 +77,15 @@ async function pdftotextFallback(buf: Buffer): Promise<string | null> {
   }
 }
 
-async function ocrFallback(buf: Buffer): Promise<string | null> {
+/** Reading pages is heavy, so one document at a time and behind everything else the server does. */
+let ocrTurn: Promise<unknown> = Promise.resolve();
+function ocrFallback(buf: Buffer): Promise<string | null> {
+  const mine = ocrTurn.then(() => ocrPages(buf));
+  ocrTurn = mine.catch(() => {});
+  return mine;
+}
+
+async function ocrPages(buf: Buffer): Promise<string | null> {
   // Optional OCR path (only if dependencies exist on the host):
   // - pdftoppm: render pages to PNG
   // - tesseract: OCR the PNG
@@ -94,9 +102,9 @@ async function ocrFallback(buf: Buffer): Promise<string | null> {
     let text='';
     for(let page=1;page<=pages;page++){
       const base=join(dir,'page');
-      const render=await tryCmd('pdftoppm',['-r','300','-f',String(page),'-l',String(page),'-singlefile','-png',pdfPath,base]);
+      const render=await tryCmd('nice',['-n','19','pdftoppm','-r','300','-f',String(page),'-l',String(page),'-singlefile','-png',pdfPath,base]);
       if(!render.ok)throw Error('pdf_page_render_failed');
-      const ocr=await tryCmd('tesseract',[base+'.png',base,'-l','eng','--psm','3']);
+      const ocr=await tryCmd('nice',['-n','19','tesseract',base+'.png',base,'-l','eng','--psm','3']);
       if(!ocr.ok)throw Error('pdf_page_ocr_failed');
       text+='\f'+await readFile(base+'.txt','utf8');
       await rm(base+'.png',{force:true});
@@ -148,6 +156,16 @@ async function jsOcrFallback(buf: Buffer): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * White House reports. The ones filed online can be read as they are. The printed and scanned ones carry hidden text too,
+ * but so badly recognised that whole trades are missing, so those are read from the page images.
+ */
+export async function extractOgePdfText(buf: Buffer): Promise<string> {
+  const layer = await pdfParseText(buf).catch(() => "");
+  if (/electronically signed on/i.test(layer)) return layer;
+  return (await ocrFallback(buf)) ?? (await extractPdfTextWithFallback(buf)).text;
 }
 
 export async function extractPdfTextWithFallback(
