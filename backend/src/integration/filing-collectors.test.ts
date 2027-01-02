@@ -72,6 +72,14 @@ test("filings we have are left alone, and ones turned away earlier come back", o
   assert.equal((await enqueueFilerHistory(TIGER)).enqueued, 0, "asking again queues nothing");
 });
 
+test("a filing the SEC did not hand over is asked for again", opts, async () => {
+  const { enqueueFilerHistory } = await import("../core/sec.js");
+  const failed = folder("999", "000000000126000002");
+  await db.query(`UPDATE document_queue SET status = 'dead', attempts = 12, last_error = 'sec_fetch_failed 502 ' || url WHERE url = $1`, [failed]);
+  assert.equal((await enqueueFilerHistory(TIGER)).enqueued, 1);
+  assert.deepEqual(await db.query(`SELECT status::text, attempts, last_error FROM document_queue WHERE url = $1`, [failed]), [{ status: "ready_to_parse", attempts: 0, last_error: null }]);
+});
+
 test("a politician's report turned away before we tracked them is queued again, once", opts, async () => {
   const { queueReports, NOT_TRACKED } = await import("../investigate/politicians/discover.js");
   await db.query(`INSERT INTO document_queue (url, source_type, status, last_error) VALUES ('https://x/old.pdf', 'house_ptr', 'dead', $1), ('https://x/bonds.pdf', 'house_ptr', 'dead', 'skipped_no_reportable_transactions')`, [NOT_TRACKED]);

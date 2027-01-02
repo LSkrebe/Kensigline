@@ -1023,6 +1023,9 @@ function padCik10(cik: string): string {
   return digits.padStart(10, "0").slice(-10);
 }
 
+/** Turned away before we tracked them, or the SEC did not answer at the time. Neither says anything about the filing itself. */
+const WORTH_ANOTHER_TRY = "^(skipped_outside_tracked_universe$|sec_fetch_failed|form4_missing_filing_date)";
+
 /**
  * Queue every filing of one filer since a day, unless we have it. The same filing has a different address under each of
  * its parties, so it is recognised by its accession number. One that was turned away before its filer was tracked comes back.
@@ -1065,9 +1068,9 @@ export async function enqueueFilerHistory(opts: {
          UPDATE document_queue d SET status = 'ready_to_parse', attempts = 0, last_error = NULL, next_attempt_at = NULL, priority = $4, updated_at = now()
          WHERE d.id IN (
            SELECT DISTINCT ON (q.accession) q.id FROM queued q
-           WHERE q.status = 'dead' AND q.last_error = 'skipped_outside_tracked_universe'
+           WHERE q.status = 'dead' AND q.last_error ~ $5
              AND NOT EXISTS (SELECT 1 FROM stored s WHERE s.accession = q.accession)
-             AND NOT EXISTS (SELECT 1 FROM queued o WHERE o.accession = q.accession AND NOT (o.status = 'dead' AND o.last_error = 'skipped_outside_tracked_universe'))
+             AND NOT EXISTS (SELECT 1 FROM queued o WHERE o.accession = q.accession AND NOT (o.status = 'dead' AND coalesce(o.last_error, '') ~ $5))
          ) RETURNING d.id
        ),
        added AS (
@@ -1077,7 +1080,7 @@ export async function enqueueFilerHistory(opts: {
          ON CONFLICT (url, source_type) DO NOTHING RETURNING id
        )
        SELECT id FROM back UNION ALL SELECT id FROM added`,
-      [[...wanted.keys()], [...wanted.values()], group.sourceType, opts.priority],
+      [[...wanted.keys()], [...wanted.values()], group.sourceType, opts.priority, WORTH_ANOTHER_TRY],
     );
     enqueued += rows.length;
   }
