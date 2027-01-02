@@ -51,6 +51,8 @@ async function filersOf(kind: InvestorKind): Promise<{ ids: string[]; who: Map<s
 const DOC = `coalesce(d.filed_at, d.parsed_at)::date::text AS filed_on, coalesce(d.pdf_url, d.index_url, d.url) AS url`;
 /** `$2` is the delay in hours. Members wait for nothing. */
 const OPEN = `d.show_on_ticker AND (d.parsed_at <= now()) AND ($2::float8 = 0 OR ${OPEN_TO_ALL}) AND length(trim(i.ticker)) BETWEEN 1 AND 10`;
+/** A full 13F, and every line of it is stored. An amendment may list only what it corrects. */
+const WHOLE_13F = `d.form = '13F' AND q.status = 'parsed'`;
 const FUND_LINES = `t.data_quality_version >= 1 AND coalesce(t.instrument_type, 'shares') = 'shares'`;
 
 type Names = Map<string, string>;
@@ -67,8 +69,8 @@ async function fundRows(where: string, params: unknown[], delay: number, names: 
   const scales = await fundScales(ids);
   const rows = await db.queryApi<Raw>(
     `SELECT DISTINCT ON (t.filer_id, t.issuer_id, t.transaction_at::date) t.filer_id::text, i.ticker, i.name AS company,
-       t.transaction_at::date::text AS day, t.amount_usd::float8 AS value, t.shares::float8 AS shares, t.activity, ${DOC}
-     FROM institution_transactions t JOIN issuers i ON i.id = t.issuer_id JOIN filings d ON d.id = t.filing_id
+       t.transaction_at::date::text AS day, t.amount_usd::float8 AS value, t.shares::float8 AS shares, t.activity, coalesce(${WHOLE_13F}, false) AS original, ${DOC}
+     FROM institution_transactions t JOIN issuers i ON i.id = t.issuer_id JOIN filings d ON d.id = t.filing_id LEFT JOIN document_queue q ON q.id = d.queue_id
      WHERE t.filer_id = ANY($1::uuid[]) AND ${OPEN} AND ${FUND_LINES} AND ${where}
      ORDER BY t.filer_id, t.issuer_id, t.transaction_at::date, coalesce(d.filed_at, d.parsed_at) DESC`,
     [ids, delay, ...params],
@@ -82,7 +84,7 @@ async function fundRows(where: string, params: unknown[], delay: number, names: 
     const key = `${investor}:${r.ticker}:${r.day}`;
     const old = seen.get(key);
     if (old && (old.filedOn ?? "") >= r.filed_on) continue;
-    seen.set(key, { investor, ticker: r.ticker, day: r.day, filedOn: r.filed_on, value: r.value && r.value * (scales.get(reportKey(r.filer_id, r.day)) ?? 1), shares: r.shares, activity: r.activity, sourceUrl: readableSource(r.url) });
+    seen.set(key, { investor, ticker: r.ticker, day: r.day, filedOn: r.filed_on, value: r.value && r.value * (scales.get(reportKey(r.filer_id, r.day)) ?? 1), shares: r.shares, activity: r.activity, original: r.original, sourceUrl: readableSource(r.url) });
   }
   return [...seen.values()];
 }
@@ -185,7 +187,7 @@ export function getBook(asOf: string | null = null, delay = 0): Promise<Book> {
   });
 }
 
-type FundCalendar = { periods: string[]; lines: Map<string, Map<string, number>>; totals: Map<string, Map<string, number>> };
+type FundCalendar = { periods: string[]; lines: Map<string, Map<string, number>>; totals: Map<string, Map<string, number>>; originals: Map<string, Set<string>> };
 const calendars = keep<FundCalendar>(2, 60 * 60_000);
 
 /** Which quarters each fund has reported, how many stocks were in each, and what they were worth together. */
@@ -196,10 +198,10 @@ export function getFundCalendar(): Promise<FundCalendar> {
     const usd = `t.amount_usd * coalesce(u.scale, 1)`;
     const rows = ids.length
       ? await db.queryApi<Raw>(
-          `SELECT t.filer_id::text, t.transaction_at::date::text AS day, count(DISTINCT t.issuer_id)::int AS lines,
+          `SELECT t.filer_id::text, t.transaction_at::date::text AS day, count(DISTINCT t.issuer_id)::int AS lines, coalesce(bool_or(${WHOLE_13F}), false) AS original,
              sum(CASE WHEN t.shares > 0 AND ${usd} / t.shares > 100000 AND i.ticker !~ '^BRK[.-]?A$' THEN ${usd} / 1000 ELSE ${usd} END)::float8
                / greatest(count(*)::float8 / count(DISTINCT t.issuer_id), 1) AS total
-           FROM institution_transactions t JOIN issuers i ON i.id = t.issuer_id
+           FROM institution_transactions t JOIN issuers i ON i.id = t.issuer_id JOIN filings d ON d.id = t.filing_id LEFT JOIN document_queue q ON q.id = d.queue_id
              LEFT JOIN unnest($2::text[], $3::float8[]) AS u(report, scale) ON u.report = t.filer_id::text || ':' || t.transaction_at::date::text
            WHERE t.filer_id = ANY($1::uuid[]) AND ${FUND_LINES} AND t.transaction_at >= now() - interval '5 years' AND t.transaction_at <= now()
            GROUP BY 1, 2`,
@@ -209,9 +211,11 @@ export function getFundCalendar(): Promise<FundCalendar> {
       : [];
     const lines = new Map<string, Map<string, number>>();
     const totals = new Map<string, Map<string, number>>();
+    const originals = new Map<string, Set<string>>();
     for (const r of rows) {
       if (!/-(03-31|06-30|09-30|12-31)$/.test(r.day)) continue;
       const id = who.get(r.filer_id)!.id;
+      if (r.original) originals.set(id, (originals.get(id) ?? new Set<string>()).add(r.day));
       const mine = lines.get(id) ?? new Map<string, number>();
       if ((mine.get(r.day) ?? 0) >= r.lines) continue;
       lines.set(id, mine.set(r.day, r.lines));
@@ -222,7 +226,7 @@ export function getFundCalendar(): Promise<FundCalendar> {
     // A quarter that only one or two funds have reported would read as everybody selling.
     const enough = Math.max(1, Math.ceil(lines.size / 2));
     const periods = [...filers].filter(([, n]) => n >= enough).map(([day]) => day).sort().reverse().slice(0, SHOWN_PERIODS);
-    return { periods, lines, totals };
+    return { periods, lines, totals, originals };
   });
 }
 
@@ -255,7 +259,7 @@ export async function stakeByQuarter(investor: string, ticker: string) {
   const first = [...mine.keys()].sort()[0];
   return [...days.keys()]
     .sort()
-    .filter((day) => first && day >= addDays(first, -95) && (mine.has(day) || fundQuarters(days, day)?.now === day))
+    .filter((day) => first && day >= addDays(first, -95) && (mine.has(day) || fundQuarters(days, day, calendar.originals.get(investor))?.now === day))
     .slice(-12)
     .map((day) => {
       const r = mine.get(day);
@@ -269,7 +273,7 @@ export async function portfolioByQuarter(investor: string) {
   if (!days) return [];
   return [...days.keys()]
     .sort()
-    .filter((day) => fundQuarters(days, day)?.now === day)
+    .filter((day) => fundQuarters(days, day, calendar.originals.get(investor))?.now === day)
     .slice(-12)
     .map((day) => ({ day, stocks: days.get(day)!, value: calendar.totals.get(investor)?.get(day) ?? 0 }));
 }

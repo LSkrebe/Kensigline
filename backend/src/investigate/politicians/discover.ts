@@ -12,12 +12,12 @@ export const NOT_TRACKED = "skipped_outside_tracked_universe";
 
 type PtrSource = "house_ptr" | "senate_ptr" | "oge_278t";
 
-/** Queue the reports we do not have yet. Returns how many were new. */
+/** Queue the reports we do not have yet. Paper ones, numbered from 8, are slow to read and wait for the rest. Returns how many were new. */
 export async function queueReports(source: PtrSource, urls: string[]): Promise<number> {
   if (!urls.length) return 0;
   const rows = await db.query<{ id: string }>(
     `INSERT INTO document_queue AS q (url, source_type, status, priority, updated_at)
-     SELECT u, $2, 'ready_to_parse', 5, now() FROM unnest($1::text[]) AS u
+     SELECT u, $2, 'ready_to_parse', CASE WHEN u ~ '/8[0-9]+[.]pdf$' THEN 1 ELSE 5 END, now() FROM unnest($1::text[]) AS u
      WHERE NOT EXISTS (SELECT 1 FROM filings f WHERE f.url = u)
      ON CONFLICT (url, source_type) DO UPDATE
        SET status = 'ready_to_parse', attempts = 0, last_error = NULL, next_attempt_at = NULL, updated_at = now()

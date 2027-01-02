@@ -368,6 +368,9 @@ export async function persistPoliticianFiling(opts: {
   return parsedIds;
 }
 
+/** White House reports are often scans. House reports on paper have numbers that start with 8. */
+const isScan = (row: string) => `(${row}.source_type = 'oge_278t' OR (${row}.source_type = 'house_ptr' AND ${row}.url ~ '/8[0-9]+[.]pdf$'))`;
+
 export async function parseNextPoliticiansQueueItem(): Promise<ParseNextResult> {
   const next = await db.one<{ id: string; url: string; source_type: string }>(
     `
@@ -379,8 +382,9 @@ export async function parseNextPoliticiansQueueItem(): Promise<ParseNextResult> 
       WHERE status IN ('ready_to_parse', 'queued', 'failed')
         AND source_type IN ('house_ptr', 'senate_ptr', 'oge_278t')
         AND (next_attempt_at IS NULL OR next_attempt_at <= now())
-        -- A scanned White House report takes minutes, so one at a time and the others go on.
-        AND (source_type <> 'oge_278t' OR NOT EXISTS (SELECT 1 FROM document_queue o WHERE o.source_type = 'oge_278t' AND o.status = 'parsing'))
+        -- Scans take minutes: one White House report and one paper House report at a time, and the others go on.
+        AND (NOT ${isScan("document_queue")} OR NOT EXISTS (
+          SELECT 1 FROM document_queue o WHERE o.source_type = document_queue.source_type AND o.status = 'parsing' AND ${isScan("o")}))
       ORDER BY priority DESC, created_at ASC
       LIMIT 1
       FOR UPDATE SKIP LOCKED

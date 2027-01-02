@@ -40,6 +40,8 @@ export type FundRow = {
   value: number | null;
   shares: number | null;
   activity: string | null;
+  /** From the full 13F, not from an amendment, which may list only the lines it corrects. */
+  original?: boolean;
   sourceUrl: string | null;
 };
 export type InsiderRow = {
@@ -92,13 +94,16 @@ function groupBy<T>(rows: T[], key: (row: T) => string): Map<string, T[]> {
 const CHANGES: [RegExp, Change][] = [[/new/i, "new"], [/increase/i, "added"], [/reduce/i, "reduced"]];
 export const fundChange = (activity: string | null): Change | null => CHANGES.find(([re]) => re.test(activity ?? ""))?.[1] ?? null;
 
-/** The fund's newest complete 13F on that day, and the one before it. Under half the usual lines means an amendment or a partial read. */
-export function fundQuarters(days: Map<string, number>, asOf: string): { now: string; before: string | null } | null {
+/**
+ * The fund's newest complete 13F on that day, and the one before it. A full 13F is complete however short it is: funds do sell most of what they own.
+ * For a quarter known only from an amendment, under half the usual lines means the rest is missing.
+ */
+export function fundQuarters(days: Map<string, number>, asOf: string, originals: ReadonlySet<string> = new Set()): { now: string; before: string | null } | null {
   const sorted = [...days].filter(([day]) => day <= asOf).sort(([a], [b]) => b.localeCompare(a));
   for (let i = 0; i < sorted.length; i++) {
     const [now, lines] = sorted[i]!;
     const next = sorted[i + 1];
-    if (next && lines * 2 < next[1]) continue;
+    if (next && !originals.has(now) && lines * 2 < next[1]) continue;
     if (addDays(now, FUND_PROOF_DAYS) < asOf) return null;
     return { now, before: next && next[0] >= addDays(now, -FUND_PROOF_DAYS) ? next[0] : null };
   }
@@ -109,7 +114,7 @@ function fundPositions(rows: FundRow[], asOf: string): Position[] {
   const out: Position[] = [];
   for (const mine of groupBy(rows, (r) => r.investor).values()) {
     const byDay = groupBy(mine, (r) => r.day);
-    const quarter = fundQuarters(new Map([...byDay].map(([day, list]) => [day, list.length])), asOf);
+    const quarter = fundQuarters(new Map([...byDay].map(([day, list]) => [day, list.length])), asOf, new Set(mine.filter((r) => r.original).map((r) => r.day)));
     if (!quarter) continue;
     const now = byDay.get(quarter.now)!;
     const total = now.reduce((sum, r) => sum + (plausibleValue(r.ticker, r.value, r.shares) ?? 0), 0);

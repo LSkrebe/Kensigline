@@ -89,3 +89,10 @@ test("values written in thousands are read from the prices they imply", () => {
   assert.equal(unitScale(0.4, 2), 1);
   assert.equal(unitScale(null, 0), 1);
 });
+
+test("a fund that sold most of its stocks shows the few it kept", () => {
+  const before = ["AAPL", "MSFT", "NVDA", "AMZN", "META"].map((t) => fund(t, "2026-06-30", 100));
+  const held = (original: boolean) => build({ funds: [...before, { ...fund("AAPL", "2026-09-30", 50), original }] }, "2027-01-02").filter((p) => p.held).map((p) => p.ticker);
+  assert.deepEqual(held(true), ["AAPL"], "the full report lists one stock, so it holds one");
+  assert.deepEqual(held(false), [], "an amendment with one line does not say what else it holds, and June is too long ago");
+});
