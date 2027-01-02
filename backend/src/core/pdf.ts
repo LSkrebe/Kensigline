@@ -77,15 +77,15 @@ async function pdftotextFallback(buf: Buffer): Promise<string | null> {
   }
 }
 
-/** Reading pages is heavy, so one document at a time and behind everything else the server does. */
-let ocrTurn: Promise<unknown> = Promise.resolve();
-function ocrFallback(buf: Buffer): Promise<string | null> {
-  const mine = ocrTurn.then(() => ocrPages(buf));
-  ocrTurn = mine.catch(() => {});
+/** Reading pages is heavy, so one page at a time. Documents take turns, and a short one never waits for a long one. */
+let lastTurn: Promise<unknown> = Promise.resolve();
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const mine = lastTurn.then(work);
+  lastTurn = mine.catch(() => {});
   return mine;
 }
 
-async function ocrPages(buf: Buffer): Promise<string | null> {
+async function ocrFallback(buf: Buffer): Promise<string | null> {
   // Optional OCR path (only if dependencies exist on the host):
   // - pdftoppm: render pages to PNG
   // - tesseract: OCR the PNG
@@ -100,7 +100,7 @@ async function ocrPages(buf: Buffer): Promise<string | null> {
     const pages=Number(info.stdout.toString().match(/^Pages:\s+(\d+)/m)?.[1]);
     if(!info.ok||!pages||pages>500)return null;
     let text='';
-    for(let page=1;page<=pages;page++){
+    for(let page=1;page<=pages;page++)await inTurn(async()=>{
       const base=join(dir,'page');
       const render=await tryCmd('nice',['-n','19','pdftoppm','-r','300','-f',String(page),'-l',String(page),'-singlefile','-png',pdfPath,base]);
       if(!render.ok)throw Error('pdf_page_render_failed');
@@ -108,7 +108,7 @@ async function ocrPages(buf: Buffer): Promise<string | null> {
       if(!ocr.ok)throw Error('pdf_page_ocr_failed');
       text+='\f'+await readFile(base+'.txt','utf8');
       await rm(base+'.png',{force:true});
-    }
+    });
     return text.trim() || null;
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => {});

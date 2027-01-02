@@ -34,6 +34,7 @@ test('a renamed ticker follows the company, and account text never becomes a com
  const block='F S: New S O: 150 Main Street Trust > Bank of America Block, Inc. Class A Common Stock, (SQ) [ST]';
  assert.equal(companyInAsset(block),'Block, Inc.');
  assert.equal(companyInAsset('Company Ltd. (TSM) [ST] F S: New S O: 150 Main Street Trust > Bank of America TENCENT HLDIGS LTD (TCTZF) [ST]'),'TENCENT HLDIGS LTD');
+ assert.equal(companyInAsset('F S: New S O: Trust > TLH ADR Fujitsu Ltd ADR (FJTSY) [ST]'),'Fujitsu Ltd ADR');
  assert.equal(companyInAsset('Kite Realty Group Trust Common Stock (KRG) [ST]'),'Kite Realty Group Trust');
  assert.deepEqual([currentTicker('FB','Meta Platforms, Inc. - Class A Common Stock (FB) [ST]',titles),currentTicker('SQ',block,titles),currentTicker('BRK.B','Berkshire Hathaway Inc. New Common Stock (BRK.B) [ST]',titles),currentTicker('WBD','Warner Bros. Discovery, Inc. (WBD) [ST]',titles)],['META','XYZ','BRK.B','WBD']);
 });

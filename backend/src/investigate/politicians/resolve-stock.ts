@@ -50,6 +50,7 @@ export function companyInAsset(asset: string): string {
     .replace(/\s*\([A-Z.]+\)\s*\[(?:ST|OP)\]\s*$/, "")
     .replace(/^.*\[(?:ST|OP)\]\s*/, "")
     .replace(/^.*\bS O: .*(?:Bank of America|IRA|Account|Brokerage|Trust)\s+(?:D: Ticker \S+\s+)?/, "")
+    .replace(/^(?:>\s*)?(?:TLH ADR|TACS R3K)\s+|^#\d+\s+|^D: .*$/, "")
     .replace(/[\s,-]*\b(?:Class [A-C] )?(?:Common Stock|Capital Stock|Ordinary Shares?|American Depositary).*$/i, "")
     .trim();
 }
