@@ -14,7 +14,6 @@
     "digest:sample": "tsx src/scripts/send-digest-sample.ts",
     "digest:enable-all": "tsx src/scripts/enable-digests-all.ts",
     "whop:plans": "tsx src/scripts/whop-plans.ts",
-    "ai:check": "tsx src/scripts/ai-visibility.ts",
     "attribution:report": "tsx src/scripts/send-attribution-daily.ts",
     "test": "npm run build && tsx src/documents/smoke.ts && tsx src/documents/llm-cost-smoke.ts && tsx src/analyse/smoke.ts && tsx src/investigate/institutions/smoke.ts"
   },

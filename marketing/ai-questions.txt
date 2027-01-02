@@ -1,4 +1,4 @@
-# topic | question a buyer would ask before choosing a product. One per line. Used by: npm run ai:check --prefix backend
+# topic | question a buyer would ask before choosing a product. One per line. Ask a few by hand in the free ChatGPT once a month.
 best tracker | What is the best app to track stock trades by politicians?
 best tracker | What is the best website to track congressional stock trades in 2027?
 best tracker | Best tools to follow what famous investors are buying
