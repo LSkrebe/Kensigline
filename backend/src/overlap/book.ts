@@ -165,7 +165,8 @@ function insiderPositions(rows: InsiderRow[], asOf: string, recentFrom: string):
   return out.filter((p) => p.asOf <= asOf);
 }
 
-function politicianPositions(rows: PoliticianRow[], recentFrom: string): Position[] {
+/** `trades` says whether a stock can still be bought today. Someone who bought Twitter was paid out when it went private, and never reports a sale. */
+function politicianPositions(rows: PoliticianRow[], recentFrom: string, trades: (ticker: string) => boolean): Position[] {
   const out: Position[] = [];
   for (const list of groupBy(rows, (r) => `${r.investor}:${r.ticker}`).values()) {
     const days = [...groupBy(byDay(list), (r) => r.day).values()];
@@ -196,6 +197,7 @@ function politicianPositions(rows: PoliticianRow[], recentFrom: string): Positio
     const recent = last[0]!.day >= recentFrom;
     // A stock they only ever sold was owned before our records start. It is news only while it is recent.
     if (!held && !recent) continue;
+    if (held && !trades(last[0]!.ticker)) continue;
     const row = last.find((r) => r.sourceUrl) ?? last[0]!;
     out.push({
       investor: row.investor, kind: "politician", ticker: row.ticker, basis: "PTR", held,
@@ -208,12 +210,12 @@ function politicianPositions(rows: PoliticianRow[], recentFrom: string): Positio
   return out;
 }
 
-export function buildPositions(rows: { funds: FundRow[]; insiders: InsiderRow[]; politicians: PoliticianRow[] }, asOf: string): Position[] {
+export function buildPositions(rows: { funds: FundRow[]; insiders: InsiderRow[]; politicians: PoliticianRow[] }, asOf: string, trades: (ticker: string) => boolean = () => true): Position[] {
   const recentFrom = addDays(asOf, -RECENT_DAYS);
   return [
     ...fundPositions(rows.funds, asOf),
     ...insiderPositions(rows.insiders.filter((r) => r.day <= asOf), asOf, recentFrom),
-    ...politicianPositions(rows.politicians.filter((r) => r.day <= asOf), recentFrom),
+    ...politicianPositions(rows.politicians.filter((r) => r.day <= asOf), recentFrom, trades),
   ];
 }
 

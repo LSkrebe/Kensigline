@@ -134,6 +134,12 @@ async function politicianRows(from: string, delay: number, names: Names): Promis
   });
 }
 
+/** On the SEC's list of companies that trade now. Without the list we cannot tell, so nothing is left out. */
+async function stillTrades(): Promise<(ticker: string) => boolean> {
+  const listed = await getSecTickerTitleMap();
+  return (ticker) => !listed.size || listed.has(ticker) || listed.has(ticker.replace(".", "-"));
+}
+
 export type Book = {
   asOf: string;
   positions: Position[];
@@ -164,7 +170,7 @@ export function getBook(asOf: string | null = null, delay = 0): Promise<Book> {
     const funds = await fundRows(`t.transaction_at >= $3::date AND t.transaction_at < $4::date + 1`, [addDays(day, asOf ? -200 : -330), day], delay, raw);
     const insiders = await insiderRows(from, delay, raw);
     const politicians = await politicianRows(from, delay, raw);
-    const positions = buildPositions({ funds, insiders, politicians }, day);
+    const positions = buildPositions({ funds, insiders, politicians }, day, await stillTrades());
     const titles = await getSecTickerTitleMap();
     const names: Names = new Map();
     for (const p of positions) {

@@ -40,6 +40,14 @@ test("an award without a balance says nothing, and pay is not a purchase", () =>
   assert.deepEqual([p!.held, p!.change, p!.shares, p!.value], [true, null, 500, null]);
 });
 
+test("a stock that no longer trades is not a holding, and its sale is still news", () => {
+  const gone = () => false;
+  const of = (rows: PoliticianRow[], trades?: () => boolean) => buildPositions({ funds: [], insiders: [], politicians: rows }, "2026-12-31", trades);
+  assert.equal(of([ptr("2026-01-05", "buy")]).length, 1);
+  assert.equal(of([ptr("2026-01-05", "buy")], gone).length, 0);
+  assert.equal(of([ptr("2026-12-01", "sell")], gone)[0]!.change, "exited");
+});
+
 test("a politician's purchases add up until a full sale, and a range with no top stays open", () => {
   const [p] = build({ politicians: [ptr("2026-01-05", "buy"), ptr("2026-02-05", "sell"), ptr("2026-10-20", "buy"), ptr("2026-11-20", "buy", 50_000_001, null), ptr("2026-12-01", "partial")] });
   assert.deepEqual([p!.held, p!.change, p!.value, p!.valueHigh], [true, "reduced", 50_001_002, null]);

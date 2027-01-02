@@ -8,6 +8,7 @@ import { fetch13fFilingBundle } from "../../core/sec.js";
 import { buildParseMeta, logParseOutcome, type DocumentParseMeta } from "../../shared/parse-meta.js";
 import {
   ensureTrackedFiler,
+  normalizeTicker,
   ensureIssuer,
   insertFiling,
   replaceInstitutionTransactions,
@@ -332,9 +333,11 @@ async function filerHasPriorInstitutionTxns(filerId: string, beforeAt: string | 
 
 async function attachActivities(
   filerId: string,
-  mapped: Mapped13fHolding[],
+  holdings: Mapped13fHolding[],
   asOf: string | null,
 ): Promise<{ rows: HoldingRow[]; unchanged_holdings: number }> {
+  // Stored tickers use one spelling, and last quarter's shares are found by it.
+  const mapped = holdings.map((h) => ({ ...h, ticker: normalizeTicker(h.ticker) ?? h.ticker }));
   const beforeAt = asOf ? new Date(asOf).toISOString() : null;
   const baselineIngest = !(await filerHasPriorInstitutionTxns(filerId, beforeAt));
   const priors = await loadPriorFilerHoldingsBatch(

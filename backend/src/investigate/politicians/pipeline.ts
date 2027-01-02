@@ -378,6 +378,8 @@ export async function parseNextPoliticiansQueueItem(): Promise<ParseNextResult> 
       WHERE status IN ('ready_to_parse', 'queued', 'failed')
         AND source_type IN ('house_ptr', 'senate_ptr', 'oge_278t')
         AND (next_attempt_at IS NULL OR next_attempt_at <= now())
+        -- A scanned White House report takes minutes, so one at a time and the others go on.
+        AND (source_type <> 'oge_278t' OR NOT EXISTS (SELECT 1 FROM document_queue o WHERE o.source_type = 'oge_278t' AND o.status = 'parsing'))
       ORDER BY priority DESC, created_at ASC
       LIMIT 1
       FOR UPDATE SKIP LOCKED

@@ -195,6 +195,8 @@ CREATE INDEX filings_feed_kind_event_idx
   WHERE feed_kind IS NOT NULL AND event_at IS NOT NULL;
 
 CREATE INDEX filings_url_idx ON filings (url) WHERE url IS NOT NULL;
+-- Deleting a queue row looks up its filing.
+CREATE INDEX IF NOT EXISTS filings_queue_id_idx ON filings (queue_id);
 CREATE INDEX filings_parsed_at_idx ON filings (parsed_at DESC);
 -- Bundle-level dedupe for keys stored as `${sha}:${ticker}` (avoids LIKE seq-scans).
 CREATE INDEX filings_bundle_sha_idx ON filings (split_part(content_sha256, ':', 1));

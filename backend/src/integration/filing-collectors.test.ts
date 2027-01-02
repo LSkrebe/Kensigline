@@ -48,6 +48,14 @@ test("a sale is kept when the SEC writes the ticker differently or no longer lis
   assert.deepEqual((await db.query(`SELECT ticker, name FROM issuers ORDER BY 1`)).map((r: any) => [r.ticker, r.name]), [["BRK.B", "BERKSHIRE HATHAWAY INC"], ["NVDA", "NVIDIA CORP"], ["WBD", "Warner Bros. Discovery, Inc. - Series A Common Stock"]]);
 });
 
+test("one stock has one spelling, whoever reports it", opts, async () => {
+  const { ensureIssuer } = await import("../v2/canonical.js");
+  const ids = await Promise.all(["BRK-B", "BRK.B"].map(async (ticker) => (await ensureIssuer({ ticker, name: "BERKSHIRE HATHAWAY INC", preserveName: true })).id));
+  assert.equal(ids[0], ids[1]);
+  assert.equal((await ensureIssuer({ ticker: "T-PA", name: "AT&T INC" })).ticker, "T-PA");
+  await db.query(`DELETE FROM issuers WHERE ticker = 'T-PA'`);
+});
+
 test("one person stays one person, however the report spells the name", opts, async () => {
   for (const [i, name] of ["Hon. Marjorie Taylor Greene", "Hon. Marjorie Taylor Mrs Greene", "Mrs. Marjorie Taylor Greene"].entries()) await save(name, [line("NVDA", "NVIDIA [ST]")], `https://x/g${i}.pdf`);
   assert.deepEqual((await db.query(`SELECT slug FROM filers WHERE slug LIKE '%greene%'`)).map((r: any) => r.slug), ["marjorie-taylor-greene"]);

@@ -105,9 +105,11 @@ export function useTestEnvironment(databaseUrl: string, stubs: { resendUrl: stri
   });
 }
 
-const SEC_TITLES = { 0: { cik_str: 1045810, ticker: "NVDA", title: "NVIDIA CORP" }, 1: { cik_str: 320193, ticker: "AAPL", title: "Apple Inc." } };
+const SEC_TITLES = { 0: { cik_str: 1045810, ticker: "NVDA", title: "NVIDIA CORP" }, 1: { cik_str: 320193, ticker: "AAPL", title: "Apple Inc." },
+  2: { cik_str: 1652044, ticker: "GOOGL", title: "Alphabet Inc." }, 3: { cik_str: 1327567, ticker: "PANW", title: "Palo Alto Networks Inc" }, 4: { cik_str: 884394, ticker: "SPY", title: "STATE STREET SPDR S&P 500 ETF TRUST" },
+  5: { cik_str: 1318605, ticker: "TSLA", title: "Tesla, Inc." }, 6: { cik_str: 789019, ticker: "MSFT", title: "MICROSOFT CORP" }, 7: { cik_str: 1326801, ticker: "META", title: "Meta Platforms, Inc." } };
 
-/** Tests never reach the internet: only the local stubs and a two-row copy of the SEC ticker list answer. */
+/** Tests never reach the internet: only the local stubs and a short copy of the SEC ticker list answer. */
 export function blockInternet() {
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async (input: any, init?: any) => {

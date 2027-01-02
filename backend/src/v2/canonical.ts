@@ -12,11 +12,13 @@ import {
 
 export type { InstitutionTxnRow };
 
+/** Share classes are written with a dot, as people type them. The SEC writes BRK-B, politicians BRK.B, and it is one stock. */
 export function normalizeTicker(raw: string | null | undefined): string | null {
   const t = String(raw ?? "")
     .trim()
     .toUpperCase()
-    .replace(/[^A-Z0-9.-]/g, "");
+    .replace(/[^A-Z0-9.-]/g, "")
+    .replace(/^([A-Z]{1,4})-([A-C])$/, "$1.$2");
   return t || null;
 }
 

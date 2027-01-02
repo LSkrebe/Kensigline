@@ -46,11 +46,18 @@ export async function dailyCatchUp(mode: SecMode, now = new Date()): Promise<voi
 
 /** Most of the queue is other people's filings, kept only so the live feed does not fetch them twice. A month is plenty. */
 async function dropOldRejected(): Promise<void> {
-  const rows = await db.query<{ id: string }>(
-    `DELETE FROM document_queue
-     WHERE status = 'dead' AND last_error = 'skipped_outside_tracked_universe' AND source_type LIKE 'sec\\_%'
-       AND updated_at < now() - make_interval(days => $1) RETURNING id`,
-    [KEEP_REJECTED_DAYS],
-  );
-  if (rows.length) console.log(`[catch-up] dropped ${rows.length} old rejected filings from the queue`);
+  let dropped = 0;
+  // In small steps, because the first time there are tens of thousands.
+  for (let step = 0; step < 100; step++) {
+    const rows = await db.query<{ id: string }>(
+      `DELETE FROM document_queue WHERE id IN (
+         SELECT id FROM document_queue
+         WHERE status = 'dead' AND last_error = 'skipped_outside_tracked_universe' AND source_type LIKE 'sec\\_%'
+           AND updated_at < now() - make_interval(days => $1) LIMIT 1000) RETURNING id`,
+      [KEEP_REJECTED_DAYS],
+    );
+    dropped += rows.length;
+    if (rows.length < 1000) break;
+  }
+  if (dropped) console.log(`[catch-up] dropped ${dropped} old rejected filings from the queue`);
 }
