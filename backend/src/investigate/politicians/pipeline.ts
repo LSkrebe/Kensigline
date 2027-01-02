@@ -386,8 +386,9 @@ function pickNext() {
           AND source_type IN ('house_ptr', 'senate_ptr', 'oge_278t')
           AND (next_attempt_at IS NULL OR next_attempt_at <= now())
           -- Scans take minutes: one White House report and one paper House report at a time, and the others go on.
+          -- A reader reports every minute, so an older mark is left from a restart.
           AND (NOT ${isScan("document_queue")} OR NOT EXISTS (
-            SELECT 1 FROM document_queue o WHERE o.source_type = document_queue.source_type AND o.status = 'parsing' AND ${isScan("o")}))
+            SELECT 1 FROM document_queue o WHERE o.source_type = document_queue.source_type AND o.status = 'parsing' AND o.updated_at > now() - interval '3 minutes' AND ${isScan("o")}))
         ORDER BY priority DESC, created_at ASC
         LIMIT 1
         FOR UPDATE SKIP LOCKED

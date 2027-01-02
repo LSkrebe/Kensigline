@@ -117,4 +117,7 @@ test("scans are read one at a time, even when every worker asks at once", opts, 
   for (const n of [1, 2, 3]) await db.query(`INSERT INTO document_queue (url, source_type, status) VALUES ($1, 'house_ptr', 'ready_to_parse')`, [`https://x/810000${n}.pdf`]);
   const picked = await Promise.all([1, 2, 3].map(() => parseNextPoliticiansQueueItem().catch(() => ({ reason: "tried" }))));
   assert.ok(picked.filter((p: any) => p.reason === "no_work").length >= 1, "a second worker finds no free slot");
+  await db.query(`DELETE FROM document_queue`);
+  await db.query(`INSERT INTO document_queue (url, source_type, status, updated_at) VALUES ('https://x/8100004.pdf', 'house_ptr', 'parsing', now() - interval '5 minutes'), ('https://x/8100005.pdf', 'house_ptr', 'ready_to_parse', now())`);
+  assert.notEqual(((await parseNextPoliticiansQueueItem().catch(() => ({ reason: "tried" }))) as any).reason, "no_work", "a scan cut off by a restart does not hold the slot");
 });
