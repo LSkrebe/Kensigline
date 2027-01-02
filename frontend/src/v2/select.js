@@ -33,16 +33,16 @@ export const partnersOf = (pairs, id) =>
 const ROW_SORTS = {
   alike: ({ order }) => {
     const at = new Map(order.map((id, i) => [id, i]))
-    return (x, y) => (at.get(x.id) ?? 99) - (at.get(y.id) ?? 99)
+    return (x, y) => (at.get(x.id) ?? order.length) - (at.get(y.id) ?? order.length)
   },
   most: (_grid, { byInvestor }) => (x, y) => (byInvestor.get(y.id)?.size ?? 0) - (byInvestor.get(x.id)?.size ?? 0),
   name: () => (x, y) => x.name.localeCompare(y.name),
 }
 
 /** Rows with at least one square. The chosen investors come first, and then the ones most like them. */
-export function rowsOf(grid, index, { rows = 'alike', a, b }) {
+export function rowsOf(grid, index, { rows = 'most', a, b }) {
   const shown = new Set(grid.positions.map((p) => p.investor))
-  const sort = (ROW_SORTS[rows] ?? ROW_SORTS.alike)(grid, index)
+  const sort = (ROW_SORTS[rows] ?? ROW_SORTS.most)(grid, index)
   const near = a && !b ? new Map(partnersOf(grid.pairs, a).map((p) => [p.id, p.score])) : null
   const lead = (i) => (i.id === a ? 2 : i.id === b ? 1 : 0)
   return grid.investors

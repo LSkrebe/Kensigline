@@ -368,8 +368,8 @@ export async function persistPoliticianFiling(opts: {
   return parsedIds;
 }
 
-/** White House reports are often scans. House reports on paper have numbers that start with 8. */
-const isScan = (row: string) => `(${row}.source_type = 'oge_278t' OR (${row}.source_type = 'house_ptr' AND ${row}.url ~ '/8[0-9]+[.]pdf$'))`;
+/** White House reports are often scans. House reports on paper have seven-digit numbers, filed online eight. */
+const isScan = (row: string) => `(${row}.source_type = 'oge_278t' OR (${row}.source_type = 'house_ptr' AND ${row}.url ~ '/[89][0-9]{6}[.]pdf$'))`;
 
 /** Workers pick one after the other. Picking at the same instant, two would each see a free slot for a scan. */
 let lastPick: Promise<unknown> = Promise.resolve();

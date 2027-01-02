@@ -1430,11 +1430,6 @@
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/P000608.jpg",
     "source": "https://github.com/unitedstates/images"
   },
-  "scottpeters": {
-    "src": "/investors/scott-peters.webp",
-    "thumb": "/investors/thumbs/scott-peters.webp",
-    "source": "local"
-  },
   "loisfrankel": {
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/F000462.jpg",
     "source": "https://github.com/unitedstates/images"
@@ -3218,11 +3213,6 @@
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/M000194.jpg",
     "source": "https://github.com/unitedstates/images"
   },
-  "dianaharshbarger": {
-    "src": "/investors/diana-harshbarger.webp",
-    "thumb": "/investors/thumbs/diana-harshbarger.webp",
-    "source": "local"
-  },
   "harshbarger": {
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/H001086.jpg",
     "source": "https://github.com/unitedstates/images"
@@ -4169,11 +4159,6 @@
   "mciver": {
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/M001229.jpg",
     "source": "https://github.com/unitedstates/images"
-  },
-  "tonywied": {
-    "src": "/investors/tony-wied.webp",
-    "thumb": "/investors/thumbs/tony-wied.webp",
-    "source": "local"
   },
   "wied": {
     "src": "https://raw.githubusercontent.com/unitedstates/images/gh-pages/congress/225x275/W000829.jpg",
@@ -5996,11 +5981,6 @@
     "hero": "#2f5f8a",
     "position": "center 22%"
   },
-  "donbeyer": {
-    "src": "/investors/don-beyer.webp",
-    "thumb": "/investors/thumbs/don-beyer.webp",
-    "source": "local"
-  },
   "sundarpichai": {
     "src": "/investors/sundar-pichai.webp",
     "thumb": "/investors/thumbs/sundar-pichai.webp",
@@ -6009,11 +5989,6 @@
   "michaeldell": {
     "src": "/investors/michael-dell.webp",
     "thumb": "/investors/thumbs/michael-dell.webp",
-    "source": "local"
-  },
-  "michaelsaylor": {
-    "src": "/investors/michael-saylor.webp",
-    "thumb": "/investors/thumbs/michael-saylor.webp",
     "source": "local"
   },
   "ryancohen": {

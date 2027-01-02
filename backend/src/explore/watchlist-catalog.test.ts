@@ -25,8 +25,8 @@ test("politicians are recognised in every way the reports write them, and namesa
   const who = (name: string) => trackedPolitician(name)?.id ?? null;
   const known: [string, string][] = [
     ["Pelosi, Hon.. Nancy", "nancy-pelosi"], ["Greene, Hon.. Marjorie Taylor Mrs", "marjorie-taylor-greene"], ["Franklin, Hon.. Scott Scott", "scott-franklin"],
-    ["Beyer, Hon.. Donald Sternoff Jr.", "don-beyer"], ["McClain Delaney, Hon.. April", "april-mcclain-delaney"], ["McClain, Hon.. Lisa", "lisa-mcclain"],
-    ["Peters, Hon.. Scott H.", "scott-peters"], ["Wied, Tony", "tony-wied"], ["Trump, Donald J", "donald-trump"], ["David H Mccormick", "dave-mccormick"], ["Thomas H Tuberville", "tommy-tuberville"],
+    ["Bresnahan, Hon.. Robert P. Jr.", "rob-bresnahan"], ["McClain Delaney, Hon.. April", "april-mcclain-delaney"], ["McClain, Hon.. Lisa", "lisa-mcclain"],
+    ["Biggs, Sheri", "sheri-biggs"], ["Trump, Donald J", "donald-trump"], ["David H Mccormick", "dave-mccormick"], ["Thomas H Tuberville", "tommy-tuberville"],
   ];
   for (const [name, id] of known) assert.equal(who(name), id, name);
   for (const name of ["Gary C Peters", "Trump, Ivanka", "Scott, Hon.. Austin", "Goldman, Hon.. Craig", "Rick Scott", "Franklin", "", "Delaney, Hon.. John"]) assert.equal(who(name), null, name);

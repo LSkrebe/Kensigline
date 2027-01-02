@@ -729,7 +729,6 @@ export const METHODOLOGY = [
     bullets: [
       'Sundar Pichai: Lukasz Kobus, European Commission, CC BY 4.0.',
       'Michael Dell: Village Global, CC BY 2.0.',
-      'Michael Saylor: ReasonTV, CC BY 3.0.',
       'Ryan Cohen: Bill Jerome, CC BY-SA 4.0.',
       'Brian Armstrong: TechCrunch, CC BY 2.0.',
     ],

@@ -337,7 +337,8 @@ async function attachActivities(
   asOf: string | null,
 ): Promise<{ rows: HoldingRow[]; unchanged_holdings: number }> {
   // Stored tickers use one spelling, and last quarter's shares are found by it.
-  const mapped = holdings.map((h) => ({ ...h, ticker: normalizeTicker(h.ticker) ?? h.ticker }));
+  // "NONE" is what private funds print for a symbol.
+  const mapped = holdings.map((h) => ({ ...h, ticker: normalizeTicker(h.ticker) ?? h.ticker })).filter((h) => h.ticker !== "NONE");
   const beforeAt = asOf ? new Date(asOf).toISOString() : null;
   const baselineIngest = !(await filerHasPriorInstitutionTxns(filerId, beforeAt));
   const priors = await loadPriorFilerHoldingsBatch(

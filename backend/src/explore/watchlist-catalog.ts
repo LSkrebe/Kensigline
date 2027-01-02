@@ -330,39 +330,11 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     matchNames: ["Debbie Wasserman Schultz"],
   },
   {
-    id: "scott-peters",
-    name: "Scott Peters",
-    slugs: ["scott-peters", "hon-scott-h-peters", "hon-scott-peters"],
-    mode: "politicians",
-    matchNames: ["Scott Peters", "Scott H. Peters"],
-  },
-  {
-    id: "don-beyer",
-    name: "Don Beyer",
-    slugs: ["don-beyer", "hon-donald-sternoff-beyer-jr", "hon-donald-sternoff-beyer"],
-    mode: "politicians",
-    matchNames: ["Don Beyer", "Donald Beyer", "Donald Sternoff Beyer Jr"],
-  },
-  {
     id: "sheri-biggs",
     name: "Sheri Biggs",
     slugs: ["sheri-biggs", "hon-sheri-biggs"],
     mode: "politicians",
     matchNames: ["Sheri Biggs"],
-  },
-  {
-    id: "diana-harshbarger",
-    name: "Diana Harshbarger",
-    slugs: ["diana-harshbarger", "hon-diana-harshbarger"],
-    mode: "politicians",
-    matchNames: ["Diana Harshbarger"],
-  },
-  {
-    id: "tony-wied",
-    name: "Tony Wied",
-    slugs: ["tony-wied", "hon-tony-wied"],
-    mode: "politicians",
-    matchNames: ["Tony Wied"],
   },
   {
     id: "scott-franklin",
@@ -409,14 +381,6 @@ export const EXPLORE_WATCHLIST_CATALOG: ExploreWatchlistCatalogEntry[] = [
     mode: "insiders",
     matchNames: ["Benioff Marc", "Marc Benioff"],
     ciks: ["1294693"],
-  },
-  {
-    id: "michael-saylor",
-    name: "Michael Saylor",
-    slugs: ["michael-saylor", "saylor-michael-j"],
-    mode: "insiders",
-    matchNames: ["SAYLOR MICHAEL J", "Michael Saylor"],
-    ciks: ["1079782"],
   },
   {
     id: "ryan-cohen",
@@ -586,7 +550,7 @@ const nameWords = (raw: string | null | undefined) =>
 
 /**
  * The tracked politician with this name, or null. Congress has no filer ids, so every word of a known name must be there
- * in full: "Peters, Hon. Scott H." is Scott Peters, "Austin Scott" is not Rick Scott.
+ * in full: "Goldman, Hon. Daniel S." is Daniel Goldman, "Austin Scott" is not Rick Scott.
  */
 export function trackedPolitician(name: string | null | undefined): ExploreWatchlistCatalogEntry | null {
   const words = new Set(nameWords(name));

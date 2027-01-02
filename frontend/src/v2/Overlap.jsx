@@ -10,7 +10,7 @@ import { Change, CompanyLink, Empty, Face, Faces, Link, PositionSize, Segmented,
 const SHOWS = [['', 'All holdings'], ['new', 'New positions'], ['added', 'Bought more'], ['reduced', 'Sold some'], ['exited', 'Exited or sold']]
 const MINS = [['1', 'Any company'], ...['2', '3', '4', '5', '6'].map((n) => [n, `Held by ${n} or more`])]
 const COLUMN_SORTS = [['holders', 'Columns: most investors'], ['value', 'Columns: most fund money'], ['company', 'Columns: by name']]
-const ROW_SORTS = [['alike', 'Rows: alike together'], ['most', 'Rows: most stocks'], ['name', 'Rows: by name']]
+const ROW_SORTS = [['most', 'Rows: most stocks'], ['alike', 'Rows: alike together'], ['name', 'Rows: by name']]
 
 /** Who owns the same things, as a table or as a map, with the same filters and the same side panel. */
 export function Overlap() {
@@ -41,7 +41,7 @@ export function Overlap() {
   const b = at('b')
   const group = grid && at('g') ? (grid.groups[Number(at('g')) - 1] ?? null) : null
   const change = at('change')
-  const choice = useMemo(() => ({ a, b, rows: at('rows', 'alike') }), [a, b, params.get('rows')]) // eslint-disable-line react-hooks/exhaustive-deps
+  const choice = useMemo(() => ({ a, b, rows: at('rows', 'most') }), [a, b, params.get('rows')]) // eslint-disable-line react-hooks/exhaustive-deps
   const focus = useMemo(() => (index ? focusOf({ a, b, c: one, group }, index) : null), [index, a, b, one, group])
 
   const clear = () => (a || b || one || group ? set({ a: null, b: null, c: null, g: null }, true) : undefined)
@@ -84,7 +84,7 @@ export function Overlap() {
         {view === 'matrix' ? (
           <>
             <Select hideLabel label="Columns" value={at('sort', 'holders')} options={COLUMN_SORTS} onChange={(v) => set({ sort: v })} />
-            <Select hideLabel label="Rows" value={at('rows', 'alike')} options={ROW_SORTS} onChange={(v) => set({ rows: v })} />
+            <Select hideLabel label="Rows" value={at('rows', 'most')} options={ROW_SORTS} onChange={(v) => set({ rows: v })} />
             <Select hideLabel label="Square size" value={size} options={[['value', 'Sized by amount'], ['weight', 'Sized by share of portfolio']]} onChange={(v) => set({ size: v === 'value' ? null : v })} />
           </>
         ) : null}

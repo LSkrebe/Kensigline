@@ -134,6 +134,20 @@ export async function parseNextInsiderQueueItem(): Promise<ParseNextResult> {
       return { processed: false, reason: "skipped", queue_id: queueId, skip_reason: "outside_tracked_universe" };
     }
 
+    // Executives also report stakes in private funds, whose symbol is "NONE" or "N/A". Nobody can buy those.
+    if (!issuerTicker || /^(none|n\/?a|[-.]+)$/i.test(issuerTicker.trim())) {
+      await markQueueDead(queueId, "skipped_no_listed_stock");
+      logParseOutcome({
+        source_type: next.source_type,
+        queue_id: queueId,
+        outcome: "skipped",
+        path: "deterministic/insider",
+        skip_reason: "no_listed_stock",
+        llm_used: false,
+      });
+      return { processed: false, reason: "skipped", queue_id: queueId, skip_reason: "no_listed_stock" };
+    }
+
     // Without it the filing would be stored as if it had been filed today.
     if (!formatIso(filedAt)) throw new Error("form4_missing_filing_date");
 
