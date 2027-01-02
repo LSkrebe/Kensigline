@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {parseOge278tPdfText} from './oge-278t-parse.js';import {resolveStockNames} from './resolve-stock.js';
+import {parseOge278tPdfText} from './oge-278t-parse.js';import {companyInAsset,currentTicker,resolveStockNames} from './resolve-stock.js';
 const header="Filer's Name Paj\nDonald J Trump Page 02 of 34\nTransactions\n";
 test('OCR table separators, repeated rows and stock names are preserved',()=>{
  const p=parseOge278tPdfText(header+'1 Apple Inc sale 6/23/2026 No|$50,001 - $100,000\n2 Apple Inc sale 6/23/2026 No|$50,001 - $100,000','https://example.test/08.12.2026-278T.pdf');
@@ -28,4 +28,12 @@ test('a company that also lists notes or preferred shares is its own stock, and 
 test('a report date before its own trades is replaced by the date in the file name',()=>{
  const p=parseOge278tPdfText('OGE Received: 1/5/2026\n'+header+'1 Apple Inc sale 6/23/2026 No|$50,001 - $100,000','https://x/$FILE/Donald J. Trump 7.2.26 278-T.pdf');
  assert.equal(p.filed_at,'2026-07-02');assert.equal(p.transactions[0]!.notification_date,'2026-07-02');
+});
+test('a renamed ticker follows the company, and account text never becomes a company name',()=>{
+ const titles=new Map([['META','Meta Platforms, Inc.'],['METAM','Meta Platforms, Inc.'],['XYZ','Block, Inc.'],['BRK-B','BERKSHIRE HATHAWAY INC'],['BRK-A','BERKSHIRE HATHAWAY INC']]);
+ const block='F S: New S O: 150 Main Street Trust > Bank of America Block, Inc. Class A Common Stock, (SQ) [ST]';
+ assert.equal(companyInAsset(block),'Block, Inc.');
+ assert.equal(companyInAsset('Company Ltd. (TSM) [ST] F S: New S O: 150 Main Street Trust > Bank of America TENCENT HLDIGS LTD (TCTZF) [ST]'),'TENCENT HLDIGS LTD');
+ assert.equal(companyInAsset('Kite Realty Group Trust Common Stock (KRG) [ST]'),'Kite Realty Group Trust');
+ assert.deepEqual([currentTicker('FB','Meta Platforms, Inc. - Class A Common Stock (FB) [ST]',titles),currentTicker('SQ',block,titles),currentTicker('BRK.B','Berkshire Hathaway Inc. New Common Stock (BRK.B) [ST]',titles),currentTicker('WBD','Warner Bros. Discovery, Inc. (WBD) [ST]',titles)],['META','XYZ','BRK.B','WBD']);
 });

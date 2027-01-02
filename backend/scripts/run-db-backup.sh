@@ -5,6 +5,7 @@
 # To restore: pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" <file>
 set -euo pipefail
 umask 077
+trap 'echo "[db-backup] FAILED at line $LINENO" >&2' ERR
 
 APP_DIR="${APP_DIR:-/opt/kensigline}"
 DIR="${APP_DIR}/backups/daily"
@@ -21,9 +22,10 @@ flock -n 9 || exit 0
 
 FILE="${DIR}/mercerline-$(date +%F).dump"
 nice -n 19 pg_dump -Fc -f "${FILE}.part" "$DATABASE_URL"
-pg_restore --list "${FILE}.part" | grep -q 'TABLE DATA public filings '
+LIST="$(pg_restore --list "${FILE}.part")"
+[[ "$LIST" == *"TABLE DATA public filings "* ]]
 mv "${FILE}.part" "$FILE"
-[[ "$(date +%u)" == 7 ]] && cp "$FILE" "${DIR}/sunday-$(date +%F).dump"
+if [[ "$(date +%u)" == 7 ]]; then cp "$FILE" "${DIR}/sunday-$(date +%F).dump"; fi
 
 if [[ "$(date +%u)" == 7 || "${1:-}" == "--restore-test" ]]; then
   as_postgres() { (cd / && nice -n 19 runuser -u postgres -- "$@"); }

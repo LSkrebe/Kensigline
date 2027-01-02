@@ -1,4 +1,4 @@
-import {resolveStockNames} from './resolve-stock.js';
+import { companyInAsset, currentTicker, resolveStockNames } from './resolve-stock.js';
 import { db } from "../../core/db.js";
 import { loadSenateReports } from "../../core/senate.js";
 import { buildParseMeta, logParseOutcome } from "../../shared/parse-meta.js";
@@ -214,9 +214,7 @@ function promptVersionForSource(source: PoliticianPtrSource): string {
  * Company names by ticker, for the tickers we trust. The SEC lists only companies that still trade and writes BRK.B as
  * BRK-B, so a ticker also counts when we already know the stock or the report itself prints it as "(WBD) [ST]".
  */
-async function stockNames(lines: PoliticianTxn[]): Promise<Map<string, string>> {
-  const sec = await getSecTickerTitleMap();
-  if (!sec.size) throw new Error("sec_ticker_list_unavailable");
+async function stockNames(lines: PoliticianTxn[], sec: Map<string, string>): Promise<Map<string, string>> {
   const tickers = [...new Set(lines.map((t) => String(t.ticker ?? "").trim().toUpperCase()).filter(Boolean))];
   const known = new Map(
     (await db.query<{ ticker: string; name: string }>(`SELECT ticker, name FROM issuers WHERE ticker = ANY($1::text[])`, [tickers])).map((r) => [r.ticker, r.name]),
@@ -224,7 +222,7 @@ async function stockNames(lines: PoliticianTxn[]): Promise<Map<string, string>> 
   const names = new Map<string, string>();
   for (const ticker of tickers) {
     const printed = lines.find((t) => t.ticker === ticker && t.asset_name?.match(/\(([A-Z.]+)\)\s*\[(?:ST|OP)\]$/)?.[1] === ticker)?.asset_name;
-    const name = known.get(ticker) ?? sec.get(ticker) ?? sec.get(ticker.replace(".", "-")) ?? printed?.replace(/\s*\([A-Z.]+\)\s*\[(?:ST|OP)\]$/, "");
+    const name = known.get(ticker) ?? sec.get(ticker) ?? sec.get(ticker.replace(".", "-")) ?? (printed && (companyInAsset(printed) || ticker));
     if (name) names.set(ticker, name);
   }
   return names;
@@ -248,10 +246,13 @@ export async function persistPoliticianFiling(opts: {
     return [];
   }
   if (chamber === "house" && !filing.filed_at) throw new Error("house_ptr_missing_signature_date");
-  const txP = filterReportableStockTransactions(filing.transactions);
-  if (!txP.length) return [];
+  const reportable = filterReportableStockTransactions(filing.transactions);
+  if (!reportable.length) return [];
+  const sec = await getSecTickerTitleMap();
+  if (!sec.size) throw new Error("sec_ticker_list_unavailable");
+  const txP = reportable.map((t) => (t.ticker ? { ...t, ticker: currentTicker(t.ticker.trim().toUpperCase(), t.asset_name ?? "", sec) } : t));
 
-  const names = await stockNames(txP);
+  const names = await stockNames(txP, sec);
   const byTicker = new Map<string, PoliticianTxn[]>();
   for (const t of txP) {
     const ticker = String(t?.ticker ?? "").trim().toUpperCase();

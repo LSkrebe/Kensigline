@@ -45,7 +45,7 @@ async function save(name: string, transactions: any[], url: string) {
 test("a sale is kept when the SEC writes the ticker differently or no longer lists the company", opts, async () => {
   const ids = await save("Hon. Nancy Pelosi", [line("WBD", "Warner Bros. Discovery, Inc. - Series A Common Stock (WBD) [ST]"), line("BRK.B", "Berkshire Hathaway Inc. New Common Stock (BRK.B) [ST]"), line("NVDA", "NVIDIA Corporation [ST]"), line("ZZZQ", "garbled text [ST]")], "https://x/1.pdf");
   assert.equal(ids.length, 3);
-  assert.deepEqual((await db.query(`SELECT ticker, name FROM issuers ORDER BY 1`)).map((r: any) => [r.ticker, r.name]), [["BRK.B", "BERKSHIRE HATHAWAY INC"], ["NVDA", "NVIDIA CORP"], ["WBD", "Warner Bros. Discovery, Inc. - Series A Common Stock"]]);
+  assert.deepEqual((await db.query(`SELECT ticker, name FROM issuers ORDER BY 1`)).map((r: any) => [r.ticker, r.name]), [["BRK.B", "BERKSHIRE HATHAWAY INC"], ["NVDA", "NVIDIA CORP"], ["WBD", "Warner Bros. Discovery, Inc. - Series A"]]);
 });
 
 test("one stock has one spelling, whoever reports it", opts, async () => {

@@ -31,17 +31,41 @@ function ownStock(tickers: string[], asset: string): string | null {
   return null;
 }
 
-/** Exact names only, after writing both the same way, and only when one listed stock has that name. Nothing is guessed. */
-export function resolveStockNames<T extends { ticker: string | null; asset_name: string | null; asset_type: string | null }>(rows: T[], titles: Map<string, string>): T[] {
+/** The listed stock with exactly this company name, once both are written the same way. */
+function stocksByName(titles: Map<string, string>): (name: string) => string | null {
   const names = new Map<string, string[]>();
   for (const [ticker, title] of titles) {
     const key = normalize(title);
     names.set(key, [...(names.get(key) ?? []), ticker]);
   }
+  return (name) => {
+    const key = normalize(name);
+    return key ? ownStock(names.get(key) ?? [], name) : null;
+  };
+}
+
+/** The company in a House line, without the ticker, the kind of share, and the account text that runs into it. */
+export function companyInAsset(asset: string): string {
+  return asset
+    .replace(/\s*\([A-Z.]+\)\s*\[(?:ST|OP)\]\s*$/, "")
+    .replace(/^.*\[(?:ST|OP)\]\s*/, "")
+    .replace(/^.*\bS O: .*(?:Bank of America|IRA|Account|Brokerage|Trust)\s+(?:D: Ticker \S+\s+)?/, "")
+    .replace(/[\s,-]*\b(?:Class [A-C] )?(?:Common Stock|Capital Stock|Ordinary Shares?|American Depositary).*$/i, "")
+    .trim();
+}
+
+/** A company can change its ticker, as FB became META, and reports keep printing the old one for years. */
+export function currentTicker(ticker: string, asset: string, titles: Map<string, string>): string {
+  if (titles.has(ticker) || titles.has(ticker.replace(".", "-"))) return ticker;
+  return stocksByName(titles)(companyInAsset(asset)) ?? ticker;
+}
+
+/** Exact names only, after writing both the same way, and only when one listed stock has that name. Nothing is guessed. */
+export function resolveStockNames<T extends { ticker: string | null; asset_name: string | null; asset_type: string | null }>(rows: T[], titles: Map<string, string>): T[] {
+  const stock = stocksByName(titles);
   return rows.map((row) => {
     if (row.ticker || !row.asset_name || /\b(bond|note|due|treasury|municipal|debenture|option|warrant|fund|ETF|preferred|pfd)\b|%/i.test(row.asset_name)) return row;
-    const key = normalize(row.asset_name);
-    const ticker = key ? ownStock(names.get(key) ?? [], row.asset_name) : null;
+    const ticker = stock(row.asset_name);
     return ticker ? { ...row, ticker, asset_type: "ST", asset_name: `${row.asset_name} [ST]` } : row;
   });
 }
