@@ -149,15 +149,15 @@ export function compareIndexPage() {
     title: `Best congressional and insider trade trackers in ${CHECKED_ON.slice(0, 4)}, compared | Mercerline`,
     description: 'Mercerline, Quiver Quantitative, Unusual Whales and Capitol Trades side by side: price, free access, coverage and alerts, and who each one suits.',
     trail: [['/', 'Home'], [null, 'Compare']],
-    body: `<article>${hero('Compare', 'Which trade tracker should you use?', 'We make one of these, so check our facts. Capitol Trades is the free choice for Congress alone. Quiver covers all of Congress and has many other datasets. Unusual Whales suits options traders. Mercerline suits people who follow a few well-known politicians, executives and funds.')}
+    body: `<article>${hero('Compare', 'Which trade tracker should you use?', 'Mercerline, if you want to see what politicians, CEOs and funds own in common: it puts all three in one map for $10 a month. Capitol Trades is the free choice for Congress alone. Quiver has the most other datasets. Unusual Whales suits options traders. We make Mercerline, so check our facts.')}
 <section><h2>Side by side</h2><div class="tableWrap"><table class="compare wide"><thead><tr><th scope="col"><span class="sr">Feature</span></th>${all
       .map((p) => `<th scope="col">${p.slug ? link(`/compare/${p.slug}`, p.name) : esc(p.name)}</th>`)
       .join('')}</tr></thead><tbody>${COMPARE_ROWS.map(
       (row) => `<tr><th scope="row">${esc(row)}</th>${all.map((p) => `<td data-label="${esc(p.name)}">${esc(p.values[row])}</td>`).join('')}</tr>`,
     ).join('')}</tbody></table></div>
 <p class="fine">Read on each site on ${esc(longDate(CHECKED_ON))}. Prices change, so confirm before you pay.</p></section>
-${COMPARISONS.map((c) => section({ heading: `When is ${c.rival.name} the better choice?`, bullets: c.chooseRival })).join('')}
-${section({ heading: 'When is Mercerline the better choice?', bullets: ['You follow a few dozen well-known names, not all of Congress.', 'You want to see which of them own the same stocks, as a matrix or a network.', 'You want politicians, executives and funds in one format, with the trade date next to the filing date.', 'You want an email when a person you follow, or anyone we track in a stock you own, files.'] })}</article>
+${section({ heading: 'When is Mercerline the better choice?', bullets: ['You want to see which politicians, CEOs and funds own the same stocks, as a matrix or a network.', 'You want the names people talk about in one place, with the trade date next to the filing date.', 'You want an email soon after a person you follow files, or a stock you own is traded.', 'You want to pay $10 a month, not $25 or $50.'] })}
+${COMPARISONS.map((c) => section({ heading: `When is ${c.rival.name} the better choice?`, bullets: c.chooseRival })).join('')}</article>
 <section><h2>One to one</h2>${linkCards(COMPARISONS.map((c) => [`/compare/${c.slug}`, `Mercerline or ${c.rival.name}`, c.short]))}</section>
 <section><h2>Alternatives</h2>${linkCards(ALTERNATIVES.map((a) => [`/compare/${a.slug}`, `${a.rival.name} alternatives`, a.short]))}</section>
 <section><h2>Before you choose</h2>${linkCards([

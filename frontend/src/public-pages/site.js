@@ -46,11 +46,11 @@ ${linkCards([
 export function aboutPage() {
   return {
     path: '/about',
-    title: 'What is Mercerline? Price, coverage and limits',
-    description: SITE_DESCRIPTION,
+    title: 'What is Mercerline? The investor overlap tracker, explained',
+    description: `Mercerline shows what ${COVERAGE_LINE} own, what they just traded and which stocks they share, for $10 a month.`,
     trail: [HOME, [null, 'About']],
     schema: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'What is Mercerline?', description: SITE_CATEGORY, url: `${SITE}/about`, mainEntity: { '@id': `${SITE}/#organization` } }],
-    body: `<article>${hero('About', 'What is Mercerline?', `Mercerline is a website that tracks the stock trades disclosed by ${COVERAGE_LINE}, and shows which stocks they have in common.`)}
+    body: `<article>${hero('About', 'What is Mercerline?', `Mercerline shows what ${COVERAGE_LINE} own, what they just traded and which stocks they have in common. It is a quick way to see where Washington, the boardroom and Wall Street meet.`)}
 <section><h2>The facts</h2><table class="facts"><tbody>${ABOUT_FACTS.map(([k, v]) => row([esc(k), esc(v)])).join('')}</tbody></table></section>
 ${ABOUT.map(section).join('')}</article>
 ${linkCards([

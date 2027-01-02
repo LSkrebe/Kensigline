@@ -6,7 +6,7 @@ import { formatUsd, STANDARD_MONTHLY_USD, STANDARD_YEARLY_USD } from '../billing
 import { GAP_NOTE } from '../dataStatus.js'
 import { EXPLORE_WATCHLIST_CATALOG } from '../exploreWatchlistCatalog.js'
 
-export const CHECKED_ON = '2027-01-01'
+export const CHECKED_ON = '2027-01-02'
 
 const count = (mode) => EXPLORE_WATCHLIST_CATALOG.filter((p) => p.mode === mode).length
 export const COVERAGE = {
@@ -46,13 +46,13 @@ export const FUND_PEOPLE = {
 export const ANSWERS = [
   {
     slug: 'which-investors-own-the-same-stocks',
-    updated: '2027-01-01',
+    updated: '2027-01-02',
     question: 'How do I see which politicians, CEOs and funds own the same stocks?',
     short:
-      'Put their disclosed holdings side by side and count who appears under each stock. Mercerline does this for a chosen list of politicians, executives and funds, as a matrix and a network. Its free overlap page lists the most shared stocks, and members can compare any two investors.',
+      `Mercerline does it for you. It maps the disclosed holdings of ${COVERAGE_LINE} in one matrix and one network, so you see at a glance which stocks they share. The most shared stocks are free to see, and members can compare any two investors side by side.`,
     sections: [
       {
-        heading: 'How to do it by hand',
+        heading: 'What it takes to do it by hand',
         bullets: [
           'Funds: open each fund’s latest Form 13F on the SEC’s EDGAR site. It lists every US-listed stock the fund held at quarter end.',
           'Executives: read the “shares owned after the transaction” column on their latest Form 4.',
@@ -60,7 +60,7 @@ export const ANSWERS = [
         ],
       },
       {
-        heading: 'Why the three groups are not equal',
+        heading: 'What each filing can tell you',
         paragraphs: [
           'A fund’s list is complete for US-listed stocks but up to 45 days old. An executive’s count is exact but covers one company. A politician reports trades, not holdings, so their side is always an estimate. Shares they owned before their first report may not appear at all.',
         ],
@@ -68,7 +68,7 @@ export const ANSWERS = [
       {
         heading: 'What overlap does not tell you',
         paragraphs: [
-          'Two people can own a stock for different reasons. Large companies such as Microsoft turn up in many portfolios because they make up a large part of the market. Overlap is a place to start reading, not a reason to buy.',
+          'It shows where well-known investors meet, and not why each of them bought. Large companies such as Microsoft turn up in many portfolios because they make up a large part of the market. The interesting squares are often the smaller names.',
         ],
       },
     ],
@@ -105,10 +105,10 @@ export const ANSWERS = [
   },
   {
     slug: 'which-politicians-own-a-stock',
-    updated: '2027-01-01',
+    updated: '2027-01-02',
     question: 'How do I see which politicians own a stock such as Nvidia?',
     short:
-      'Look the stock up on a tracker that groups reports by company, then check the reports behind it. Politicians report trades within 45 days and holdings once a year, so any list of owners is an estimate. Mercerline’s free stock pages show which of the politicians we track reported trades in it.',
+      'Open the stock’s free page on Mercerline. It lists the politicians, executives and funds we track who reported trades in it, with dates, dollar ranges and the filing behind each one. Politicians report trades within 45 days and holdings once a year, so any list of current owners is an estimate.',
     sections: [
       {
         heading: 'The two reports to check',
@@ -126,7 +126,7 @@ export const ANSWERS = [
       {
         heading: 'What Mercerline counts',
         paragraphs: [
-          `We follow ${COVERAGE.politicians} politicians, not all of Congress. For every member of Congress, use Capitol Trades, Quiver Quantitative or Unusual Whales.`,
+          `${COVERAGE_LINE}, all in one place, so a stock page shows you more than Congress. If you need every member of Congress, use Capitol Trades, Quiver Quantitative or Unusual Whales.`,
         ],
       },
     ],
@@ -139,16 +139,16 @@ export const ANSWERS = [
   },
   {
     slug: 'cheapest-congress-trade-alerts',
-    updated: '2027-01-01',
+    updated: '2027-01-02',
     question: 'What is the cheapest way to get alerts on politicians’ stock trades?',
     short:
-      'Free, if a weekly email is enough: Disclosed Capitol sends weekly trade alerts and Capitol Trades has a weekly newsletter. For more, Disclosed Capitol starts at $6 a month, Mercerline is $10 and also covers executives and funds, Quiver Quantitative is $25 when billed yearly, and Unusual Whales starts at $50.',
+      'For politicians, executives and funds together, Mercerline is $10 a month, against $25 at Quiver Quantitative (billed yearly) and $50 at Unusual Whales. For Congress alone, Disclosed Capitol starts at $6 a month. A weekly email is free from Disclosed Capitol and Capitol Trades.',
     sections: [
       {
         heading: 'What you get for the price',
         bullets: [
+          `Mercerline, ${formatUsd(STANDARD_MONTHLY_USD)}: an email soon after someone you follow files, or when anyone we track trades a stock you own, plus the full overlap map. Covers ${COVERAGE_LINE}.`,
           'Disclosed Capitol, from $6: every member of Congress, email alerts and data access for developers.',
-          `Mercerline, ${formatUsd(STANDARD_MONTHLY_USD)}: an email soon after someone you follow files, or when anyone we track trades a stock you own. ${COVERAGE_LINE}, not all of Congress.`,
           'Quiver Quantitative, $25 billed yearly: alerts plus many other datasets.',
           'Unusual Whales, from $50: 25 custom alerts, all of Congress and live options flow.',
         ],
@@ -161,7 +161,7 @@ export const ANSWERS = [
       },
       {
         heading: 'When were these prices checked?',
-        paragraphs: ['On January 1, 2027, on each company’s own site. We make Mercerline, so check the others yourself. Unusual Whales was running a sale that day; the price here is its list price.'],
+        paragraphs: ['On January 2, 2027, on each company’s own site. We make Mercerline, so check the others yourself. Unusual Whales was running a sale that day; the price here is its list price.'],
       },
     ],
     links: [
@@ -177,23 +177,24 @@ export const ANSWERS = [
   },
   {
     slug: 'alert-when-a-ceo-buys-stock',
-    updated: '2027-01-01',
+    updated: '2027-01-02',
     question: 'How do I get an alert when a CEO buys their own company’s stock?',
     short:
-      'The SEC offers free RSS feeds of company filings, and a Form 4 appears there within two business days of the trade. The feed also carries awards and tax lines, so you have to sort them. Mercerline emails members when one of the executives we track reports an open-market trade.',
+      `Follow the CEO on Mercerline and you get an email soon after they report an open-market trade, with awards and tax lines already taken out. It covers ${COVERAGE.insiders} executives, including Jensen Huang and Elon Musk. For any other company, the SEC has free RSS feeds of every Form 4.`,
     sections: [
       {
-        heading: 'The free way',
+        heading: 'The easy way',
+        paragraphs: [
+          `Pick from ${COVERAGE.insiders} executives, including Jensen Huang, Elon Musk and Tim Cook. Mercerline reads each Form 4 as it arrives, keeps the real purchases and sales, and emails you. You can also follow a stock, and hear when anyone we track trades it.`,
+        ],
+      },
+      {
+        heading: 'The free way, for any company',
         bullets: [
           'Find the company on EDGAR and filter its filings to Form 4.',
           'Follow the RSS feed of that list in any feed reader.',
           'Open each filing and look for code P, which means an open-market purchase.',
-        ],
-      },
-      {
-        heading: 'The easier way',
-        paragraphs: [
-          `Mercerline follows ${COVERAGE.insiders} executives, including Jensen Huang, Elon Musk and Tim Cook, and leaves out awards and tax lines. If your company is not on that list, use the SEC feed or a screener that covers every insider, such as OpenInsider.`,
+          'To screen every insider at once, use OpenInsider.',
         ],
       },
     ],
@@ -231,9 +232,10 @@ export const ANSWERS = [
   },
   {
     slug: 'how-to-track-nancy-pelosi-stock-trades',
+    updated: '2027-01-02',
     question: 'How do I track Nancy Pelosi’s stock trades?',
     short:
-      'Read the periodic transaction reports filed with the House Clerk. Each one lists the asset, buy or sell, the date and a dollar range. They can appear up to 45 days after the trade. Mercerline’s free Nancy Pelosi page lists the latest ones with both dates.',
+      'Open Mercerline’s free Nancy Pelosi page. It lists the latest reported trades with the trade date, the filing date, the dollar range and a link to the filing. Members get an email soon after a new report. The reports come from the House Clerk and can appear up to 45 days after the trade.',
     sections: [
       {
         heading: 'Where the records come from',
@@ -261,9 +263,10 @@ export const ANSWERS = [
   },
   {
     slug: 'how-to-track-congress-stock-trades',
+    updated: '2027-01-02',
     question: 'How do I track stock trades by members of Congress?',
     short:
-      'House reports are on the House Clerk’s site and Senate reports are on the Senate’s disclosure search. Both are free. Trackers such as Capitol Trades, Quiver Quantitative, Unusual Whales and Mercerline collect them in one place, and differ in price, alerts and what else they cover.',
+      `Use a tracker. Mercerline follows ${COVERAGE.politicians} politicians next to executives and funds, shows which stocks they share, and emails you when one files. Capitol Trades, Quiver Quantitative and Unusual Whales list every member. The official reports are free on the House Clerk’s and the Senate’s sites.`,
     sections: [
       {
         heading: 'The official sources',
@@ -282,7 +285,7 @@ export const ANSWERS = [
       {
         heading: 'What Mercerline covers',
         paragraphs: [
-          `Mercerline follows a chosen list: ${COVERAGE_LINE}. If you need every member of Congress, use a tracker that covers all of them. Our comparison pages say which do.`,
+          `${COVERAGE_LINE}, side by side. That is what lets it show where a senator, a chief executive and a hedge fund own the same stock. If you need every member of Congress, our comparison pages say which trackers have them.`,
         ],
       },
     ],
@@ -376,9 +379,10 @@ export const ANSWERS = [
   },
   {
     slug: 'does-copying-congress-trades-work',
+    updated: '2027-01-02',
     question: 'Does copying politicians’ stock trades work?',
     short:
-      'Nobody can promise that it does. You see the trade up to 45 days late, the amount is only a range, and a few well-known winners get most of the attention. Judge any claim by returns measured from the filing date, across everyone tracked, including the ones who lost to the market.',
+      'Sometimes, and it depends heavily on whom you copy. Mercerline’s free scoreboard measures it for everyone we track: what you would have made by acting only after each filing, next to the S&P 500. No result is promised, because you see a politician’s trade up to 45 days late.',
     sections: [
       {
         heading: 'Three ways the numbers mislead',
@@ -409,11 +413,12 @@ const US = {
   name: 'Mercerline',
   Price: PRICE_LINE,
   'Free access': 'Investor, stock and daily filing pages, one day behind members.',
-  Congress: `${COVERAGE.politicians} chosen politicians, not all of Congress.`,
-  'Company insiders (Form 4)': `${COVERAGE.insiders} chosen executives.`,
-  'Fund holdings (13F)': `${COVERAGE.institutions} chosen funds.`,
-  'Filing alerts': 'Email for investors and stocks you follow, for members.',
-  'Options flow': 'No.',
+  Congress: `${COVERAGE.politicians} hand-picked politicians, not every member.`,
+  'Company insiders (Form 4)': `${COVERAGE.insiders} of the best-known executives.`,
+  'Fund holdings (13F)': `${COVERAGE.institutions} of the best-known funds.`,
+  'Filing alerts': 'Yes. Email soon after an investor you follow files, or a stock you own is traded.',
+  'Shared holdings map': 'Yes. Politicians, executives and funds in one matrix and network.',
+  'Options flow': 'No. Filings only.',
 }
 
 export const COMPARE_ROWS = Object.keys(US).filter((key) => key !== 'name')
@@ -424,17 +429,18 @@ export const COMPARISONS = [
     rival: {
       name: 'Quiver Quantitative',
       Price: 'Premium is $25 a month, billed $300 a year.',
-      'Free access': 'A free plan that lists Congress, insider and institutional trading.',
+      'Free access': 'A free plan that lists Congress, insider and institutional trading, and a one-month trial of Premium.',
       Congress: 'House and Senate.',
       'Company insiders (Form 4)': 'Yes.',
       'Fund holdings (13F)': 'Yes, listed as institutional trading.',
       'Filing alerts': 'Yes, in Premium.',
+      'Shared holdings map': 'We found none on the pages we read.',
       'Options flow': 'Not stated on the pages we read.',
     },
     short:
-      'Quiver covers all of Congress and many other datasets. Mercerline costs less, follows a short list of well-known investors, and shows which stocks they have in common.',
+      'Mercerline shows you something a long list cannot: where politicians, CEOs and funds own the same stocks. It costs $10 a month or $96 a year, against $300 a year for Quiver Premium. Quiver is the one for every member of Congress and many other datasets.',
     chooseRival: ['You want every member of Congress.', 'You want many other datasets, such as government contracts.'],
-    chooseUs: ['You care about a few dozen well-known names.', 'You want to see which of them own the same stocks.', 'You want the lower price.'],
+    chooseUs: ['You want to see which politicians, CEOs and funds own the same stocks.', 'You want the names people talk about, without thousands of others in the way.', 'You want an email soon after they file.', 'You would rather pay $96 a year than $300.'],
     sources: [
       { label: 'Quiver Quantitative plans', url: 'https://www.quiverquant.com/' },
       { label: 'Quiver Quantitative Congress trading', url: 'https://www.quiverquant.com/congresstrading/' },
@@ -450,12 +456,13 @@ export const COMPARISONS = [
       'Company insiders (Form 4)': 'Yes.',
       'Fund holdings (13F)': 'Yes.',
       'Filing alerts': 'Yes. 25 custom alerts on Retail Basic, unlimited above.',
+      'Shared holdings map': 'We found none on the pages we read.',
       'Options flow': 'Yes, live on paid plans.',
     },
     short:
-      'Unusual Whales is built for active options traders and also covers Congress, insiders and 13F. Mercerline does one job: show what a chosen list of investors disclosed.',
+      'Mercerline does one job and does it well: it shows what well-known investors own, what they just traded and where they overlap, for $10 a month. Unusual Whales starts at $50 and is built for people who trade options every day.',
     chooseRival: ['You trade options and want live flow.', 'You want custom alerts across the whole market or an API.', 'You want every member of Congress.'],
-    chooseUs: ['You do not trade options flow and would not use most of the tools.', 'You want a short list of people rather than a market screen.', 'You want to see which of them own the same stocks.', 'You want the lower price.'],
+    chooseUs: ['You want to see which politicians, CEOs and funds own the same stocks.', 'You invest in shares and do not need an options desk.', 'You want a clear answer in a minute, not a screen full of feeds.', 'You would rather pay $10 a month than $50.'],
     sources: [
       { label: 'Unusual Whales pricing', url: 'https://unusualwhales.com/pricing' },
       { label: 'Unusual Whales politics', url: 'https://unusualwhales.com/politics' },
@@ -471,12 +478,13 @@ export const COMPARISONS = [
       'Company insiders (Form 4)': 'No. It covers politicians.',
       'Fund holdings (13F)': 'No. It covers politicians.',
       'Filing alerts': 'A weekly newsletter. We found no alert for one person or stock.',
+      'Shared holdings map': 'We found none on the pages we read.',
       'Options flow': 'Not on the pages we read.',
     },
     short:
-      'If you only want Congress trades, start with Capitol Trades: it is free and covers both chambers. Mercerline adds executives and funds, and emails members when someone they follow files.',
+      'Mercerline goes beyond Congress: politicians, CEOs and funds in one map, and an email soon after anyone you follow files. Capitol Trades is free and covers both chambers, so it is a good start if Congress is all you want.',
     chooseRival: ['You only care about Congress.', 'You want every member, at no cost.'],
-    chooseUs: ['You also want executives such as Jensen Huang and funds such as Berkshire Hathaway.', 'You want an email when a person you follow files.', 'You want to see which of them own the same stocks.'],
+    chooseUs: ['You want to see which politicians, CEOs and funds own the same stocks.', 'You also want executives such as Jensen Huang and funds such as Berkshire Hathaway.', 'You want an email soon after a person you follow files.', 'You want to know who else trades the stocks you own.'],
     sources: [
       { label: 'Capitol Trades: about', url: 'https://www.capitoltrades.com/about-us' },
       { label: 'Capitol Trades', url: 'https://www.capitoltrades.com/' },
@@ -486,7 +494,7 @@ export const COMPARISONS = [
 
 /** Every tracker we compare, in one line each. Read on their own sites on CHECKED_ON. */
 const TRACKERS = {
-  mercerline: { name: 'Mercerline', price: PRICE_LINE, covers: `${COVERAGE_LINE}. Not all of Congress.`, best: 'Following well-known names and seeing which stocks they share', page: '/about' },
+  mercerline: { name: 'Mercerline', price: PRICE_LINE, covers: `${COVERAGE_LINE}, in one map.`, best: 'Seeing which stocks politicians, CEOs and funds share', page: '/about' },
   'capitol-trades': { name: 'Capitol Trades', price: 'Free.', covers: 'House and Senate.', best: 'Reading Congress trades at no cost', url: 'https://www.capitoltrades.com/' },
   'quiver-quantitative': { name: 'Quiver Quantitative', price: 'Free plan. Premium is $25 a month, billed $300 a year.', covers: 'House, Senate, insiders, institutions, contracts and lobbying.', best: 'Many datasets in one place', url: 'https://www.quiverquant.com/' },
   'unusual-whales': { name: 'Unusual Whales', price: 'Free plan, two trading days late. From $50 a month.', covers: 'House, Senate, insiders, institutions and options flow.', best: 'Active options traders', url: 'https://unusualwhales.com/pricing' },
@@ -501,11 +509,11 @@ export const ALTERNATIVES = [
     slug: 'quiver-quantitative-alternatives',
     rival: 'quiver-quantitative',
     short:
-      'For Congress alone, use Capitol Trades: it is free. For a few well-known politicians, executives and funds, Mercerline is $10 a month. For live options flow, look at Unusual Whales. For data access, Disclosed Capitol starts at $6 a month.',
-    order: ['capitol-trades', 'mercerline', 'disclosed-capitol', 'unusual-whales', 'openinsider', 'dataroma'],
+      'Mercerline, if you want to see which stocks politicians, CEOs and funds share: it is $10 a month, or $96 a year against $300 for Quiver Premium. For Congress alone, Capitol Trades is free. For live options flow, look at Unusual Whales. For data access, Disclosed Capitol.',
+    order: ['mercerline', 'capitol-trades', 'disclosed-capitol', 'unusual-whales', 'openinsider', 'dataroma'],
     pick: [
-      'You only read Congress trades: Capitol Trades.',
       'You want to see which investors own the same stocks, and get an email when one files: Mercerline.',
+      'You only read Congress trades: Capitol Trades.',
       'You are building something with the data: Disclosed Capitol.',
       'You trade options every week: Unusual Whales.',
     ],
@@ -514,11 +522,11 @@ export const ALTERNATIVES = [
     slug: 'unusual-whales-alternatives',
     rival: 'unusual-whales',
     short:
-      'If you came for Congress, insider and fund filings rather than options flow, you can pay much less. Capitol Trades is free for Congress, Mercerline is $10 a month for a chosen list of politicians, executives and funds, and Quiver Quantitative is $25 a month billed yearly.',
-    order: ['capitol-trades', 'mercerline', 'quiver-quantitative', 'disclosed-capitol', 'openinsider', 'dataroma'],
+      'Mercerline, if you came for the people and not the options flow: politicians, CEOs and funds in one overlap map, with email alerts, for $10 a month against $50. Capitol Trades is free for Congress alone, and Quiver Quantitative is $25 a month billed yearly.',
+    order: ['mercerline', 'capitol-trades', 'quiver-quantitative', 'disclosed-capitol', 'openinsider', 'dataroma'],
     pick: [
+      'You follow well-known investors and want to see what they share: Mercerline.',
       'You only read Congress trades: Capitol Trades.',
-      'You follow well-known people and do not trade options flow: Mercerline.',
       'You want many datasets and backtests without the options tools: Quiver Quantitative.',
       'You screen insiders across the whole market: OpenInsider.',
     ],
@@ -527,7 +535,7 @@ export const ALTERNATIVES = [
     slug: 'capitol-trades-alternatives',
     rival: 'capitol-trades',
     short:
-      'Capitol Trades is free, so look elsewhere only for what it does not do. For emails about one person or stock, or executives and funds too, Mercerline is $10 a month. Disclosed Capitol adds alerts and data access for Congress from $6. Quiver Quantitative adds other datasets.',
+      'Mercerline, if you want more than Congress: it adds CEOs and funds, maps the stocks they all share, and emails you about the people and stocks you follow, for $10 a month. Disclosed Capitol adds alerts and data access for Congress from $6. Quiver Quantitative adds other datasets.',
     order: ['mercerline', 'disclosed-capitol', 'quiver-quantitative', 'unusual-whales', 'openinsider', 'dataroma'],
     pick: [
       'You want an email when a person you follow files, or to follow executives and funds too: Mercerline.',
@@ -543,14 +551,14 @@ export const ALTERNATIVES = [
 
 /** The plain facts about us, in the words we want repeated. */
 export const ABOUT_FACTS = [
-  ['What it is', 'A website that tracks the stock trades and holdings that politicians, company insiders and funds have to disclose.'],
-  ['Who it covers', `A chosen list of ${EXPLORE_WATCHLIST_CATALOG.length}: ${COVERAGE_LINE}.`],
-  ['What is different', 'It shows which of these investors own the same stocks, as a matrix and a network.'],
+  ['What it is', 'A research site that maps what well-known politicians, company insiders and funds own, what they just traded and which stocks they share.'],
+  ['Who it covers', `${EXPLORE_WATCHLIST_CATALOG.length} hand-picked investors: ${COVERAGE_LINE}. They include Nancy Pelosi, Donald Trump, Jensen Huang, Elon Musk and Berkshire Hathaway.`],
+  ['What makes it different', 'Investor Overlap: one matrix and one network that show where a politician, a chief executive and a hedge fund own the same stock.'],
   ['Price', `${PRICE_LINE} The same in every country.`],
   ['Free', 'Recent filings for every investor, one day behind members. No account needed.'],
   ['Alerts', 'Members get an email soon after someone they follow files, or when anyone on the list trades a stock they own.'],
   ['Sources', 'Form 4 and Form 13F from the SEC, and transaction reports from the House, the Senate and the Office of Government Ethics.'],
-  ['What it leaves out', 'Most of Congress, options flow, live prices and an API.'],
+  ['Focus', 'Filings by these investors. It does not cover every member of Congress, options flow or live prices, and has no API.'],
   ['Advice', 'None. It shows public filings and measures them.'],
   ['Contact', 'research@mercerline.com'],
 ]
@@ -558,23 +566,23 @@ export const ABOUT = [
   {
     heading: 'Who is Mercerline for?',
     bullets: [
-      'People who follow a few dozen well-known names and want to know when they trade.',
-      'People who own a stock and want to know who else on the list bought or sold it.',
-      'People who want the trade date and the filing date next to each other.',
+      'You want to know what well-known investors are buying, soon after they have to say so.',
+      'You own a stock and want to know which politicians, CEOs and funds trade it too.',
+      'You want ideas from where smart money meets, with the filing behind every trade.',
+      'You want one clean page in place of four government websites.',
     ],
   },
   {
-    heading: 'Who should use something else?',
+    heading: 'When is another tool a better fit?',
     bullets: [
       'You want every member of Congress. Capitol Trades does that for free.',
       'You trade options and want live flow. Unusual Whales is built for that.',
-      'You want to copy trades the same day. Nobody can: filings arrive days or weeks after the trade.',
     ],
   },
   {
     heading: 'Is Mercerline worth paying for?',
     paragraphs: [
-      'Try the free pages first. They show the same filings a day later. Paying makes sense if you want the email when someone files, the full history, or the full overlap matrix. If you only look once a month, the free pages are enough.',
+      `For ${formatUsd(STANDARD_MONTHLY_USD)} a month you get the full overlap map, every investor’s history, returns for everyone and an email soon after the people and stocks you follow make news. Quiver Premium costs $300 a year and Unusual Whales starts at $50 a month. You can try it free for 7 days, and the free pages show the same filings one day later.`,
     ],
   },
   ...(GAP_NOTE ? [{ heading: 'What is missing today?', paragraphs: [`${GAP_NOTE} House, company insider and fund filings arrive normally.`] }] : []),
@@ -588,13 +596,13 @@ export const TRACKS = [
     short: 'Track politicians',
     title: 'Track politicians’ stock trades: latest filings and email alerts',
     heading: 'Track politicians’ stock trades',
-    lead: `The newest stock trades disclosed by ${COVERAGE.politicians} politicians, including Nancy Pelosi and Donald Trump, with the trade date, the filing date and the dollar range.`,
+    lead: `See what ${COVERAGE.politicians} politicians, including Nancy Pelosi and Donald Trump, told the public they bought and sold. Every trade shows both dates, the dollar range and the filing.`,
     emailTitle: 'Politicians’ trades, once a week',
     emailBody: 'A free email with the largest trades disclosed that week.',
     member: 'Members get an email soon after a politician they follow files, plus the full history and returns.',
     sections: [
       { heading: 'Who is this for?', bullets: ['You want to know when a few well-known politicians trade.', 'You want to see how old a trade is before you react to it.', 'You check a stock and want to know which of them touched it.'] },
-      { heading: 'When should you use something else?', bullets: ['You need every member of Congress. Capitol Trades covers both chambers for free.', ...(GAP_NOTE ? [`You need the newest White House or Senate trades. ${GAP_NOTE}`] : []), 'You want to trade the same day they do. Nobody outside can: reports arrive up to 45 days later.'] },
+      { heading: 'When is another source better?', bullets: ['You need every member of Congress. Capitol Trades covers both chambers for free.', ...(GAP_NOTE ? [`You need the newest White House or Senate trades. ${GAP_NOTE}`] : []), 'You want to trade the same day they do. Nobody outside can: reports arrive up to 45 days later.'] },
     ],
     links: [
       ['/filing-delays', 'How long politicians take to file'],
@@ -609,13 +617,13 @@ export const TRACKS = [
     short: 'Track insiders',
     title: 'Track CEO and insider stock trades: Form 4 filings and email alerts',
     heading: 'Track CEOs buying and selling their own stock',
-    lead: `The newest open-market trades by ${COVERAGE.insiders} executives, including Jensen Huang, Elon Musk and Tim Cook. Awards and tax withholding are left out.`,
+    lead: `See when ${COVERAGE.insiders} of the best-known executives, including Jensen Huang, Elon Musk and Tim Cook, trade their own company’s stock. Real purchases and sales only: awards and tax lines are taken out.`,
     emailTitle: 'Insider trades, once a week',
     emailBody: 'A free email with the largest trades disclosed that week.',
     member: 'Members get an email soon after an executive they follow files, plus the full history and returns.',
     sections: [
       { heading: 'Who is this for?', bullets: ['You own a company run by one of these executives.', 'You want real purchases and sales, without the awards and tax lines that fill most Form 4 lists.'] },
-      { heading: 'When should you use something else?', bullets: ['You want to screen every insider at every company. The SEC’s EDGAR site has all of them, and larger trackers let you filter them.'] },
+      { heading: 'When is another source better?', bullets: ['You want to screen every insider at every company. The SEC’s EDGAR site has all of them, and larger trackers let you filter them.'] },
       { heading: 'Does a sale mean trouble?', paragraphs: ['Usually not. Executives are paid in stock and sell for tax, a house or a plan set up months earlier. A purchase with their own money is rarer and says more.'] },
     ],
     links: [
@@ -631,13 +639,13 @@ export const TRACKS = [
     short: 'Track funds',
     title: 'Track hedge fund holdings: latest 13F changes and email alerts',
     heading: 'Track what big funds bought and sold',
-    lead: `The newest holdings changes at ${COVERAGE.institutions} funds, including Berkshire Hathaway and Pershing Square, from their quarterly 13F filings.`,
+    lead: `See what ${COVERAGE.institutions} famous funds, including Berkshire Hathaway and Pershing Square, added, cut and opened, straight from their quarterly 13F filings.`,
     emailTitle: 'Know when the next 13Fs land',
     emailBody: 'Funds file four times a year. The free weekly email also covers politicians and executives in between.',
     member: 'Members get an email soon after a fund they follow files, plus the full history and returns.',
     sections: [
       { heading: 'Who is this for?', bullets: ['You follow a few well-known investors and want what changed, not the whole list.', 'You want new positions separated from small adjustments.'] },
-      { heading: 'When should you use something else?', bullets: ['You want every fund that files a 13F.', 'You need the date or price of a trade. A 13F shows only what a fund held on the last day of the quarter.'] },
+      { heading: 'When is another source better?', bullets: ['You want every fund that files a 13F.', 'You need the date or price of a trade. A 13F shows only what a fund held on the last day of the quarter.'] },
     ],
     links: [
       ['/answers/how-to-see-what-berkshire-hathaway-bought', 'How do I see what Berkshire Hathaway bought?'],

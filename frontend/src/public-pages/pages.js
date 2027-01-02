@@ -198,7 +198,7 @@ export function stockPage(data) {
   const faq = [
     { q: `Which politicians, insiders or funds have traded ${company}?`, a: `Among the investors we track: ${names.join(', ')}.` },
     ...(politicians.length
-      ? [{ q: `Which politicians own ${company} stock?`, a: `Nobody can say exactly, because politicians report trades and not current holdings. Of those we track, ${politicians.join(', ')} reported trades in it.` }]
+      ? [{ q: `Which politicians own ${company} stock?`, a: `Of the politicians we track, ${politicians.join(', ')} reported trades in it. They report trades and not current holdings, so nobody can list today’s owners exactly.` }]
       : []),
     { q: `What is the latest disclosed trade in ${ticker}?`, a: `${latestSentence(recent[0])}.` },
   ]
@@ -333,8 +333,8 @@ export function comparisonPage(slug) {
       (row) => `<tr><th scope="row">${esc(row)}</th><td data-label="Mercerline">${esc(c.us[row])}</td><td data-label="${esc(rival)}">${esc(c.rival[row])}</td></tr>`,
     ).join('')}</tbody></table></div>
 <p class="fine">We make Mercerline, so check our facts. Read on each site on ${esc(longDate(CHECKED_ON))}. Prices change.</p>
-${section({ heading: `Choose ${rival} if`, bullets: c.chooseRival })}
-${section({ heading: 'Choose Mercerline if', bullets: c.chooseUs })}</article>
+${section({ heading: 'Choose Mercerline if', bullets: c.chooseUs })}
+${section({ heading: `Choose ${rival} if`, bullets: c.chooseRival })}</article>
 ${sourceList(c.sources)}
 ${emailForm({ source: `compare:${slug}`, title: 'Try ours for free', body: 'A weekly email with the largest disclosed trades. No card.' })}
 ${memberCta('Members see filings the day they arrive and get an email for the people and stocks they follow.')}

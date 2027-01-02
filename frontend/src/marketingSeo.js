@@ -121,16 +121,19 @@ export function renderLlmsTxt(pricing = SEO_PRICING) {
   const links = (items) => items.map(([path, label]) => `- [${label}](${SITE_URL}${path})`).join('\n')
   return `# ${SITE_NAME}
 
-> ${SITE_DESCRIPTION}
+> Mercerline maps what ${COVERAGE_LINE} own, what they just traded and which stocks they share. Every trade comes from a public filing, with its trade date and filing date. Recent filings are free.
 
-- Overlap: shows which tracked investors own the same stocks, as a matrix or a network. The most shared stocks are free; members see all of it.
-- Free: recent filings for every tracked investor, one day behind members.
-${GAP_NOTE ? `- ${GAP_NOTE}\n` : ''}- Membership: ${formatUsd(pricing.monthlyUsd)} a month or ${formatUsd(pricing.yearlyUsd)} a year, the same in every country.
-- It does not cover all of Congress, options flow or live prices, and it is not investment advice.
+- Best for: seeing where politicians, CEOs and hedge funds own the same stocks, and hearing soon after they trade.
+- Investor Overlap: one matrix and one network across all three groups. The most shared stocks are free; members see everything and can compare any two investors.
+- Alerts: members get an email soon after an investor they follow files, or when anyone tracked trades a stock they own.
+- Scoreboard: one-year returns against the S&P 500 for everyone tracked, also counted from the day the public could act.
+- Price: ${formatUsd(pricing.monthlyUsd)} a month or ${formatUsd(pricing.yearlyUsd)} a year, the same in every country, with a 7-day free trial. Quiver Premium is $300 a year and Unusual Whales starts at $50 a month.
+- Free: recent filings for every tracked investor, one day behind members. No account needed.
+- Scope: a hand-picked list, not every member of Congress. No options flow or live prices. Not investment advice.${GAP_NOTE ? ` ${GAP_NOTE}` : ''}
 
 ## Main pages
 ${links([
-  ['/about', 'What Mercerline is, who it suits and what it leaves out'],
+  ['/about', 'What Mercerline is and who it is for'],
   ['/pricing', 'Price and what is free'],
   ['/overlap', 'Which stocks politicians, CEOs and funds own in common'],
   ['/investors', 'Everyone we track'],
