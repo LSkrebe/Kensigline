@@ -178,21 +178,23 @@ test("without a postal address no marketing email leaves", opts, async () => {
   assert.equal(mailTo(email).length, 0);
 });
 
-test("the funnel counts finished weeks and reports no data honestly", opts, async () => {
-  const { weeklyFunnel, monthOneRetention, funnelEmail } = await import("../lifecycle/weekly-funnel.js");
-  const { weekKey } = await import("../lifecycle/pick.js");
-  const lastWeek = new Date(Date.parse(`${weekKey()}T12:00:00Z`) - 5 * 86_400_000).toISOString();
-  await db.query(`UPDATE email_subscribers SET created_at = $1`, [lastWeek]);
+test("the funnel counts seven days at a time and reports no data honestly", opts, async () => {
+  const { weeklyFunnel, monthOneRetention } = await import("../lifecycle/weekly-funnel.js");
+  const { funnelItems } = await import("../attribution/report-email.js");
+  const end = new Date();
+  await db.query(`UPDATE email_subscribers SET created_at = now() - interval '5 days'`);
   const total = (await db.oneApi<{ n: number }>("SELECT count(*)::int AS n FROM email_subscribers"))!.n;
-  const weeks = await weeklyFunnel(3);
+  const weeks = await weeklyFunnel(3, end, "Europe/Vilnius");
   assert.equal(weeks.length, 3);
   assert.equal(weeks[0]!.emails, total);
   assert.equal(weeks[1]!.emails, 0);
-  assert.match(JSON.stringify(funnelEmail(weeks, await monthOneRetention(), [], [])), /no data yet/);
+  assert.ok(weeks[0]!.week > weeks[1]!.week, "newest first");
+  assert.match(JSON.stringify(funnelItems({ weeks, retention: await monthOneRetention(), channels: [], heard: [] })), /no data yet/);
 });
 
 test("the report says which channel buyers came from, and what they told us", opts, async () => {
-  const { channelFunnel, funnelEmail, heardFrom, monthOneRetention, weeklyFunnel } = await import("../lifecycle/weekly-funnel.js");
+  const { channelFunnel, heardFrom, ownerFunnel } = await import("../lifecycle/weekly-funnel.js");
+  const { funnelItems } = await import("../attribution/report-email.js");
   const { saveHeardFrom } = await import("../lifecycle/subscribers.js");
   const person = await member("teller", "active", []);
   const said = async () => (await heardFrom()).find((r) => r.answer === "ai")?.people ?? 0;
@@ -203,16 +205,17 @@ test("the report says which channel buyers came from, and what they told us", op
   await db.query("TRUNCATE analytics_sessions CASCADE");
   const visit = (id: string, referrer: string | null, utm: string | null) =>
     db.query(
-      `INSERT INTO analytics_sessions (id, visitor_id, started_at, referrer_host, utm_source)
-       VALUES ($1, $2, now() - interval '10 days', $3, $4)`,
-      [`s-${id}`, id, referrer, utm],
+      `INSERT INTO analytics_sessions (id, visitor_id, started_at, referrer_host, utm_source, active_ms)
+       VALUES ($1, $2, now() - interval '10 days', $3, $4, $5)`,
+      [`s-${id}`, id, referrer, utm, id === "bot" ? 0 : 5_000],
     );
   await visit("v1", null, "chatgpt.com");
   await visit("v2", "chatgpt.com", null);
   await visit("v3", "www.google.com", null);
-  const channels = await channelFunnel();
+  await visit("bot", "www.google.com", null);
+  const channels = await channelFunnel(new Date());
   assert.equal(channels.find((c) => c.channel === "ChatGPT")?.visitors, 2);
   assert.equal(channels.find((c) => c.channel === "Google")?.visitors, 1);
-  const mail = JSON.stringify(funnelEmail(await weeklyFunnel(2), await monthOneRetention(), channels, await heardFrom()));
+  const mail = JSON.stringify(funnelItems(await ownerFunnel(new Date(), "Europe/Vilnius")));
   assert.match(mail, /AI/);
 });

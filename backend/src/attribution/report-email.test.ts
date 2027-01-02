@@ -4,6 +4,8 @@ import { buildDays, reportEmail, toPayment, usd, type DayRow } from "./report-em
 import { axisTicks, reportGraph } from "./report-graph.js";
 
 const paid = { id: "pay_1", status: "paid", paid_at: "2026-12-28T10:00:00Z", total: 37.6, usd_total: 37.6, amount_after_fees: 35, refunded_amount: 0, user: { id: "u1" } };
+const week = { week: "2026-12-22", visitors: 16, emails: 2, confirmed: 1, checkouts: 4, trials: 1, paid: 1, failed: 0, canceled: 0 };
+const funnel = { weeks: [week, { ...week, week: "2026-12-15", visitors: 0 }], retention: { started: 0, kept: 0 }, channels: [{ channel: "Google", visitors: 1, emails: 1, paid: 0 }], heard: [{ answer: "ai", people: 2 }] };
 const day = (over: Partial<DayRow> = {}): DayRow => ({ day: "2026-12-28", visited: 0, paid: 0, netUsd: 0, ...over });
 
 test("only money that arrived counts, after fees and refunds", () => {
@@ -20,16 +22,25 @@ test("a payment just after midnight in Lithuania belongs to the new day, and one
 });
 
 test("the subject has the three numbers, and the picture is described for apps that hide it", () => {
-  const { subject, html, text } = reportEmail({ days: [day({ day: "2026-12-26", visited: 4 }), day({ day: "2026-12-27" }), day({ visited: 12, paid: 2, netUsd: 70.5 })], paymentsKnown: true, onTrial: 1, hasGraph: true });
+  const { subject, html, text } = reportEmail({ days: [day({ day: "2026-12-26", visited: 4 }), day({ day: "2026-12-27" }), day({ visited: 12, paid: 2, netUsd: 70.5 })], paymentsKnown: true, onTrial: 1, funnel, hasGraph: true });
   assert.equal(subject, "28 Dec: 12 visited, 2 paid, $70.50");
   assert.match(html, /src="cid:mercerline-graph"[^>]+alt="Line graph, 26 Dec to 28 Dec: 16 visited, 2 paid"/);
-  assert.match(html, /1 person is on a free trial now/);
-  assert.match(text, /Last 3 days: 16 visited, 2 paid, \$70\.50 for you/);
+  assert.match(html, /On a free trial now: 1/);
+  assert.match(text, /Visited: 12 \(0 the day before\)/);
+  assert.match(text, /Last 3 days\n- 16 visited, 2 paid \(\$70\.50 for you\)/);
   assert.ok(!/undefined|NaN|Infinity/.test(html + text));
 });
 
+test("every daily email carries the last seven days", () => {
+  const { html, text } = reportEmail({ days: [day({ visited: 3 })], paymentsKnown: true, onTrial: 0, funnel, hasGraph: false });
+  for (const line of ["Visitors who gave an email: 12.5%", "Checkouts that became a trial or payment: 50.0%", "Still paying after month one: no data yet", "From Google: 0 paid", "1 new visitor and 1 email in four weeks", "ChatGPT or another AI (2)", "22 Dec"]) {
+    assert.ok(html.includes(line) && text.includes(line), line);
+  }
+  assert.match(reportEmail({ days: [day({ visited: 3 })], paymentsKnown: true, onTrial: 0, funnel: null, hasGraph: false }).html, /weekly numbers could not be read/);
+});
+
 test("when Whop cannot be read the email says so instead of showing zero", () => {
-  const { subject, html } = reportEmail({ days: [day({ visited: 3 })], paymentsKnown: false, onTrial: 0, hasGraph: false });
+  const { subject, html } = reportEmail({ days: [day({ visited: 3 })], paymentsKnown: false, onTrial: 0, funnel: null, hasGraph: false });
   assert.equal(subject, "28 Dec: 3 visited, ? paid, ?");
   assert.match(html, /Whop did not answer/);
   assert.ok(!html.includes("$0") && !html.includes("cid:"));

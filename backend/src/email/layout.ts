@@ -43,7 +43,7 @@ function renderItem(item: EmailItem): string {
   }</td></tr>`;
 }
 
-function renderTable(table: NonNullable<EmailContent["table"]>): string {
+export function emailTable(table: NonNullable<EmailContent["table"]>): string {
   const row = (cells: string[], tag: "th" | "td") =>
     `<tr>${cells
       .map(
@@ -52,6 +52,15 @@ function renderTable(table: NonNullable<EmailContent["table"]>): string {
       )
       .join("")}</tr>`;
   return `<table width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 14px 0;border-collapse:collapse;">${row(table.head, "th")}${table.rows.map((r) => row(r, "td")).join("")}</table>`;
+}
+
+export function emailHeading(text: string): string {
+  return `<h1 style="margin:0 0 14px 0;font-family:${FONT};font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-0.4px;color:${C.ink};">${escapeHtml(text)}</h1>`;
+}
+
+/** Ruled lines: a statement, and a smaller one under it. */
+export function emailItems(items: EmailItem[]): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 10px 0;border-bottom:1px solid ${C.rule};">${items.map(renderItem).join("")}</table>`;
 }
 
 /** Wraps ready-made HTML in the shared page: name on top, small print at the bottom. */
@@ -96,12 +105,10 @@ export function renderEmail(content: EmailContent): { html: string; text: string
     subject: content.subject,
     preheader: content.preheader ?? content.paragraphs?.[0],
     body: [
-      `<h1 style="margin:0 0 14px 0;font-family:${FONT};font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-0.4px;color:${C.ink};">${escapeHtml(content.title)}</h1>`,
+      emailHeading(content.title),
       ...(content.paragraphs ?? []).map((t) => p(t)),
-      content.items?.length
-        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 10px 0;border-bottom:1px solid ${C.rule};">${content.items.map(renderItem).join("")}</table>`
-        : "",
-      content.table ? renderTable(content.table) : "",
+      content.items?.length ? emailItems(content.items) : "",
+      content.table ? emailTable(content.table) : "",
       content.cta ? emailButton(content.cta.label, content.cta.url) : "",
       content.note ? p(content.note, `margin-bottom:0;font-size:13px;color:${C.muted};`) : "",
     ].join("\n"),

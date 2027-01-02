@@ -1,32 +1,20 @@
-/** One table a week: visit, email, checkout, trial, paid, and who is still paying after a month. */
+/** What the owner's daily email says about each seven days: visit, email, checkout, trial, paid, and who stays. */
 import { db } from "../core/db.js";
-import { sendResendEmail } from "../alerts/resend.js";
+import type { ChannelRow, Funnel, FunnelWeek } from "../attribution/report-email.js";
 import { ACTIVE_SUBSCRIPTION_STATUSES } from "../billing/config.js";
-import { renderEmail, type EmailContent } from "../email/layout.js";
 import { ensureAuthSchema } from "../core/auth-users.js";
 import { ensureBillingEvents } from "./billing-events.js";
 import { ensureSubscriberTables } from "./subscribers.js";
-import { weekKey } from "./pick.js";
 
-export type FunnelWeek = {
-  week: string;
-  visitors: number;
-  emails: number;
-  confirmed: number;
-  checkouts: number;
-  trials: number;
-  paid: number;
-  failed: number;
-  canceled: number;
-};
+/** Robots and people who left at once are not visitors. The daily count uses the same rule. */
+const REAL_VISIT = "(s.active_ms >= 2000 OR s.max_scroll_pct > 0)";
 
-export async function weeklyFunnel(weeks = 6, now = new Date()): Promise<FunnelWeek[]> {
+/** Seven days at a time, newest first, ending at `end`. The two hours keep the date right when the clocks change. */
+export async function weeklyFunnel(weeks: number, end: Date, timeZone: string): Promise<FunnelWeek[]> {
   await Promise.all([ensureSubscriberTables(), ensureBillingEvents()]);
-  // Finished weeks only, Monday to Sunday UTC.
-  const end = weekKey(now);
   return db.queryApi<FunnelWeek>(
-    `SELECT w.week::date::text AS week,
-       (SELECT count(DISTINCT visitor_id)::int FROM analytics_sessions s WHERE s.started_at >= w.week AND s.started_at < w.week + interval '7 days') AS visitors,
+    `SELECT ((w.week + interval '2 hours') AT TIME ZONE $3)::date::text AS week,
+       (SELECT count(DISTINCT visitor_id)::int FROM analytics_sessions s WHERE s.started_at >= w.week AND s.started_at < w.week + interval '7 days' AND ${REAL_VISIT}) AS visitors,
        (SELECT count(*)::int FROM email_subscribers s WHERE s.created_at >= w.week AND s.created_at < w.week + interval '7 days') AS emails,
        (SELECT count(*)::int FROM email_subscribers s WHERE s.confirmed_at >= w.week AND s.confirmed_at < w.week + interval '7 days') AS confirmed,
        (SELECT count(DISTINCT coalesce(visitor_id, id::text))::int FROM analytics_events a WHERE a.event = 'checkout_opened' AND a.created_at >= w.week AND a.created_at < w.week + interval '7 days') AS checkouts,
@@ -34,9 +22,9 @@ export async function weeklyFunnel(weeks = 6, now = new Date()): Promise<FunnelW
        (SELECT count(*)::int FROM billing_events b WHERE b.kind = 'paid' AND b.created_at >= w.week AND b.created_at < w.week + interval '7 days') AS paid,
        (SELECT count(*)::int FROM billing_events b WHERE b.kind = 'payment_failed' AND b.created_at >= w.week AND b.created_at < w.week + interval '7 days') AS failed,
        (SELECT count(*)::int FROM billing_events b WHERE b.kind = 'canceled' AND b.created_at >= w.week AND b.created_at < w.week + interval '7 days') AS canceled
-     FROM generate_series(($1::date - ($2::int * 7))::timestamp AT TIME ZONE 'UTC', ($1::date - 7)::timestamp AT TIME ZONE 'UTC', interval '7 days') AS w(week)
+     FROM (SELECT $1::timestamptz - make_interval(days => 7 * n) AS week FROM generate_series(1, $2::int) AS n) w
      ORDER BY w.week DESC`,
-    [end, weeks],
+    [end.toISOString(), weeks, timeZone],
     15_000,
   );
 }
@@ -53,8 +41,6 @@ export async function monthOneRetention(): Promise<{ started: number; kept: numb
   );
   return row ?? { started: 0, kept: 0 };
 }
-
-export type ChannelRow = { channel: string; visitors: number; emails: number; paid: number };
 
 /** The site that sent someone, or the tag on the link when the app they came from hides itself. */
 const CHANNEL = `CASE
@@ -75,38 +61,27 @@ const CHANNEL = `CASE
   WHEN h ~ '[a-z]' THEN 'Other sites'
   ELSE 'Direct or unknown' END`;
 
-/** Everyone whose first visit was in the last four finished weeks, by where that first visit came from. */
-export async function channelFunnel(now = new Date()): Promise<ChannelRow[]> {
+/** Everyone whose first visit was in the four weeks before `end`, by where that first visit came from. */
+export async function channelFunnel(end: Date): Promise<ChannelRow[]> {
   await Promise.all([ensureSubscriberTables(), ensureBillingEvents()]);
   return db.queryApi<ChannelRow>(
     `WITH firsts AS (
        SELECT DISTINCT ON (visitor_id) visitor_id, started_at, ref AS r,
          lower(concat_ws(' ', nullif(referrer_host, 'mercerline.com'), utm_source)) || ' ' AS h
-       FROM analytics_sessions ORDER BY visitor_id, started_at
+       FROM analytics_sessions s WHERE ${REAL_VISIT} ORDER BY visitor_id, started_at
      ), people AS (
        SELECT f.*, ${CHANNEL} AS channel,
          EXISTS (SELECT 1 FROM email_subscribers e WHERE e.visitor_id = f.visitor_id) AS gave_email,
          EXISTS (SELECT 1 FROM analytics_sessions s JOIN billing_events b ON b.user_id = s.user_id AND b.kind = 'paid'
                  WHERE s.visitor_id = f.visitor_id) AS paid
-       FROM firsts f WHERE f.started_at >= $1::date - 28 AND f.started_at < $1::date
+       FROM firsts f WHERE f.started_at >= $1::timestamptz - interval '28 days' AND f.started_at < $1::timestamptz
      )
      SELECT channel, count(*)::int AS visitors, count(*) FILTER (WHERE gave_email)::int AS emails, count(*) FILTER (WHERE paid)::int AS paid
      FROM people GROUP BY channel ORDER BY paid DESC, emails DESC, visitors DESC LIMIT 12`,
-    [weekKey(now)],
+    [end.toISOString()],
     20_000,
   );
 }
-
-const HEARD: Record<string, string> = {
-  ai: "ChatGPT or another AI",
-  search: "Google or another search",
-  x: "X",
-  reddit: "Reddit",
-  youtube: "YouTube",
-  social: "Instagram or TikTok",
-  friend: "a friend",
-  other: "somewhere else",
-};
 
 /** What new members said when asked. Catches people who saw us in an AI answer and typed the name later. */
 export async function heardFrom(): Promise<{ answer: string; people: number }[]> {
@@ -117,55 +92,7 @@ export async function heardFrom(): Promise<{ answer: string; people: number }[]>
   );
 }
 
-const percent = (part: number, whole: number) => (whole > 0 ? `${((part / whole) * 100).toFixed(1)}%` : "no data yet");
-
-export function funnelEmail(
-  weeks: FunnelWeek[],
-  retention: { started: number; kept: number },
-  channels: ChannelRow[] = [],
-  heard: { answer: string; people: number }[] = [],
-): EmailContent {
-  const last = weeks[0]!;
-  const steps: [string, number, number][] = [
-    ["Visitors who gave an email", last.emails, last.visitors],
-    ["Emails confirmed", last.confirmed, last.emails],
-    ["Visitors who opened checkout", last.checkouts, last.visitors],
-    ["Checkouts that became a trial or payment", last.trials + last.paid, last.checkouts],
-  ];
-  return {
-    subject: `Weekly funnel: ${last.visitors} visitors, ${last.emails} emails, ${last.paid} new paying`,
-    title: `Week of ${last.week}`,
-    items: [
-      ...steps.map(([title, part, whole]) => ({ title: `${title}: ${percent(part, whole)}`, detail: `${part} of ${whole}` })),
-      {
-        title: `Still paying after month one: ${percent(retention.kept, retention.started)}`,
-        detail: `${retention.kept} of ${retention.started} who first paid 35 to 95 days ago`,
-      },
-      ...channels.map((c) => ({
-        title: `From ${c.channel}: ${c.paid} paid`,
-        detail: `${c.visitors} new visitors and ${c.emails} emails in four weeks`,
-      })),
-      ...(heard.length
-        ? [
-            {
-              title: "New members say they heard about us from",
-              detail: heard.map((h) => `${HEARD[h.answer] ?? h.answer} (${h.people})`).join(", "),
-            },
-          ]
-        : []),
-    ],
-    table: {
-      head: ["Week", "Visits", "Emails", "Checkout", "Trial", "Paid", "Failed", "Left"],
-      rows: weeks.map((w) =>
-        [w.week.slice(5), w.visitors, w.emails, w.checkouts, w.trials, w.paid, w.failed, w.canceled].map(String),
-      ),
-    },
-    note: "Trials, payments and cancellations are counted from the day this version went live.",
-  };
-}
-
-export async function sendWeeklyFunnel(to: string): Promise<{ ok: boolean; error?: string }> {
-  const content = funnelEmail(await weeklyFunnel(), await monthOneRetention(), await channelFunnel(), await heardFrom());
-  const result = await sendResendEmail({ sender: "report", to, subject: content.subject, ...renderEmail(content) });
-  return result.ok ? { ok: true } : { ok: false, error: result.error };
+export async function ownerFunnel(end: Date, timeZone: string): Promise<Funnel> {
+  const [weeks, retention, channels, heard] = await Promise.all([weeklyFunnel(6, end, timeZone), monthOneRetention(), channelFunnel(end), heardFrom()]);
+  return { weeks, retention, channels, heard };
 }

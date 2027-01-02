@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
 # Scheduled member and subscriber email. Safe to run again: nothing is sent twice.
 #
-# Usage: bash backend/scripts/run-lifecycle.sh follow-alerts|weekly|win-back|weekly-funnel|index-now
+# Usage: bash backend/scripts/run-lifecycle.sh follow-alerts|weekly|win-back|index-now
 #
 # Cron (UTC):
 #   */5 * * * *  APP_DIR=/opt/kensigline bash /opt/kensigline/backend/scripts/run-lifecycle.sh follow-alerts
 #   0 13 * * *   APP_DIR=/opt/kensigline bash /opt/kensigline/backend/scripts/run-lifecycle.sh weekly
 #   0 15 * * *   APP_DIR=/opt/kensigline bash /opt/kensigline/backend/scripts/run-lifecycle.sh win-back
-#   0 7 * * 1    APP_DIR=/opt/kensigline bash /opt/kensigline/backend/scripts/run-lifecycle.sh weekly-funnel
 #   30 6 * * *   APP_DIR=/opt/kensigline bash /opt/kensigline/backend/scripts/run-lifecycle.sh index-now
 set -euo pipefail
 
 JOB="${1:?job name required}"
-case "$JOB" in follow-alerts|weekly|win-back|weekly-funnel|index-now) ;; *) echo "unknown job: $JOB" >&2; exit 2 ;; esac
+case "$JOB" in follow-alerts|weekly|win-back|index-now) ;; *) echo "unknown job: $JOB" >&2; exit 2 ;; esac
 
 APP_DIR="${APP_DIR:-/opt/kensigline}"
 LOG_DIR="${LOG_DIR:-/var/log/kensigline}"

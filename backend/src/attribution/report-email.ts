@@ -1,8 +1,26 @@
-/** The owner's daily email: how many visited, how many paid, how much money. Pure, so it can be tested without a server. */
-import { EMAIL_COLORS, emailPage } from "../email/layout.js";
+/** The owner's daily email: yesterday, the last seven days and the last thirty. Pure, so it can be tested without a server. */
+import { EMAIL_COLORS, emailHeading, emailItems, emailPage, emailTable, type EmailItem } from "../email/layout.js";
 import { formatYmdInTimeZone } from "./tz.js";
 
 export type Payment = { paidAt: Date; payer: string; netUsd: number };
+export type FunnelWeek = {
+  week: string;
+  visitors: number;
+  emails: number;
+  confirmed: number;
+  checkouts: number;
+  trials: number;
+  paid: number;
+  failed: number;
+  canceled: number;
+};
+export type ChannelRow = { channel: string; visitors: number; emails: number; paid: number };
+export type Funnel = {
+  weeks: FunnelWeek[];
+  retention: { started: number; kept: number };
+  channels: ChannelRow[];
+  heard: { answer: string; people: number }[];
+};
 export type DayRow = { day: string; visited: number; paid: number; netUsd: number };
 
 /** The parts of a Whop payment this report needs. */
@@ -63,56 +81,104 @@ function dayName(ymd: string, opts: Intl.DateTimeFormatOptions): string {
 }
 export const shortDay = (ymd: string) => dayName(ymd, { day: "numeric", month: "short" });
 
-export function reportEmail(input: { days: DayRow[]; paymentsKnown: boolean; onTrial: number; hasGraph: boolean }): {
+const HEARD: Record<string, string> = {
+  ai: "ChatGPT or another AI",
+  search: "Google or another search",
+  x: "X",
+  reddit: "Reddit",
+  youtube: "YouTube",
+  social: "Instagram or TikTok",
+  friend: "a friend",
+  other: "somewhere else",
+};
+const percent = (part: number, whole: number) => (whole > 0 ? `${((part / whole) * 100).toFixed(1)}%` : "no data yet");
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
+/** How far the last seven days' visitors got, then where people came from. */
+export function funnelItems({ weeks, retention, channels, heard }: Funnel): EmailItem[] {
+  const last = weeks[0]!;
+  const steps: [string, number, number][] = [
+    ["Visitors who gave an email", last.emails, last.visitors],
+    ["Emails confirmed", last.confirmed, last.emails],
+    ["Visitors who opened checkout", last.checkouts, last.visitors],
+    ["Checkouts that became a trial or payment", last.trials + last.paid, last.checkouts],
+  ];
+  return [
+    ...steps.map(([title, part, whole]) => ({ title: `${title}: ${percent(part, whole)}`, detail: `${part} of ${whole}` })),
+    { title: `Still paying after month one: ${percent(retention.kept, retention.started)}`, detail: `${retention.kept} of ${retention.started} who first paid 35 to 95 days ago` },
+    ...channels.map((c) => ({ title: `${c.channel.startsWith("Direct") ? c.channel : `From ${c.channel}`}: ${c.paid} paid`, detail: `${count(c.visitors, "new visitor")} and ${count(c.emails, "email")} in four weeks` })),
+    ...(heard.length ? [{ title: "New members say they heard about us from", detail: heard.map((h) => `${HEARD[h.answer] ?? h.answer} (${h.people})`).join(", ") }] : []),
+  ];
+}
+
+const funnelTable = (weeks: FunnelWeek[]) => ({
+  head: ["From", "Visits", "Emails", "Checkout", "Trial", "Paid", "Failed", "Left"],
+  rows: weeks.map((w) => [shortDay(w.week), ...[w.visitors, w.emails, w.checkouts, w.trials, w.paid, w.failed, w.canceled].map(String)]),
+});
+
+export function reportEmail(input: { days: DayRow[]; paymentsKnown: boolean; onTrial: number; funnel: Funnel | null; hasGraph: boolean }): {
   subject: string;
   html: string;
   text: string;
 } {
-  const { days, paymentsKnown, onTrial, hasGraph } = input;
+  const { days, paymentsKnown, onTrial, funnel, hasGraph } = input;
   const last = days.at(-1)!;
+  const before = days.at(-2);
   const sum = days.reduce((t, d) => ({ visited: t.visited + d.visited, paid: t.paid + d.paid, netUsd: t.netUsd + d.netUsd }), { visited: 0, paid: 0, netUsd: 0 });
   const paid = (n: number) => (paymentsKnown ? String(n) : "?");
   const money = (n: number) => (paymentsKnown ? usd(n) : "?");
-  const share = sum.visited ? `${((100 * sum.paid) / sum.visited).toFixed(1).replace(/\.0$/, "")}%` : "0%";
-  const notes = [
-    ...(paymentsKnown ? [] : ["Whop did not answer this morning, so payments and money are missing from this email."]),
-    ...(onTrial > 0 ? [`${onTrial} ${onTrial === 1 ? "person is" : "people are"} on a free trial now. They pay when it ends, unless they cancel.`] : []),
-  ];
 
   const subject = `${shortDay(last.day)}: ${last.visited} visited, ${paid(last.paid)} paid, ${money(last.netUsd)}`;
-  const row = (title: string, visited: number, n: number, net: number, size: number) => {
-    const cell = (value: string, label: string, width: number) =>
-      `<td width="${width}%" valign="top" style="padding:0 8px 0 0"><div style="font-size:${size}px;line-height:1.1;font-weight:700;letter-spacing:-0.02em;color:${C.ink}">${value}</div><div style="padding-top:4px;font-size:15px;color:${C.muted}">${label}</div></td>`;
-    return `<div style="padding-bottom:10px;font-size:15px;font-weight:700;color:${C.ink}">${title}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:collapse"><tr>${cell(visited.toLocaleString("en-US"), "visited", 31)}${cell(paid(n), "paid", 23)}${cell(money(net), "for you", 46)}</tr></table>`;
-  };
+  const today: EmailItem[] = [
+    { title: `Visited: ${last.visited.toLocaleString("en-US")}`, ...(before ? { detail: `${before.visited.toLocaleString("en-US")} the day before` } : {}) },
+    { title: `Paid: ${paid(last.paid)}`, detail: paymentsKnown ? `${money(last.netUsd)} for you` : "Whop did not answer this morning, so payments and money are missing from this email." },
+    ...(onTrial > 0 ? [{ title: `On a free trial now: ${onTrial}`, detail: "They pay when it ends, unless they cancel." }] : []),
+  ];
+  const week = funnel ? funnelItems(funnel) : [{ title: "The weekly numbers could not be read this morning." }];
+  const month: EmailItem[] = [{ title: `${sum.visited.toLocaleString("en-US")} visited, ${paid(sum.paid)} paid`, detail: `${money(sum.netUsd)} for you` }];
+
+  const gap = `<div style="height:26px;line-height:26px">&nbsp;</div>`;
   const key = (color: string, label: string) =>
     `<span style="display:inline-block;padding-right:18px;white-space:nowrap"><span style="color:${color};font-size:18px;line-height:1">&#9679;</span> ${label}</span>`;
   const range = `${shortDay(days[0]!.day)} to ${shortDay(last.day)}`;
   const graph = hasGraph
-    ? `<div style="padding:28px 0 10px;font-size:15px;font-weight:700;color:${C.ink}">Each day${"&nbsp;".repeat(4)}${key(C.visited, "Visited")}${paymentsKnown ? key(C.paid, "Paid") : ""}</div>
-<img src="cid:${GRAPH_ID}" width="510" alt="Line graph, ${range}: ${sum.visited} visited, ${paid(sum.paid)} paid" style="display:block;width:100%;max-width:510px;height:auto;border:0">`
+    ? `<div style="padding:10px 0;font-size:13px;color:${C.muted}">${key(C.visited, "Visited")}${paymentsKnown ? key(C.paid, "Paid") : ""}</div>
+<img src="cid:${GRAPH_ID}" width="540" alt="Line graph, ${range}: ${sum.visited} visited, ${paid(sum.paid)} paid" style="display:block;width:100%;max-width:540px;height:auto;border:0">`
     : "";
+  const title = dayName(last.day, { weekday: "long", day: "numeric", month: "long" });
+  const note = "“Visited” leaves out robots and anyone who left within 2 seconds. “For you” is after Whop’s fees and refunds. Days are in Lithuanian time.";
 
   const html = emailPage({
     subject,
-    body: `${row(dayName(last.day, { weekday: "long", day: "numeric", month: "long" }), last.visited, last.paid, last.netUsd, 36)}
-<div style="height:24px;line-height:24px">&nbsp;</div>
-${row(`Last ${days.length} days`, sum.visited, sum.paid, sum.netUsd, 26)}
-${notes.map((n) => `<div style="padding-top:18px;font-size:15px;line-height:1.45;color:${C.ink}">${n}</div>`).join("")}
-${graph}`,
-    footer: [
-      `${paymentsKnown ? `${share} of the people who visited in these ${days.length} days paid. ` : ""}“Visited” leaves out robots and anyone who left within 2 seconds. “For you” is after Whop’s fees and refunds. Days are in Lithuanian time.`,
-    ],
+    body: [
+      emailHeading(title),
+      emailItems(today),
+      gap,
+      emailHeading("Last 7 days"),
+      emailItems(week),
+      funnel ? emailTable(funnelTable(funnel.weeks)) : "",
+      gap,
+      emailHeading(`Last ${days.length} days`),
+      emailItems(month),
+      graph,
+    ].join("\n"),
+    footer: [note],
   });
 
+  const lines = (items: EmailItem[]) => items.map((i) => `- ${i.title}${i.detail ? ` (${i.detail})` : ""}`);
+  const table = funnel ? funnelTable(funnel.weeks) : null;
   const text = [
-    `${dayName(last.day, { weekday: "long", day: "numeric", month: "long" })}: ${last.visited} visited, ${paid(last.paid)} paid, ${money(last.netUsd)} for you`,
-    `Last ${days.length} days: ${sum.visited} visited, ${paid(sum.paid)} paid, ${money(sum.netUsd)} for you`,
-    ...notes,
+    title,
+    ...lines(today),
     "",
-    "Day: visited / paid / for you",
-    ...days.map((d) => `${shortDay(d.day)}: ${d.visited} / ${paid(d.paid)} / ${money(d.netUsd)}`),
+    "Last 7 days",
+    ...lines(week),
+    ...(table ? [table.head, ...table.rows].map((r) => r.join(" | ")) : []),
+    "",
+    `Last ${days.length} days`,
+    ...lines(month),
+    "",
+    note,
   ].join("\n");
   return { subject, html, text };
 }

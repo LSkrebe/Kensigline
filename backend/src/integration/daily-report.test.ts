@@ -39,6 +39,7 @@ test("yesterday's people and payments go out once", opts, async () => {
   const first = await run({ now, to: "owner@example.com" });
   assert.deepEqual([first.ok, (first as any).visited, (first as any).paid], [true, 2, 1]);
   assert.equal(stubs.emails.at(-1)!.subject, "28 Dec: 2 visited, 1 paid, $35");
+  assert.match(stubs.emails.at(-1)!.text, /Last 7 days\n- Visitors who gave an email: 0\.0% \(0 of 2\)/, "robots and today's visitors stay out of the week too");
   const [graph] = (stubs.emails.at(-1) as any).attachments;
   assert.ok(stubs.emails.at(-1)!.html.includes(`cid:${graph.content_id}`) && graph.content.length > 1000);
   assert.deepEqual(await run({ now, to: "owner@example.com" }), { ok: false, reason: "already_sent" });
