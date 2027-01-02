@@ -725,12 +725,19 @@ export const METHODOLOGY = [
   },
   {
     heading: 'Photos',
-    paragraphs: ['These photos come from Wikimedia Commons, cropped to fit. Most others are official portraits.'],
+    paragraphs: [
+      'These pictures come from Wikimedia Commons, cropped to fit. Most others are official portraits. A fund shows its best-known person where we found a picture we may use, and otherwise its own emblem or a plain icon.',
+    ],
     bullets: [
       'Sundar Pichai: Lukasz Kobus, European Commission, CC BY 4.0.',
       'Michael Dell: Village Global, CC BY 2.0.',
       'Ryan Cohen: Bill Jerome, CC BY-SA 4.0.',
       'Brian Armstrong: TechCrunch, CC BY 2.0.',
+      'Chris Hohn (TCI Fund): Foreign, Commonwealth & Development Office, CC BY 2.0.',
+      'Terry Smith (Fundsmith): New Zealand Government, Office of the Governor-General, CC BY 4.0.',
+      'Bill Gates (Gates Foundation): Bogdan Hoyaux, European Union, CC BY 4.0.',
+      'Jensen Huang (Nvidia): Anderseidesvik, CC BY-SA 4.0.',
+      'Mohnish Pabrai (Pabrai Investments), drawing: Fabarsi, CC BY-SA 3.0.',
     ],
   },
   {
