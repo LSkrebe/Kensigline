@@ -2,7 +2,7 @@
 import { CONFIRMED_NOTE, investorGap } from '../dataStatus.js'
 import { EXPLORE_WATCHLIST_CATALOG, watchlistPersonSlugs } from '../exploreWatchlistCatalog.js'
 import { LEARN_LESSONS } from '../learn/learnContent.js'
-import { ALTERNATIVES, ANSWERS, CHECKED_ON, COMPARE_ROWS, COMPARISONS, COVERAGE_LINE, FUND_PEOPLE, METHODOLOGY, TRACKS } from './content.js'
+import { ALTERNATIVES, ANSWERS, CHECKED_ON, COMPARE_ROWS, COMPARISONS, COVERAGE_LINE, METHODOLOGY, TRACKS } from './content.js'
 import { ACTIONS, isDown, plural, waitDays, waitText } from './filingText.js'
 import { SITE, emailForm, esc, faqBlock, faqSchema, link, longDate, memberCta } from './html.js'
 
@@ -118,7 +118,7 @@ export function investorsPage(latest) {
 ${KINDS.map(
   ([mode, label]) =>
     `<section><h2>${label}</h2><ul class="people">${EXPLORE_WATCHLIST_CATALOG.filter((p) => p.mode === mode)
-      .map((p) => `<li><a href="/investor/${esc(p.slug)}">${portrait(p.slug)}<span>${esc(p.name)}${FUND_PEOPLE[p.slug] ? `<small>${esc(FUND_PEOPLE[p.slug])}</small>` : ''}</span></a></li>`)
+      .map((p) => `<li><a href="/investor/${esc(p.slug)}">${portrait(p.slug)}<span>${esc(p.name)}</span></a></li>`)
       .join('')}</ul></section>`,
 ).join('')}
 ${latest?.items?.length ? `<section><h2>Latest filings</h2>${filingTable(latest.items)}</section>` : ''}
@@ -131,7 +131,6 @@ export function investorPage(data) {
   const name = investor.name
   const gap = investorGap(investor.id)
   const isFund = investor.kind === 'institution'
-  const person = FUND_PEOPLE[investor.id]
   const noun = isFund ? 'holding change' : 'trade'
   const first = recent[0]
   const facts = first
@@ -143,7 +142,7 @@ export function investorPage(data) {
     : `We have no disclosed ${noun}s for ${name} yet.`
   const faq = first
     ? [
-        { q: person ? `What did ${possessive(person)} ${name} buy or sell recently?` : `What was ${possessive(name)} latest disclosed ${noun}?`, a: `${latestSentence(first)}.` },
+        { q: `What was ${possessive(name)} latest disclosed ${noun}?`, a: `${latestSentence(first)}.` },
         { q: `How quickly do ${possessive(name)} filings appear?`, a: gap ? `${gap} ${DELAYS[investor.kind]}` : DELAYS[investor.kind] },
         ...(topStocks.length > 1
           ? [
@@ -157,14 +156,14 @@ export function investorPage(data) {
     : []
   return {
     path: `/investor/${investor.id}`,
-    title: `${name}${person ? ` (${person})` : ''} ${isFund ? '13F holdings changes' : 'stock trades'}: latest filings | Mercerline`,
+    title: `${name} ${isFund ? '13F holdings changes' : 'stock trades'}: latest filings | Mercerline`,
     description: first ? `${latestSentence(first)}. See recent filings with trade dates, filing dates and sources.` : facts,
     image: `https://api.mercerline.com/api/public/card.png?investor=${investor.id}&v=${first?.filedOn ?? 'none'}`,
     noindex: !first,
     trail: [['/', 'Home'], ['/investors', 'Investors'], [null, name]],
     schema: faq.length ? [faqSchema(faq)] : [],
     body: `<div class="who">${portrait(investor.id, 88)}${hero(
-      { politician: 'Politician', insider: 'Company insider', institution: person ? `${possessive(person)} fund` : 'Fund' }[investor.kind],
+      { politician: 'Politician', insider: 'Company insider', institution: 'Fund' }[investor.kind],
       `${name} ${isFund ? 'holdings changes' : 'stock trades'}`,
       facts,
     )}</div>

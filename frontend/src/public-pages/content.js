@@ -30,31 +30,6 @@ const OGE = { label: 'Office of Government Ethics: president and vice president'
 const SEC_RSS = { label: 'SEC: RSS feeds', url: 'https://www.sec.gov/about/rss-feeds' }
 const SEC_PLANS = { label: 'SEC: rules on trading plans, December 2022', url: 'https://www.sec.gov/newsroom/press-releases/2022-222' }
 
-/** The investor people know each fund by. They search for the person as often as the fund. */
-export const FUND_PEOPLE = {
-  'berkshire-hathaway': 'Warren Buffett',
-  'pershing-square': 'Bill Ackman',
-  'duquesne-family-office': 'Stanley Druckenmiller',
-  appaloosa: 'David Tepper',
-  'elliott-management': 'Paul Singer',
-  baupost: 'Seth Klarman',
-  'viking-global': 'Andreas Halvorsen',
-  'icahn-capital': 'Carl Icahn',
-  'situational-awareness': 'Leopold Aschenbrenner',
-  'tiger-global': 'Chase Coleman',
-  'third-point': 'Dan Loeb',
-  'lone-pine': 'Stephen Mandel’s firm',
-  'tci-fund': 'Chris Hohn',
-  'himalaya-capital': 'Li Lu',
-  valueact: 'Mason Morfit',
-  trian: 'Nelson Peltz',
-  'starboard-value': 'Jeff Smith',
-  pabrai: 'Mohnish Pabrai',
-  'akre-capital': 'Chuck Akre’s firm',
-  fundsmith: 'Terry Smith',
-  'hh-international': 'Duan Yongping',
-}
-
 /** `updated` is the day the answer was last rewritten. It goes in the sitemap, so never change it alone. */
 export const ANSWERS = [
   {
